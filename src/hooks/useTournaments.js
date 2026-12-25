@@ -77,7 +77,7 @@ function createTournamentStore() {
     return snapshot;
   }
 
-  return { subscribe, getSnapshot };
+  return { subscribe, getSnapshot, loadTournaments };
 }
 
 function getTournamentStore(userId) {
@@ -98,4 +98,8 @@ export function useTournaments(userId) {
     store.getSnapshot,
     store.getSnapshot
   );
+}
+
+export function refreshTournaments(userId) {
+  return getTournamentStore(userId).loadTournaments();
 }
