@@ -49,14 +49,17 @@ function subscribe(subscriber) {
 
   if (subscribers.size === 1) {
     loadTournaments();
-    refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
-    window.addEventListener("tournament:joined", loadTournaments);
+
+    if (typeof window !== "undefined") {
+      refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
+      window.addEventListener("tournament:joined", loadTournaments);
+    }
   }
 
   return () => {
     subscribers.delete(subscriber);
 
-    if (subscribers.size === 0) {
+    if (subscribers.size === 0 && typeof window !== "undefined") {
       if (refreshTimer !== null) {
         window.clearInterval(refreshTimer);
         refreshTimer = null;
