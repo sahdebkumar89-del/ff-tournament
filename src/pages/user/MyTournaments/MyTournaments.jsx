@@ -179,8 +179,6 @@ export default function MyTournaments() {
 }
 
 const TournamentCard = React.memo(function TournamentCard({ item, tournament, results = [] }) {
-  const now = useClock();
-
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
   const isCompleted = tournament.status === "COMPLETED";
   const isStarted = tournament.status === "STARTED";
@@ -213,7 +211,7 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
         <div style={styles.countdownBox}>
           <span style={styles.heroLabel}>STATUS</span>
           <strong style={styles.countdownText}>
-            {getMatchTiming(tournament, now)}
+            <MatchTiming tournament={tournament} />
           </strong>
         </div>
       </div>
@@ -268,6 +266,11 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
     </article>
   );
 });
+
+function MatchTiming({ tournament }) {
+  const now = useClock();
+  return getMatchTiming(tournament, now);
+}
 
 const Stat = React.memo(function Stat({ label, value }) {
   return (
