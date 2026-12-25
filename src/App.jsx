@@ -22,6 +22,8 @@ import { useTournaments } from "./hooks/useTournaments.js";
 import { useClock } from "./hooks/useClock.js";
 import { supabase } from "./lib/supabase/client.js";
 
+const unreadNotificationCounts = new Map();
+
 export default function App() {
   const { user, loading: authLoading } = useAuthContext();
   const isAdminLoginPath = window.location.pathname === "/admin-login";
@@ -345,7 +347,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             >
               <span style={styles.bell}>♢</span>
 
-              <UnreadNotificationBadge />
+              <UnreadNotificationBadge userId={userId} />
             </button>
           </div>
         </header>
@@ -609,11 +611,18 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   );
 }
 
-const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge() {
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
+const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge({ userId }) {
+  const [unreadNotifications, setUnreadNotifications] = useState(
+    () => unreadNotificationCounts.get(userId) ?? 0
+  );
 
   useEffect(() => {
     let active = true;
+
+    function updateUnreadCount(value) {
+      unreadNotificationCounts.set(userId, value);
+      setUnreadNotifications(value);
+    }
 
     async function loadUnreadNotifications() {
       const {
@@ -631,7 +640,7 @@ const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge() {
       const ids = (notificationRows || []).map((item) => item.id);
 
       if (!ids.length) {
-        if (active) setUnreadNotifications(0);
+        if (active) updateUnreadCount(0);
         return;
       }
 
@@ -647,7 +656,7 @@ const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge() {
         (readRows || []).map((item) => item.notification_id)
       );
 
-      setUnreadNotifications(
+      updateUnreadCount(
         ids.filter((id) => !readIds.has(id)).length
       );
     }
@@ -660,7 +669,7 @@ const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge() {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [userId]);
 
   return (
     <span style={styles.notificationDot}>
