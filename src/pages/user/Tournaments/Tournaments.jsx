@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useTournaments } from "../../../hooks/useTournaments.js";
+import { refreshTournaments, useTournaments } from "../../../hooks/useTournaments.js";
 import TournamentDetails from "./TournamentDetails.jsx";
 import { useClock } from "../../../hooks/useClock.js";
 
@@ -10,6 +10,10 @@ export default function Tournaments({ userId }) {
   const [selectedTournament, setSelectedTournament] = useState(null);
   const [filter, setFilter] = useState("ALL");
   const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    refreshTournaments(userId);
+  }, [userId]);
 
   useEffect(() => {
     const nextBoundary = getNextTournamentBoundary(tournaments, now);
