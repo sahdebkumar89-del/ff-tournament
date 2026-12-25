@@ -1,83 +1,101 @@
 import { useSyncExternalStore } from "react";
 import { getTournaments } from "../services/tournaments/tournamentService.js";
 
-let snapshot = {
-  tournaments: [],
-  loading: true,
-  error: null,
-};
+const stores = new Map();
 
-let inFlightRequest = null;
-let refreshTimer = null;
-const subscribers = new Set();
+function createTournamentStore() {
+  let snapshot = {
+    tournaments: [],
+    loading: true,
+    error: null,
+  };
 
-function publish(nextState) {
-  snapshot = { ...snapshot, ...nextState };
-  subscribers.forEach((subscriber) => subscriber());
-}
+  let inFlightRequest = null;
+  let refreshTimer = null;
+  const subscribers = new Set();
 
-function loadTournaments() {
-  if (inFlightRequest) return inFlightRequest;
-
-  publish({ loading: true, error: null });
-
-  const request = Promise.resolve()
-    .then(() => getTournaments())
-    .then((tournaments) => {
-      publish({
-        tournaments,
-        loading: false,
-        error: null,
-      });
-    })
-    .catch((error) => {
-      publish({
-        loading: false,
-        error,
-      });
-    })
-    .finally(() => {
-      inFlightRequest = null;
-    });
-
-  inFlightRequest = request;
-  return request;
-}
-
-function subscribe(subscriber) {
-  subscribers.add(subscriber);
-
-  if (subscribers.size === 1) {
-    loadTournaments();
-
-    if (typeof window !== "undefined") {
-      refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
-      window.addEventListener("tournament:joined", loadTournaments);
-    }
+  function publish(nextState) {
+    snapshot = { ...snapshot, ...nextState };
+    subscribers.forEach((subscriber) => subscriber());
   }
 
-  return () => {
-    subscribers.delete(subscriber);
+  function loadTournaments() {
+    if (inFlightRequest) return inFlightRequest;
 
-    if (subscribers.size === 0 && typeof window !== "undefined") {
-      if (refreshTimer !== null) {
-        window.clearInterval(refreshTimer);
-        refreshTimer = null;
+    publish({ loading: true, error: null });
+
+    const request = Promise.resolve()
+      .then(() => getTournaments())
+      .then((tournaments) => {
+        publish({
+          tournaments,
+          loading: false,
+          error: null,
+        });
+      })
+      .catch((error) => {
+        publish({
+          loading: false,
+          error,
+        });
+      })
+      .finally(() => {
+        inFlightRequest = null;
+      });
+
+    inFlightRequest = request;
+    return request;
+  }
+
+  function subscribe(subscriber) {
+    subscribers.add(subscriber);
+
+    if (subscribers.size === 1) {
+      loadTournaments();
+
+      if (typeof window !== "undefined") {
+        refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
+        window.addEventListener("tournament:joined", loadTournaments);
       }
-
-      window.removeEventListener("tournament:joined", loadTournaments);
     }
-  };
+
+    return () => {
+      subscribers.delete(subscriber);
+
+      if (subscribers.size === 0 && typeof window !== "undefined") {
+        if (refreshTimer !== null) {
+          window.clearInterval(refreshTimer);
+          refreshTimer = null;
+        }
+
+        window.removeEventListener("tournament:joined", loadTournaments);
+      }
+    };
+  }
+
+  function getSnapshot() {
+    return snapshot;
+  }
+
+  return { subscribe, getSnapshot };
 }
 
-function getSnapshot() {
-  return snapshot;
+function getTournamentStore(userId) {
+  const key = userId ?? "__anonymous__";
+
+  if (!stores.has(key)) {
+    stores.set(key, createTournamentStore());
+  }
+
+  return stores.get(key);
 }
 
-export function useTournaments() {
+export function useTournaments(userId) {
+  const store = getTournamentStore(userId);
+
   return useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getSnapshot
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot
   );
 }
