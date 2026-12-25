@@ -347,7 +347,7 @@ function Home({ isAdmin, onOpenAdmin }) {
   }
 
   return (
-    <div style={styles.app}>
+    <div className="ff-app" style={styles.app}>
       {activePage === "home" && (
         <header style={styles.header}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
