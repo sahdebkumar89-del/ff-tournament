@@ -624,41 +624,52 @@ const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge({ us
       setUnreadNotifications(value);
     }
 
+    let requestActive = false;
+
     async function loadUnreadNotifications() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      if (requestActive) return;
+      requestActive = true;
 
-      if (!user) return;
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
 
-      const { data: notificationRows } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("recipient_user_id", user.id)
-        .limit(100);
+        if (!user) return;
 
-      const ids = (notificationRows || []).map((item) => item.id);
+        const { data: notificationRows } = await supabase
+          .from("notifications")
+          .select("id")
+          .eq("recipient_user_id", user.id)
+          .limit(100);
 
-      if (!ids.length) {
-        if (active) updateUnreadCount(0);
-        return;
+        const ids = (notificationRows || []).map((item) => item.id);
+
+        if (!ids.length) {
+          if (active) updateUnreadCount(0);
+          return;
+        }
+
+        const { data: readRows } = await supabase
+          .from("notification_reads")
+          .select("notification_id")
+          .eq("user_id", user.id)
+          .in("notification_id", ids);
+
+        if (!active) return;
+
+        const readIds = new Set(
+          (readRows || []).map((item) => item.notification_id)
+        );
+
+        updateUnreadCount(
+          ids.filter((id) => !readIds.has(id)).length
+        );
+      } catch {
+        // Keep the last known count when a refresh temporarily fails.
+      } finally {
+        requestActive = false;
       }
-
-      const { data: readRows } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-
-      if (!active) return;
-
-      const readIds = new Set(
-        (readRows || []).map((item) => item.notification_id)
-      );
-
-      updateUnreadCount(
-        ids.filter((id) => !readIds.has(id)).length
-      );
     }
 
     loadUnreadNotifications();
