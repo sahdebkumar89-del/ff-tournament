@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { getTournaments } from "../services/tournaments/tournamentService.js";
 
 const stores = new Map();
+const noopSubscribe = () => () => {};
 
 function createTournamentStore() {
   let snapshot = {
@@ -95,11 +96,11 @@ function getTournamentStore(userId) {
   return stores.get(key);
 }
 
-export function useTournaments(userId) {
+export function useTournaments(userId, enabled = true) {
   const store = getTournamentStore(userId);
 
   return useSyncExternalStore(
-    store.subscribe,
+    enabled ? store.subscribe : noopSubscribe,
     store.getSnapshot,
     store.getSnapshot
   );
