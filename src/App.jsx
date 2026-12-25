@@ -173,9 +173,6 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
     error,
   } = useTournaments(userId);
 
-  const [unreadNotifications, setUnreadNotifications] =
-    useState(0);
-
   const [activePage, setActivePage] =
     useState("home");
 
@@ -213,67 +210,6 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
       window.clearTimeout(timer);
     };
   }, [tournaments, now]);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadUnreadNotifications() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      const {
-        data: notificationRows,
-      } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("recipient_user_id", user.id)
-        .limit(100);
-
-      const ids = (notificationRows || []).map(
-        (item) => item.id
-      );
-
-      if (!ids.length) {
-        if (active) {
-          setUnreadNotifications(0);
-        }
-        return;
-      }
-
-      const { data: readRows } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-
-      if (!active) return;
-
-      const readIds = new Set(
-        (readRows || []).map(
-          (item) => item.notification_id
-        )
-      );
-
-      setUnreadNotifications(
-        ids.filter((id) => !readIds.has(id)).length
-      );
-    }
-
-    loadUnreadNotifications();
-
-    const timer = window.setInterval(
-      loadUnreadNotifications,
-      15000
-    );
-
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -409,11 +345,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             >
               <span style={styles.bell}>♢</span>
 
-              <span style={styles.notificationDot}>
-                {unreadNotifications > 99
-                  ? "99+"
-                  : unreadNotifications}
-              </span>
+              <UnreadNotificationBadge />
             </button>
           </div>
         </header>
@@ -674,6 +606,66 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
         onChange={handlePageChange}
       />
     </div>
+  );
+}
+
+function UnreadNotificationBadge() {
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUnreadNotifications() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      const { data: notificationRows } = await supabase
+        .from("notifications")
+        .select("id")
+        .eq("recipient_user_id", user.id)
+        .limit(100);
+
+      const ids = (notificationRows || []).map((item) => item.id);
+
+      if (!ids.length) {
+        if (active) setUnreadNotifications(0);
+        return;
+      }
+
+      const { data: readRows } = await supabase
+        .from("notification_reads")
+        .select("notification_id")
+        .eq("user_id", user.id)
+        .in("notification_id", ids);
+
+      if (!active) return;
+
+      const readIds = new Set(
+        (readRows || []).map((item) => item.notification_id)
+      );
+
+      setUnreadNotifications(
+        ids.filter((id) => !readIds.has(id)).length
+      );
+    }
+
+    loadUnreadNotifications();
+
+    const timer = window.setInterval(loadUnreadNotifications, 15000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <span style={styles.notificationDot}>
+      {unreadNotifications > 99 ? "99+" : unreadNotifications}
+    </span>
   );
 }
 
