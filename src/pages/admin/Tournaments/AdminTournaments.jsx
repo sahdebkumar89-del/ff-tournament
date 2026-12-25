@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import AdminWallet from "../Wallet/AdminWallet.jsx";
 import AdminResults from "../Results/AdminResults.jsx";
 import AdminNotifications from "../Notifications/AdminNotifications.jsx";
@@ -59,6 +59,33 @@ export default function AdminTournaments({ onBack }) {
     tournamentDate: "",
     startTime: "09:00",
   });
+  const todayDate = dhakaDate(0);
+  const tomorrowDate = dhakaDate(1);
+
+  const tournamentCounts = useMemo(() => {
+    let today = 0;
+    let tomorrow = 0;
+    let testing = 0;
+    let live = 0;
+    let rollover = 0;
+
+    for (const tournament of tournaments) {
+      const isTesting = isTestingTournament(tournament);
+
+      if (isTesting) {
+        testing += 1;
+      } else {
+        if (tournament.tournament_date === todayDate) today += 1;
+        if (tournament.tournament_date === tomorrowDate) tomorrow += 1;
+        if (tournament.status === "STARTED") live += 1;
+      }
+
+      if (isRolloverEligible(tournament)) rollover += 1;
+    }
+
+    return { today, tomorrow, testing, live, rollover };
+  }, [tournaments, todayDate, tomorrowDate]);
+
 
   async function loadTournaments() {
     setLoading(true);
@@ -480,10 +507,10 @@ function scheduledStart(tournament) {
       </div>
 
       <div style={styles.summaryGrid}>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournaments.filter(isTestingTournament).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.status === "STARTED").length}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournamentCounts.today}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournamentCounts.tomorrow}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournamentCounts.testing}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournamentCounts.live}</strong></div>
       </div>
 
       {message && (
@@ -499,7 +526,7 @@ function scheduledStart(tournament) {
           style={dayView === "today" ? styles.dayButtonActive : styles.dayButton}
         >
           Today&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.today}</span>
         </button>
         <button
           type="button"
@@ -507,7 +534,7 @@ function scheduledStart(tournament) {
           style={dayView === "tomorrow" ? styles.dayButtonActive : styles.dayButton}
         >
           Tomorrow&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.tomorrow}</span>
         </button>
         <button
           type="button"
@@ -515,7 +542,7 @@ function scheduledStart(tournament) {
           style={dayView === "testing" ? styles.dayButtonActive : styles.dayButton}
         >
           Testing
-          <span style={styles.dayCount}>{tournaments.filter(isTestingTournament).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.testing}</span>
         </button>
         <button
           type="button"
@@ -523,7 +550,7 @@ function scheduledStart(tournament) {
           style={dayView === "pending" ? styles.dayButtonActive : styles.dayButton}
         >
           Rollover / Pending
-          <span style={styles.dayCount}>{tournaments.filter(isRolloverEligible).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.rollover}</span>
         </button>
       </div>
 
