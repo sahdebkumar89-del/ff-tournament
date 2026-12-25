@@ -5,8 +5,8 @@ import { useClock } from "../../../hooks/useClock.js";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
 
-export default function Tournaments() {
-  const { tournaments, loading, error } = useTournaments();
+export default function Tournaments({ userId }) {
+  const { tournaments, loading, error } = useTournaments(userId);
   const [selectedTournament, setSelectedTournament] = useState(null);
   const [filter, setFilter] = useState("ALL");
   const [now, setNow] = useState(Date.now());
