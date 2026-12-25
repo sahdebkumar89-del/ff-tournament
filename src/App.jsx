@@ -169,17 +169,20 @@ function AuthenticatedApp({
 }
 
 function Home({ userId, isAdmin, onOpenAdmin }) {
-  const {
-    tournaments,
-    loading,
-    error,
-  } = useTournaments(userId);
-
   const [activePage, setActivePage] =
     useState("home");
 
   const [selectedTournament, setSelectedTournament] =
     useState(null);
+
+  const {
+    tournaments,
+    loading,
+    error,
+  } = useTournaments(
+    userId,
+    activePage === "home" && !selectedTournament
+  );
 
   const [balance, setBalance] = useState(0);
 
