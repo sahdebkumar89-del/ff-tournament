@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import { useClock } from "../../../hooks/useClock.js";
 
+const EMPTY_RESULTS = [];
+
 export default function MyTournaments() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -166,7 +168,7 @@ export default function MyTournaments() {
                 key={item.id}
                 item={item}
                 tournament={tournament}
-                results={publishedResults[item.tournament_id] || []}
+                results={publishedResults[item.tournament_id] || EMPTY_RESULTS}
               />
             );
           })}
