@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+// One shared timer serves every visible countdown component.
 let currentTime = Date.now();
 let intervalId = null;
 const subscribers = new Set();
