@@ -202,6 +202,8 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   }, []);
 
   useEffect(() => {
+    if (activePage !== "home" || selectedTournament) return undefined;
+
     const nextBoundary = getNextRegistrationBoundary(tournaments, now);
 
     if (!Number.isFinite(nextBoundary)) return undefined;
@@ -214,7 +216,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [tournaments, now]);
+  }, [activePage, selectedTournament, tournaments, now]);
 
   useEffect(() => {
     let active = true;
