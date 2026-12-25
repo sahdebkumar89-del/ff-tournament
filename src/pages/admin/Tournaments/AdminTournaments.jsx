@@ -155,11 +155,14 @@ export default function AdminTournaments({ onBack }) {
       }
 
       rows.sort((a, b) => {
-        const done = new Set(["COMPLETED", "CANCELLED"]);
-        const ad = done.has(a.status) ? 1 : 0;
-        const bd = done.has(b.status) ? 1 : 0;
-        if (ad !== bd) return ad - bd;
-        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(`${b.tournament_date}T${b.scheduled_start_time}`);
+        const aDone = a.status === "COMPLETED" || a.status === "CANCELLED";
+        const bDone = b.status === "COMPLETED" || b.status === "CANCELLED";
+
+        if (aDone !== bDone) return Number(aDone) - Number(bDone);
+
+        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(
+          `${b.tournament_date}T${b.scheduled_start_time}`
+        );
       });
       setTournaments(rows);
     }
