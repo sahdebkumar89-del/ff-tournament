@@ -347,7 +347,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             >
               <span style={styles.bell}>♢</span>
 
-              <UnreadNotificationBadge userId={userId} />
+              <UnreadNotificationBadge key={userId} userId={userId} />
             </button>
           </div>
         </header>
