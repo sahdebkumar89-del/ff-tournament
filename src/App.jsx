@@ -47,8 +47,11 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div style={styles.loadingPage}>
-        Loading FF Tournament...
+      <div className="ff-loading-screen" style={styles.loadingPage} role="status" aria-label="Loading FF Tournament">
+        <span className="ff-sr-only">Loading FF Tournament...</span>
+        <span className="ff-loading-mark" aria-hidden="true" />
+        <span className="ff-loading-line" aria-hidden="true" />
+        <span className="ff-loading-line ff-loading-line-short" aria-hidden="true" />
       </div>
     );
   }
@@ -142,8 +145,11 @@ function AuthenticatedApp({
 
   if (roleLoading || !role) {
     return (
-      <div style={styles.loadingPage}>
-        Loading FF Tournament...
+      <div className="ff-loading-screen" style={styles.loadingPage} role="status" aria-label="Loading FF Tournament">
+        <span className="ff-sr-only">Loading FF Tournament...</span>
+        <span className="ff-loading-mark" aria-hidden="true" />
+        <span className="ff-loading-line" aria-hidden="true" />
+        <span className="ff-loading-line ff-loading-line-short" aria-hidden="true" />
       </div>
     );
   }
