@@ -159,18 +159,19 @@ function AuthenticatedApp({
 
   return (
     <Home
+      userId={user.id}
       isAdmin={role === "ADMIN"}
       onOpenAdmin={() => setShowAdmin(true)}
     />
   );
 }
 
-function Home({ isAdmin, onOpenAdmin }) {
+function Home({ userId, isAdmin, onOpenAdmin }) {
   const {
     tournaments,
     loading,
     error,
-  } = useTournaments();
+  } = useTournaments(userId);
 
   const [unreadNotifications, setUnreadNotifications] =
     useState(0);
@@ -646,7 +647,7 @@ function Home({ isAdmin, onOpenAdmin }) {
         )}
 
         {activePage === "tournaments" && (
-          <Tournaments />
+          <Tournaments userId={userId} />
         )}
 
         {activePage === "help-inbox" && <HelpInbox />}
