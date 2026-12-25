@@ -125,3 +125,55 @@ input, select, textarea {
     transition-duration: .01ms !important;
   }
 }
+
+/* Branded, accessible auth/role loading state. */
+.ff-loading-screen {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px;
+}
+.ff-loading-mark {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: linear-gradient(135deg,#ff7a32,#d83d31);
+  box-shadow: 0 10px 30px rgba(235,72,42,.22);
+  position: relative;
+  overflow: hidden;
+}
+.ff-loading-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg,transparent 20%,rgba(255,255,255,.24) 48%,transparent 76%);
+  transform: translateX(-100%);
+  animation: ff-mark-shine 1.4s ease-in-out infinite;
+}
+.ff-loading-line {
+  display: block;
+  width: 138px;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg,#21191a,#3a2423,#21191a);
+  background-size: 200% 100%;
+  animation: ff-shimmer 1.35s linear infinite;
+}
+.ff-loading-line-short { width: 88px; opacity: .65; }
+.ff-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+@keyframes ff-mark-shine {
+  to { transform: translateX(100%); }
+}
