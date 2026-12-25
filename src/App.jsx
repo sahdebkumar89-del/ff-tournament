@@ -198,14 +198,19 @@ function Home({ isAdmin, onOpenAdmin }) {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const nextBoundary = getNextRegistrationBoundary(tournaments, now);
+
+    if (!Number.isFinite(nextBoundary)) return undefined;
+
+    const delay = Math.max(0, nextBoundary - Date.now() + 25);
+    const timer = window.setTimeout(() => {
       setNow(Date.now());
-    }, 1000);
+    }, delay);
 
     return () => {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [tournaments, now]);
 
   useEffect(() => {
     let active = true;
@@ -301,6 +306,18 @@ function Home({ isAdmin, onOpenAdmin }) {
     setActivePage(page);
   }
 
+  const registrationTournaments = useMemo(
+    () =>
+      (tournaments || [])
+        .filter((tournament) => tournament.status === "REGISTRATION")
+        .sort(
+          (a, b) =>
+            tournamentStartTimestamp(a) -
+            tournamentStartTimestamp(b)
+        ),
+    [tournaments]
+  );
+
   const nextByMode = useMemo(() => {
     const result = {
       SOLO: null,
@@ -308,26 +325,26 @@ function Home({ isAdmin, onOpenAdmin }) {
       SQUAD: null,
     };
 
-    (tournaments || [])
-      .filter((tournament) =>
+    for (const tournament of registrationTournaments) {
+      if (
+        !result[tournament.mode] &&
         isRegistrationOpen(tournament, now)
-      )
-      .sort(
-        (a, b) =>
-          tournamentStartTimestamp(a) -
-          tournamentStartTimestamp(b)
-      )
-      .forEach((tournament) => {
-        if (!result[tournament.mode]) {
-          result[tournament.mode] = tournament;
-        }
-      });
+      ) {
+        result[tournament.mode] = tournament;
+      }
+
+      if (result.SOLO && result.DUO && result.SQUAD) break;
+    }
 
     return result;
-  }, [tournaments, now]);
+  }, [registrationTournaments, now]);
 
-  const liveTournament = (tournaments || []).find(
-    (tournament) => tournament.status === "STARTED"
+  const liveTournament = useMemo(
+    () =>
+      (tournaments || []).find(
+        (tournament) => tournament.status === "STARTED"
+      ) || null,
+    [tournaments]
   );
 
   if (selectedTournament) {
@@ -513,10 +530,7 @@ function Home({ isAdmin, onOpenAdmin }) {
                             <div
                               style={styles.countdown}
                             >
-                              {registrationCountdown(
-                                tournament,
-                                now
-                              )}
+                              <RegistrationCountdown tournament={tournament} />
                             </div>
 
                             <button
@@ -659,6 +673,50 @@ function Home({ isAdmin, onOpenAdmin }) {
       />
     </div>
   );
+}
+
+function RegistrationCountdown({ tournament }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return registrationCountdown(tournament, now);
+}
+
+function getNextRegistrationBoundary(tournaments, now) {
+  let nextBoundary = Number.POSITIVE_INFINITY;
+
+  for (const tournament of tournaments || []) {
+    if (tournament?.status !== "REGISTRATION") continue;
+
+    const start = tournamentStartTimestamp(tournament);
+    if (!Number.isFinite(start)) continue;
+
+    const registrationOpen = tournament.registration_opens_at
+      ? new Date(tournament.registration_opens_at).getTime()
+      : Number.NEGATIVE_INFINITY;
+    const registrationClose = start - 30 * 60 * 1000;
+
+    if (
+      Number.isFinite(registrationOpen) &&
+      registrationOpen > now &&
+      registrationOpen < registrationClose
+    ) {
+      nextBoundary = Math.min(nextBoundary, registrationOpen);
+    }
+
+    if (registrationClose > now) {
+      nextBoundary = Math.min(nextBoundary, registrationClose);
+    }
+  }
+
+  return nextBoundary;
 }
 
 function formatTime(value) {
