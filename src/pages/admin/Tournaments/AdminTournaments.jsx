@@ -94,22 +94,26 @@ export default function AdminTournaments({ onBack }) {
     const today = dhakaDate(0);
     const horizon = dhakaDate(7);
 
-    const { data: realData, error: realError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("tournament_date", today)
-      .lte("tournament_date", horizon)
-      .not("slot_id", "gte", 31)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+    const [realResult, testingResult] = await Promise.all([
+      supabase
+        .from("tournaments")
+        .select("*")
+        .gte("tournament_date", today)
+        .lte("tournament_date", horizon)
+        .not("slot_id", "gte", 31)
+        .order("tournament_date", { ascending: true })
+        .order("scheduled_start_time", { ascending: true }),
+      supabase
+        .from("tournaments")
+        .select("*")
+        .gte("slot_id", 31)
+        .lte("slot_id", 33)
+        .order("tournament_date", { ascending: true })
+        .order("scheduled_start_time", { ascending: true }),
+    ]);
 
-    const { data: testingData, error: testingError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("slot_id", 31)
-      .lte("slot_id", 33)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+    const { data: realData, error: realError } = realResult;
+    const { data: testingData, error: testingError } = testingResult;
 
     const error = realError || testingError;
     const data = [...(realData || []), ...(testingData || [])];
