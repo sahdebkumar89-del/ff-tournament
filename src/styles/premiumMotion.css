@@ -1,17 +1,18 @@
-/* Premium interaction layer — presentation only. No application state or business rules. */
+/* Premium interaction and rendering layer.
+   Presentation-only: no routes, data, API contracts, or business rules. */
 :root {
-  color-scheme: dark;
-  --ff-accent: #ff7a32;
-  --ff-accent-2: #df4433;
-  --ff-surface: rgba(22, 20, 24, .88);
-  --ff-border: rgba(255, 255, 255, .075);
-  --ff-shadow: 0 14px 38px rgba(0, 0, 0, .26);
-  --ff-ease: cubic-bezier(.2, .75, .25, 1);
+  --ff-motion-ease: cubic-bezier(.2,.75,.25,1);
+  --ff-motion-fast: 160ms;
+  --ff-motion-normal: 220ms;
+  --ff-glass-bg: rgba(12,11,14,.88);
+  --ff-glass-border: rgba(255,255,255,.075);
+  --ff-glass-shadow: 0 14px 38px rgba(0,0,0,.26);
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -24,84 +25,66 @@ button, a, [role="button"], input, select, textarea {
 }
 
 button, a[role="button"], [role="button"] {
-  transition:
-    transform 180ms var(--ff-ease),
-    filter 180ms var(--ff-ease),
-    box-shadow 180ms var(--ff-ease),
-    background-color 180ms var(--ff-ease),
-    border-color 180ms var(--ff-ease);
   touch-action: manipulation;
+  transition:
+    transform var(--ff-motion-fast) var(--ff-motion-ease),
+    filter var(--ff-motion-fast) var(--ff-motion-ease),
+    box-shadow var(--ff-motion-fast) var(--ff-motion-ease);
 }
 
-button:active, a[role="button"]:active, [role="button"]:active {
+button:active:not(:disabled), a[role="button"]:active,
+[role="button"]:active {
   transform: scale(.975);
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
 
 button:focus-visible, a:focus-visible, [role="button"]:focus-visible,
 input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid rgba(255, 137, 70, .9);
+  outline: 2px solid rgba(255,137,70,.9);
   outline-offset: 3px;
 }
 
-#root > div {
-  isolation: isolate;
-}
-
-#root > div > header {
-  position: relative;
-  z-index: 5;
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
-}
-
-#root > div > main {
-  scroll-margin-top: 16px;
-}
-
-#root > div article,
-#root > div section,
-.tournaments-page article,
-.tournament-details-page section,
-.wallet-page section,
-.profile-page section,
-.room-page section,
-.ff-admin article {
-  border-radius: 18px;
-  box-shadow: var(--ff-shadow);
-  transition:
-    transform 200ms var(--ff-ease),
-    box-shadow 200ms var(--ff-ease),
-    background-color 200ms var(--ff-ease);
-}
-
-#root > div button:not(:disabled):hover,
-.tournaments-page button:not(:disabled):hover,
-.tournament-details-page button:not(:disabled):hover,
-.wallet-page button:not(:disabled):hover,
-.profile-page button:not(:disabled):hover,
-.room-page button:not(:disabled):hover {
-  filter: brightness(1.08);
-}
-
-#root > div nav,
+#root > .ff-app > header,
+#root > .ff-app > nav,
 .ff-app nav {
-  padding-bottom: max(0px, env(safe-area-inset-bottom));
-  background: rgba(10, 9, 12, .88);
-  border-top: 1px solid var(--ff-border);
-  box-shadow: 0 -12px 36px rgba(0, 0, 0, .28);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  background: var(--ff-glass-bg);
+  border-color: var(--ff-glass-border);
+  -webkit-backdrop-filter: saturate(145%) blur(16px);
+  backdrop-filter: saturate(145%) blur(16px);
 }
 
-input, select, textarea {
-  transition: border-color 160ms var(--ff-ease), box-shadow 160ms var(--ff-ease);
+.ff-app nav {
+  padding-bottom: max(7px, env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 36px rgba(0,0,0,.28);
 }
 
+.ff-app nav button[aria-current="page"] span:first-child {
+  transform: translateY(-2px) scale(1.04);
+  transition: transform var(--ff-motion-normal) var(--ff-motion-ease),
+              background var(--ff-motion-normal) var(--ff-motion-ease);
+}
+
+.ff-app main > * {
+  animation: ff-page-enter 260ms var(--ff-motion-ease) both;
+}
+
+@keyframes ff-page-enter {
+  from { opacity: .72; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Keep large repeated cards cheap to paint while preserving normal scrolling. */
+.tournaments-page article,
+.ff-admin article {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
+/* Reusable shimmer class for loading placeholders where the app already renders them. */
 .ff-skeleton, .skeleton {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(110deg, #17161b 8%, #242127 18%, #17161b 33%);
+  background: linear-gradient(110deg,#17161b 8%,#242127 18%,#17161b 33%);
   background-size: 200% 100%;
   animation: ff-shimmer 1.35s linear infinite;
   border-radius: 12px;
@@ -111,24 +94,30 @@ input, select, textarea {
   to { background-position-x: -200%; }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  #root > div article:hover,
+input, select, textarea {
+  transition: border-color var(--ff-motion-fast) var(--ff-motion-ease),
+              box-shadow var(--ff-motion-fast) var(--ff-motion-ease);
+}
+
+@media (hover:hover) and (pointer:fine) {
   .tournaments-page article:hover,
-  .wallet-page section:hover,
-  .profile-page section:hover,
-  .room-page section:hover {
+  .ff-admin article:hover {
     transform: translateY(-2px);
   }
 }
 
-@media (max-width: 560px) {
-  #root > div > main {
-    padding-left: max(14px, env(safe-area-inset-left));
-    padding-right: max(14px, env(safe-area-inset-right));
+@media (max-width:560px) {
+  .ff-app > header {
+    padding-left: max(16px,env(safe-area-inset-left));
+    padding-right: max(16px,env(safe-area-inset-right));
+  }
+  .ff-app main {
+    padding-left: max(14px,env(safe-area-inset-left));
+    padding-right: max(14px,env(safe-area-inset-right));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion:reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
