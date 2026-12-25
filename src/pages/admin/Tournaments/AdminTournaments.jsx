@@ -61,6 +61,7 @@ export default function AdminTournaments({ onBack }) {
   });
   const todayDate = dhakaDate(0);
   const tomorrowDate = dhakaDate(1);
+  const currentMinute = Math.floor(Date.now() / 60000);
 
   const tournamentCounts = useMemo(() => {
     let today = 0;
@@ -84,7 +85,7 @@ export default function AdminTournaments({ onBack }) {
     }
 
     return { today, tomorrow, testing, live, rollover };
-  }, [tournaments, todayDate, tomorrowDate]);
+  }, [tournaments, todayDate, tomorrowDate, currentMinute]);
 
 
   async function loadTournaments() {
