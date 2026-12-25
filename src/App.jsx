@@ -345,7 +345,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
     () =>
       (tournaments || []).find(
         (tournament) => tournament.status === "STARTED"
-      ) || null,
+      ),
     [tournaments]
   );
 
