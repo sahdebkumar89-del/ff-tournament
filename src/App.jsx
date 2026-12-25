@@ -677,10 +677,10 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   );
 }
 
-function RegistrationCountdown({ tournament }) {
+const RegistrationCountdown = React.memo(function RegistrationCountdown({ tournament }) {
   const now = useClock();
   return registrationCountdown(tournament, now);
-}
+});
 
 function getNextRegistrationBoundary(tournaments, now) {
   let nextBoundary = Number.POSITIVE_INFINITY;
