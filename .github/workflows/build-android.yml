@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main, ui-premium-refresh]
+    branches: [main]
     paths-ignore:
       - public/downloads/FF-Tournament.apk
   workflow_dispatch:
