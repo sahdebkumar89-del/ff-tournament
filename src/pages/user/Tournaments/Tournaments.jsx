@@ -15,22 +15,29 @@ export default function Tournaments() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const filtered = useMemo(() => {
+  const dateSortedTournaments = useMemo(() => {
     const byMode = filter === "ALL"
       ? tournaments
       : tournaments.filter((tournament) => tournament.mode === filter);
 
     return [...byMode].sort((a, b) => {
-      const aFinished = isFinishedForDisplay(a, now);
-      const bFinished = isFinishedForDisplay(b, now);
-      if (aFinished !== bFinished) return aFinished ? 1 : -1;
-
       const dateCompare = String(a.tournament_date).localeCompare(String(b.tournament_date));
       if (dateCompare !== 0) return dateCompare;
 
       return Number(a.slot_id) - Number(b.slot_id);
     });
-  }, [tournaments, filter, now]);
+  }, [tournaments, filter]);
+
+  const filtered = useMemo(() => {
+    const active = [];
+    const finished = [];
+
+    for (const tournament of dateSortedTournaments) {
+      (isFinishedForDisplay(tournament, now) ? finished : active).push(tournament);
+    }
+
+    return active.concat(finished);
+  }, [dateSortedTournaments, now]);
 
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Dhaka",
