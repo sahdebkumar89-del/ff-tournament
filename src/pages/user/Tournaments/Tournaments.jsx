@@ -312,9 +312,9 @@ function isTestingTournament(tournament) {
   return slotId >= 31 && slotId <= 33;
 }
 
-function Stat({ label, value }) {
+const Stat = React.memo(function Stat({ label, value }) {
   return <div style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
-}
+});
 
 function tournamentStartTimestamp(tournament) {
   if (!tournament?.tournament_date || !tournament?.scheduled_start_time) return Number.POSITIVE_INFINITY;
