@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { getTournaments } from "../services/tournaments/tournamentService.js";
 
+// Each account gets one shared fetch stream across its active screens.
 const stores = new Map();
 const noopSubscribe = () => () => {};
 
