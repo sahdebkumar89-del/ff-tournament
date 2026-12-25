@@ -267,10 +267,10 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
   );
 });
 
-function MatchTiming({ tournament }) {
+const MatchTiming = React.memo(function MatchTiming({ tournament }) {
   const now = useClock();
   return getMatchTiming(tournament, now);
-}
+});
 
 const Stat = React.memo(function Stat({ label, value }) {
   return (
