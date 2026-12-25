@@ -6,13 +6,7 @@ export default function MyTournaments() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [now, setNow] = useState(Date.now());
   const [publishedResults, setPublishedResults] = useState({});
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -171,7 +165,6 @@ export default function MyTournaments() {
                 key={item.id}
                 item={item}
                 tournament={tournament}
-                now={now}
                 results={publishedResults[item.tournament_id] || []}
               />
             );
@@ -182,7 +175,14 @@ export default function MyTournaments() {
   );
 }
 
-function TournamentCard({ item, tournament, now, results = [] }) {
+function TournamentCard({ item, tournament, results = [] }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
   const isCompleted = tournament.status === "COMPLETED";
   const isStarted = tournament.status === "STARTED";
