@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import { useClock } from "../../../hooks/useClock.js";
 
 export default function MyTournaments() {
   const [tournaments, setTournaments] = useState([]);
@@ -176,12 +177,7 @@ export default function MyTournaments() {
 }
 
 function TournamentCard({ item, tournament, results = [] }) {
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const now = useClock();
 
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
   const isCompleted = tournament.status === "COMPLETED";
