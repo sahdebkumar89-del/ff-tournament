@@ -22,7 +22,7 @@ function createTournamentStore() {
   function loadTournaments() {
     if (inFlightRequest) return inFlightRequest;
 
-    publish({ loading: true, error: null });
+    publish({ loading: snapshot.tournaments.length === 0, error: null });
 
     const request = Promise.resolve()
       .then(() => getTournaments())
