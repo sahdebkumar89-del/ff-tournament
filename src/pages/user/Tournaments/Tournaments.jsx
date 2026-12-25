@@ -83,6 +83,7 @@ export default function Tournaments({ userId }) {
       key={tournament.id}
       tournament={tournament}
       onSelect={setSelectedTournament}
+      now={now}
     />
   );
 
@@ -132,6 +133,7 @@ export default function Tournaments({ userId }) {
                     key={tournament.id}
                     tournament={tournament}
                     onSelect={setSelectedTournament}
+                    now={now}
                   />
                 ))}
               </div>
@@ -159,19 +161,8 @@ export default function Tournaments({ userId }) {
   );
 }
 
-function useCountdownClock() {
-  return useClock();
-}
-
-const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect }) {
-  const now = useCountdownClock();
-  const nextOpen = nextRegistrationOpenTimestamp(tournament);
+const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect, now }) {
   const finished = isFinishedForDisplay(tournament, now);
-  const showNextRegistration =
-    finished &&
-    Number.isFinite(nextOpen) &&
-    now < nextOpen &&
-    tournament.nextRegistrationTournament?.tournament_date;
 
   return (
     <article className="tournament-card" style={styles.card}>
@@ -205,20 +196,7 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
         <Stat label="KILL" value={`৳${Number(tournament.kill_reward).toFixed(0)}`} />
       </div>
 
-      <div style={styles.countdownRow}>
-        {showNextRegistration ? (
-          <div style={styles.reRegistrationInfo}>
-            <span style={styles.nextRegistrationDate}>
-              Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
-            </span>
-            <span style={styles.openAgain}>
-              Open Again in {formatCountdown(nextOpen - now)}
-            </span>
-          </div>
-        ) : (
-          <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
-        )}
-      </div>
+      <TournamentCountdown tournament={tournament} />
 
       <button
         type="button"
@@ -233,8 +211,35 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
   );
 });
 
-const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect }) {
-  const now = useCountdownClock();
+function TournamentCountdown({ tournament }) {
+  const now = useClock();
+  const nextOpen = nextRegistrationOpenTimestamp(tournament);
+  const finished = isFinishedForDisplay(tournament, now);
+  const showNextRegistration =
+    finished &&
+    Number.isFinite(nextOpen) &&
+    now < nextOpen &&
+    tournament.nextRegistrationTournament?.tournament_date;
+
+  return (
+    <div style={styles.countdownRow}>
+      {showNextRegistration ? (
+        <div style={styles.reRegistrationInfo}>
+          <span style={styles.nextRegistrationDate}>
+            Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
+          </span>
+          <span style={styles.openAgain}>
+            Open Again in {formatCountdown(nextOpen - now)}
+          </span>
+        </div>
+      ) : (
+        <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
+      )}
+    </div>
+  );
+}
+
+const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect, now }) {
   const finished = isFinishedForDisplay(tournament, now);
   const playerCount = Number(tournament.playerCount ?? 0);
   const teamCount = Number(tournament.teamCount ?? 0);
@@ -275,7 +280,6 @@ const TestingTournamentCard = React.memo(function TestingTournamentCard({ tourna
     </article>
   );
 });
-
 function getNextTournamentBoundary(tournaments, now) {
   let nextBoundary = Number.POSITIVE_INFINITY;
 
