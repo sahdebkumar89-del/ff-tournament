@@ -609,7 +609,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   );
 }
 
-function UnreadNotificationBadge() {
+const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
@@ -667,7 +667,7 @@ function UnreadNotificationBadge() {
       {unreadNotifications > 99 ? "99+" : unreadNotifications}
     </span>
   );
-}
+});
 
 const RegistrationCountdown = React.memo(function RegistrationCountdown({ tournament }) {
   const now = useClock();
