@@ -1,5 +1,5 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
 import Login from "./pages/user/Auth/Login.jsx";
@@ -303,10 +303,10 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
     };
   }, []);
 
-  function handlePageChange(page) {
+  const handlePageChange = useCallback((page) => {
     setSelectedTournament(null);
     setActivePage(page);
-  }
+  }, []);
 
   const registrationTournaments = useMemo(
     () =>
