@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTournaments } from "../../../hooks/useTournaments.js";
 import TournamentDetails from "./TournamentDetails.jsx";
+import { useClock } from "../../../hooks/useClock.js";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
 
@@ -159,14 +160,7 @@ export default function Tournaments() {
 }
 
 function useCountdownClock() {
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return now;
+  return useClock();
 }
 
 function TournamentCard({ tournament, onSelect }) {
