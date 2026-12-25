@@ -265,7 +265,7 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
       </div>
     </article>
   );
-}
+});
 
 function Stat({ label, value }) {
   return (
@@ -274,7 +274,7 @@ function Stat({ label, value }) {
       <strong>{value}</strong>
     </div>
   );
-});
+}
 
 function formatMode(mode) {
   return mode ? mode.charAt(0) + mode.slice(1).toLowerCase() : "Battle Royale";
