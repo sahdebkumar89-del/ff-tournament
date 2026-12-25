@@ -163,7 +163,7 @@ function useCountdownClock() {
   return useClock();
 }
 
-function TournamentCard({ tournament, onSelect }) {
+const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect }) {
   const now = useCountdownClock();
   const nextOpen = nextRegistrationOpenTimestamp(tournament);
   const finished = isFinishedForDisplay(tournament, now);
@@ -231,9 +231,9 @@ function TournamentCard({ tournament, onSelect }) {
       </button>
     </article>
   );
-}
+});
 
-function TestingTournamentCard({ tournament, onSelect }) {
+const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect }) {
   const now = useCountdownClock();
   const finished = isFinishedForDisplay(tournament, now);
   const playerCount = Number(tournament.playerCount ?? 0);
@@ -274,7 +274,7 @@ function TestingTournamentCard({ tournament, onSelect }) {
       </button>
     </article>
   );
-}
+});
 
 function getNextTournamentBoundary(tournaments, now) {
   let nextBoundary = Number.POSITIVE_INFINITY;
