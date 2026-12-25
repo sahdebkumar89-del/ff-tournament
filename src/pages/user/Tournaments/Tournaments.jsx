@@ -211,7 +211,7 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
   );
 });
 
-function TournamentCountdown({ tournament }) {
+const TournamentCountdown = React.memo(function TournamentCountdown({ tournament }) {
   const now = useClock();
   const nextOpen = nextRegistrationOpenTimestamp(tournament);
   const finished = isFinishedForDisplay(tournament, now);
@@ -237,7 +237,7 @@ function TournamentCountdown({ tournament }) {
       )}
     </div>
   );
-}
+});
 
 const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect, now }) {
   const finished = isFinishedForDisplay(tournament, now);
