@@ -16,30 +16,32 @@ function publish(nextState) {
   subscribers.forEach((subscriber) => subscriber());
 }
 
-async function loadTournaments() {
+function loadTournaments() {
   if (inFlightRequest) return inFlightRequest;
 
   publish({ loading: true, error: null });
 
-  inFlightRequest = (async () => {
-    try {
-      const tournaments = await getTournaments();
+  const request = Promise.resolve()
+    .then(() => getTournaments())
+    .then((tournaments) => {
       publish({
         tournaments,
         loading: false,
         error: null,
       });
-    } catch (error) {
+    })
+    .catch((error) => {
       publish({
         loading: false,
         error,
       });
-    } finally {
+    })
+    .finally(() => {
       inFlightRequest = null;
-    }
-  })();
+    });
 
-  return inFlightRequest;
+  inFlightRequest = request;
+  return request;
 }
 
 function subscribe(subscriber) {
