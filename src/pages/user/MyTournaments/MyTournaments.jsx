@@ -176,7 +176,7 @@ export default function MyTournaments() {
   );
 }
 
-function TournamentCard({ item, tournament, results = [] }) {
+const TournamentCard = React.memo(function TournamentCard({ item, tournament, results = [] }) {
   const now = useClock();
 
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
@@ -274,7 +274,7 @@ function Stat({ label, value }) {
       <strong>{value}</strong>
     </div>
   );
-}
+});
 
 function formatMode(mode) {
   return mode ? mode.charAt(0) + mode.slice(1).toLowerCase() : "Battle Royale";
