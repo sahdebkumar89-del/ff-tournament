@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, ui-premium-refresh]
     paths-ignore:
       - public/downloads/FF-Tournament.apk
   workflow_dispatch:
@@ -88,6 +88,7 @@ jobs:
           retention-days: 7
 
       - name: Publish APK release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.0.${{ github.run_number }}
@@ -96,6 +97,7 @@ jobs:
           generate_release_notes: true
 
       - name: Publish latest APK to Vercel
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euxo pipefail
           mkdir -p public/downloads
