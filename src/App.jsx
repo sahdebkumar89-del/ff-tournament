@@ -19,6 +19,7 @@ import UpdatePrompt from "./components/common/UpdatePrompt.jsx";
 import DownloadPage from "./components/common/DownloadPage.jsx";
 import { useAuthContext } from "./app/providers/AuthProvider.jsx";
 import { useTournaments } from "./hooks/useTournaments.js";
+import { useClock } from "./hooks/useClock.js";
 import { supabase } from "./lib/supabase/client.js";
 
 export default function App() {
@@ -676,16 +677,7 @@ function Home({ isAdmin, onOpenAdmin }) {
 }
 
 function RegistrationCountdown({ tournament }) {
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
+  const now = useClock();
   return registrationCountdown(tournament, now);
 }
 
