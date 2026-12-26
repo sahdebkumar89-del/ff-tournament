@@ -2,6 +2,10 @@ import React, { useEffect, useRef } from "react";
 
 export default function ConfirmDialog({ open, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", onConfirm, onCancel, busy = false, danger = false }) {
   const confirmRef = useRef(null);
+  const onCancelRef = useRef(onCancel);
+  const busyRef = useRef(busy);
+  onCancelRef.current = onCancel;
+  busyRef.current = busy;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -11,7 +15,7 @@ export default function ConfirmDialog({ open, title, description, confirmLabel =
     confirmRef.current?.focus();
 
     function handleKeyDown(event) {
-      if (event.key === "Escape" && !busy) onCancel?.();
+      if (event.key === "Escape" && !busyRef.current) onCancelRef.current?.();
       if (event.key !== "Tab") return;
       const dialog = confirmRef.current?.closest("[role='dialog']");
       const focusable = dialog?.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])");
@@ -33,7 +37,7 @@ export default function ConfirmDialog({ open, title, description, confirmLabel =
       document.removeEventListener("keydown", handleKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, busy, onCancel]);
+  }, [open]);
 
   if (!open) return null;
 
