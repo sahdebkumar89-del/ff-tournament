@@ -90,17 +90,17 @@ export default function Signup({ onBackToLogin }) {
 }
 
 const styles = {
-  page: { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 18px", background: "#0b0f19" },
-  card: { width: "100%", maxWidth: "420px", padding: "28px 22px", borderRadius: "22px", background: "#131a28", border: "1px solid #283247" },
+  page: { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 18px", background: "#0d0c10" },
+  card: { width: "100%", maxWidth: "420px", padding: "28px 22px", borderRadius: "22px", background: "#151216", border: "1px solid #3b292f" },
   logo: { width: "72px", height: "72px", objectFit: "cover", borderRadius: "18px", marginBottom: "12px", border: "1px solid #4b2925", boxShadow: "0 8px 22px rgba(0,0,0,.28)" },
-  brand: { fontSize: "11px", letterSpacing: "2px", fontWeight: "800", color: "#b8a0ff" },
+  brand: { fontSize: "11px", letterSpacing: "2px", fontWeight: "800", color: "#ff9b5a" },
   title: { margin: "8px 0 6px", fontSize: "28px", color: "#f5f7fb" },
-  subtitle: { margin: "0 0 24px", color: "#aeb7c7", fontSize: "14px", lineHeight: 1.5 },
+  subtitle: { margin: "0 0 24px", color: "#aaa4a8", fontSize: "14px", lineHeight: 1.5 },
   form: { display: "grid", gap: "16px" },
-  label: { display: "grid", gap: "7px", color: "#d9deea", fontSize: "13px", fontWeight: "600" },
-  input: { width: "100%", padding: "13px 14px", borderRadius: "12px", border: "1px solid #303b51", background: "#0f1522", color: "#f5f7fb", outline: "none", boxSizing: "border-box" },
+  label: { display: "grid", gap: "7px", color: "#e3dcdf", fontSize: "13px", fontWeight: "600" },
+  input: { width: "100%", padding: "13px 14px", borderRadius: "12px", border: "1px solid #443137", background: "#100e12", color: "#f5f7fb", outline: "none", boxSizing: "border-box" },
   error: { padding: "11px 12px", borderRadius: "10px", background: "#321b24", color: "#fca5a5", fontSize: "13px" },
   success: { padding: "11px 12px", borderRadius: "10px", background: "#142c20", color: "#86efac", fontSize: "13px" },
-  button: { width: "100%", padding: "14px", border: "none", borderRadius: "12px", background: "#7c5cff", color: "#ffffff", fontWeight: "800", cursor: "pointer" },
+  button: { width: "100%", padding: "14px", border: "none", borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#ffffff", fontWeight: "800", cursor: "pointer" },
   backButton: { width: "100%", marginTop: "18px", padding: "10px", border: "none", background: "transparent", color: "#b8a0ff", fontSize: "13px", cursor: "pointer" },
 };
