@@ -175,7 +175,7 @@ export default function Profile() {
         {message && <div style={styles.success}>{message}</div>}
         {error && <div style={styles.error}>{error}</div>}
 
-        <section style={styles.card}>
+        <section className="ff-profile-personal-card" style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Personal Information</h2>
             {!editingPersonal && (
@@ -202,7 +202,7 @@ export default function Profile() {
           </>}
         </section>
 
-        <section style={styles.card}>
+        <section className="ff-profile-game-card" style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Free Fire Identity</h2>
             {!editingGameIdentity && (
