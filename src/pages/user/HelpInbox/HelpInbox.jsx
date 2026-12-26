@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const topics = [
   ["PAYMENT", "💳 Payment / Deposit"],
@@ -22,6 +23,21 @@ export default function HelpInbox() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
+
+  useNativeBack(() => {
+    if (showNew) {
+      if (busy) return true;
+      setShowNew(false);
+      return true;
+    }
+    if (ticket) {
+      setTicket(null);
+      setMessages([]);
+      setReply("");
+      return true;
+    }
+    return false;
+  }, 50);
 
   async function loadTickets() {
     const { data, error: loadError } = await supabase
