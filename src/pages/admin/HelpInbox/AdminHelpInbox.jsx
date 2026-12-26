@@ -57,7 +57,7 @@ export default function AdminHelpInbox({ onBack }) {
   }
 
   return (
-    <main style={styles.page}>
+    <main className="ff-admin-help-inbox" style={styles.page}>
       <header style={styles.header}>
         <div><div style={styles.kicker}>ADMIN SUPPORT</div>
           <h1 style={styles.title}>📩 Help Inbox</h1>
