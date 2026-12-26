@@ -96,7 +96,7 @@ export default function Notifications() {
   }
 
   return (
-    <main style={styles.page}>
+    <main className="notifications-page" style={styles.page}>
       <div style={styles.header}>
         <div>
           <div style={styles.smallText}>UPDATES</div>
