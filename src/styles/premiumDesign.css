@@ -785,3 +785,95 @@ input, select, textarea { color-scheme: dark; }
     border-color: rgba(255,164,68,.24) !important;
   }
 }
+
+
+/* Competitive ranking and player guide surfaces */
+.leaderboard-page, .help-rules-page {
+  width: min(100%, 820px) !important;
+  margin: 0 auto !important;
+  padding: 18px 16px 36px !important;
+  color: var(--ff-text);
+}
+.leaderboard-page > header, .help-rules-page > header {
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px;
+  background: linear-gradient(140deg,rgba(35,29,35,.98),rgba(15,17,25,.98));
+  box-shadow: 0 16px 40px rgba(0,0,0,.22);
+}
+.leaderboard-page h1, .help-rules-page h1 {
+  color: #fff;
+  font-size: clamp(26px,6vw,34px) !important;
+  font-weight: 1000 !important;
+  letter-spacing: -1px !important;
+}
+.leaderboard-page > section, .help-rules-page > section,
+.leaderboard-page article, .help-rules-page .list > section {
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg,rgba(25,27,37,.98),rgba(14,16,23,.98)) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.20);
+}
+.leaderboard-page button {
+  min-height: 42px;
+  border-radius: 11px !important;
+  font-weight: 850 !important;
+  transition: transform .16s ease, background .16s ease;
+}
+.leaderboard-page button:active { transform: scale(.975); }
+.leaderboard-page article {
+  grid-template-columns: 42px minmax(0,1fr) auto !important;
+  padding: 13px 12px !important;
+}
+.leaderboard-page article:first-child .rank { color: #ffd16a !important; }
+.leaderboard-page article:nth-child(2) .rank { color: #c9d2e4 !important; }
+.leaderboard-page article:nth-child(3) .rank { color: #d99a6a !important; }
+.help-rules-page .list { gap: 13px !important; }
+.help-rules-page .list > section { padding: 16px !important; }
+.help-rules-page .list > section h2 {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  color: var(--ff-gold) !important;
+  font-size: 15px !important;
+  font-weight: 950 !important;
+}
+.help-rules-page .list > section > div > div {
+  grid-template-columns: minmax(88px, .32fr) minmax(0,1fr) !important;
+  gap: 12px !important;
+}
+.help-rules-page .list > section > div > div > span:last-child {
+  color: #d8d9e1 !important;
+  line-height: 1.65 !important;
+}
+.help-rules-page > section:first-of-type {
+  border-color: rgba(255,166,72,.24) !important;
+  background: linear-gradient(120deg,rgba(255,138,36,.11),rgba(20,19,27,.96)) !important;
+}
+.tournaments-page > div:nth-child(2) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0 13px;
+  background: linear-gradient(180deg,#090a10 75%,rgba(9,10,16,0));
+  scrollbar-width: none;
+}
+.tournaments-page > div:nth-child(2)::-webkit-scrollbar { display: none; }
+.tournaments-page > h2 {
+  margin: 22px 2px 12px !important;
+  color: #f6f6fa !important;
+  font-size: 17px !important;
+  font-weight: 950 !important;
+  letter-spacing: -.35px;
+}
+.ff-admin .ff-admin-wallet,
+.ff-admin .ff-admin-results,
+.ff-admin .ff-admin-notifications,
+.ff-admin .ff-admin-help-inbox { max-width: none; }
+@media (max-width: 420px) {
+  .leaderboard-page, .help-rules-page { padding-left: 13px !important; padding-right: 13px !important; }
+  .leaderboard-page article { grid-template-columns: 34px minmax(0,1fr) auto !important; gap: 7px !important; }
+  .help-rules-page .list > section > div > div { grid-template-columns: 78px minmax(0,1fr) !important; }
+}
