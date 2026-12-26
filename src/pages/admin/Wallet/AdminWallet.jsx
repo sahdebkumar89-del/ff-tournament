@@ -84,7 +84,7 @@ export default function AdminWallet({ onBack }) {
 
   return (
     <section className="ff-admin-wallet" style={styles.panel}>
-      <div style={styles.header}>
+      <div className="ff-admin-screen-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>FINANCE CONTROL</div>
           <h2 style={styles.title}>Wallet & Payment Requests</h2>
@@ -92,7 +92,7 @@ export default function AdminWallet({ onBack }) {
         <button type="button" onClick={onBack} style={styles.back}>Back</button>
       </div>
 
-      <section style={styles.settingsCard}>
+      <section className="ff-admin-settings-card" style={styles.settingsCard}>
         <div style={styles.settingsLabel}>DEPOSIT PAYMENT NUMBER</div>
         <div style={styles.settingsTitle}>bKash / Nagad Payment Number</div>
         <div style={styles.settingsRow}>
@@ -110,7 +110,7 @@ export default function AdminWallet({ onBack }) {
         <div style={styles.settingsNote}>Users will use this same number for both bKash and Nagad deposits. You can change it anytime.</div>
       </section>
 
-      <div style={styles.tabs}>
+      <div className="ff-admin-tab-bar" style={styles.tabs}>
         {TABS.map((item) => (
           <button
             key={item}
@@ -129,7 +129,7 @@ export default function AdminWallet({ onBack }) {
       {loading ? <p style={styles.empty}>Loading payment history...</p> : visibleRows.length === 0 ? (
         <p style={styles.empty}>No {tab.toLowerCase()} payment requests.</p>
       ) : visibleRows.map((row) => (
-        <article key={row.id} style={styles.card}>
+        <article className="ff-admin-request-card" key={row.id} style={styles.card}>
           <div style={styles.top}>
             <strong>{row.transaction_type}</strong>
             <strong style={row.transaction_type === "WITHDRAWAL" ? styles.amountOut : styles.amountIn}>
