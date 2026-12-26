@@ -5,6 +5,7 @@ import AdminNotifications from "../Notifications/AdminNotifications.jsx";
 import AdminHelpInbox from "../HelpInbox/AdminHelpInbox.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { requestNativeBackChild } from "../../../hooks/useNativeBack.js";
 
 const DHAKA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -187,6 +188,7 @@ export default function AdminTournaments({ onBack }) {
 
   useEffect(() => {
     function handleAdminBack() {
+      if (requestNativeBackChild()) return;
       if (showWallet) return setShowWallet(false);
       if (showResults) return setShowResults(false);
       if (showHelpInbox) return setShowHelpInbox(false);
