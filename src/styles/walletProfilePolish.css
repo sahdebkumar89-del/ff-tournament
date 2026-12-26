@@ -578,7 +578,7 @@
   padding-bottom: max(28px, env(safe-area-inset-bottom));
 }
 .ff-admin.is-create-screen > :not(.ff-admin-header):not(.ff-admin-create-panel):not(.ff-admin-feedback),
-.ff-admin.is-room-screen > :not(.ff-admin-header):not(.ff-admin-tournament-list):not(.ff-admin-feedback) {
+.ff-admin.is-room-screen > :not(.ff-admin-header):not(.ff-admin-tournament-list):not(.ff-admin-feedback):not(.ff-dialog-backdrop) {
   display: none !important;
 }
 .ff-admin.is-create-screen .ff-admin-header,
