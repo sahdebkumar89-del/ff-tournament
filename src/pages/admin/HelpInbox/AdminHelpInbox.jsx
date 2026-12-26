@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 import { useNativeBack } from "../../../hooks/useNativeBack.js";
@@ -12,6 +12,7 @@ export default function AdminHelpInbox({ onBack }) {
   const [error, setError] = useState("");
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [closing, setClosing] = useState(false);
+  const ticketsLoadInFlight = useRef(false);
 
   useNativeBack(() => {
     if (showCloseConfirm) {
@@ -30,6 +31,8 @@ export default function AdminHelpInbox({ onBack }) {
   }, 100);
 
   async function loadTickets() {
+    if (ticketsLoadInFlight.current) return;
+    ticketsLoadInFlight.current = true;
     try {
       const { data, error: loadError } = await supabase.from("support_tickets")
         .select("*, profiles:user_id(full_name,free_fire_uid)")
@@ -38,6 +41,8 @@ export default function AdminHelpInbox({ onBack }) {
       setTickets(data || []);
     } catch (loadError) {
       setError(loadError?.message || "Unable to load support requests.");
+    } finally {
+      ticketsLoadInFlight.current = false;
     }
   }
 
