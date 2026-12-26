@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useAuthContext } from "../../../app/providers/AuthProvider.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
 import AppPreferences from "../../../components/common/AppPreferences.jsx";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 
 export default function Profile() {
   const { user } = useAuthContext();
@@ -17,6 +18,8 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -152,9 +155,14 @@ export default function Profile() {
     setSaving(false);
   }
 
+  const closeSignOutConfirm = useCallback(() => setShowSignOutConfirm(false), []);
+
   async function signOut() {
+    setSigningOut(true);
     const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+    setSigningOut(false);
     if (signOutError) setError(signOutError.message);
+    else setShowSignOutConfirm(false);
   }
 
   const displayName = profile?.full_name || (user?.email ? user.email.split("@")[0] : "Player");
@@ -237,9 +245,19 @@ export default function Profile() {
           <div style={styles.row}><span>Game Mode</span><strong>Battle Royale</strong></div>
           <div style={styles.row}><span>Role</span><strong>{profile?.role || "USER"}</strong></div>
           <div style={styles.row}><span>Account Status</span><strong style={styles.active}>Active</strong></div>
-          <button type="button" className="profile-signout" onClick={signOut} style={styles.logoutButton}>Sign Out</button>
+          <button type="button" className="profile-signout" onClick={() => setShowSignOutConfirm(true)} style={styles.logoutButton}>Sign Out</button>
         </section>
       </>}
+      <ConfirmDialog
+        open={showSignOutConfirm}
+        title="Sign out of FF Tournament?"
+        description="You can sign back in at any time. Your tournament entries and wallet records will remain unchanged."
+        confirmLabel="Sign Out"
+        onConfirm={signOut}
+        onCancel={closeSignOutConfirm}
+        busy={signingOut}
+        danger
+      />
     </main>
   );
 }
