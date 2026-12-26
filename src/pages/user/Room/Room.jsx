@@ -45,8 +45,6 @@ export default function Room() {
 
     if (joinedError) {
       setMessage(joinedError.message);
-      setMatches([]);
-      setRooms([]);
       return;
     }
 
@@ -78,9 +76,9 @@ export default function Room() {
 
       if (roomError) {
         setMessage(roomError.message);
-      } else {
-        roomRows = roomData || [];
+        return;
       }
+      roomRows = roomData || [];
     }
 
     setMatches(joinedMatches);
