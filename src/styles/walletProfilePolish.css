@@ -471,3 +471,23 @@
   .room-page *,
   .ff-admin * { transition: none !important; }
 }
+
+/* Preserve the hierarchy of admin primary and selected controls. */
+.ff-admin-nav > button:first-child {
+  background: linear-gradient(110deg,#ff922f,#dc3d32) !important;
+  border: 1px solid rgba(255,151,88,.68) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 18px rgba(222,65,44,.18) !important;
+}
+.ff-admin-day-switcher button[style*="#ff7130"] {
+  background: linear-gradient(110deg,rgba(255,143,47,.20),rgba(218,61,50,.15)) !important;
+  border: 1px solid rgba(255,143,72,.42) !important;
+  color: #ffb078 !important;
+}
+.ff-admin-nav > button:not(:first-child),
+.ff-admin-day-switcher button:not([style*="#ff7130"]) {
+  background: #15151b !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  color: #aaa6af !important;
+  box-shadow: none !important;
+}
