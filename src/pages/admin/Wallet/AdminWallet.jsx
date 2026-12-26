@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED"];
 const DEFAULT_BKASH_NUMBER = "+8801328594782";
@@ -15,6 +16,14 @@ export default function AdminWallet({ onBack }) {
   const [savingBkash, setSavingBkash] = useState(false);
   const [reviewTarget, setReviewTarget] = useState(null);
   const [reviewNote, setReviewNote] = useState("");
+
+  useNativeBack(() => {
+    if (!reviewTarget) return false;
+    if (busyId === reviewTarget.id) return true;
+    setReviewTarget(null);
+    setReviewNote("");
+    return true;
+  }, 100);
 
   async function load() {
     setLoading(true);
