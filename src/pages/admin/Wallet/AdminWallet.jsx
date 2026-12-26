@@ -13,6 +13,8 @@ export default function AdminWallet({ onBack }) {
   const [busyId, setBusyId] = useState(null);
   const [bkashNumber, setBkashNumber] = useState(DEFAULT_BKASH_NUMBER);
   const [savingBkash, setSavingBkash] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewNote, setReviewNote] = useState("");
 
   async function load() {
     setLoading(true);
@@ -59,24 +61,29 @@ export default function AdminWallet({ onBack }) {
     setMessage("Deposit payment number updated successfully.");
   }
 
-  async function review(id, status) {
-    const note = window.prompt(
-      status === "APPROVED" ? "Approval note (optional):" : "Rejection reason (required):",
-      ""
-    );
-    if (status === "REJECTED" && !note?.trim()) return;
+  function openReview(id, status) {
+    setReviewNote("");
+    setReviewTarget({ id, status });
+  }
+
+  async function review() {
+    if (!reviewTarget) return;
+    const { id, status } = reviewTarget;
+    if (status === "REJECTED" && !reviewNote.trim()) return;
 
     setBusyId(id);
     setMessage("");
     const { error } = await supabase.rpc("admin_review_payment_transaction", {
       p_payment_transaction_id: id,
       p_status: status,
-      p_admin_note: note?.trim() || null,
+      p_admin_note: reviewNote.trim() || null,
     });
     setBusyId(null);
 
     if (error) setMessage(error.message);
     else {
+      setReviewTarget(null);
+      setReviewNote("");
       setMessage(status === "APPROVED" ? "Payment approved successfully." : "Payment rejected successfully.");
       await load();
       setTab(status);
@@ -149,7 +156,7 @@ export default function AdminWallet({ onBack }) {
               <button
                 type="button"
                 disabled={busyId === row.id}
-                onClick={() => review(row.id, "APPROVED")}
+                onClick={() => openReview(row.id, "APPROVED")}
                 style={styles.approve}
               >
                 {busyId === row.id ? "Processing..." : "Approve"}
@@ -157,7 +164,7 @@ export default function AdminWallet({ onBack }) {
               <button
                 type="button"
                 disabled={busyId === row.id}
-                onClick={() => review(row.id, "REJECTED")}
+                onClick={() => openReview(row.id, "REJECTED")}
                 style={styles.reject}
               >
                 Reject
@@ -166,6 +173,56 @@ export default function AdminWallet({ onBack }) {
           )}
         </article>
       ))}
+      {reviewTarget && (
+        <div
+          style={styles.reviewBackdrop}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && busyId !== reviewTarget.id) setReviewTarget(null);
+          }}
+        >
+          <section
+            style={styles.reviewDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ff-payment-review-title"
+            aria-describedby="ff-payment-review-description"
+          >
+            <div style={styles.settingsLabel}>PAYMENT REVIEW</div>
+            <h3 id="ff-payment-review-title" style={styles.reviewTitle}>
+              {reviewTarget.status === "APPROVED" ? "Approve payment request?" : "Reject payment request?"}
+            </h3>
+            <p id="ff-payment-review-description" style={styles.reviewDescription}>
+              {reviewTarget.status === "APPROVED"
+                ? "Add an optional note for the user. The request will be marked approved after confirmation."
+                : "A rejection reason is required and will be visible to the user."}
+            </p>
+            <label style={styles.reviewLabel} htmlFor="ff-payment-review-note">
+              {reviewTarget.status === "APPROVED" ? "Admin note (optional)" : "Rejection reason (required)"}
+            </label>
+            <textarea
+              id="ff-payment-review-note"
+              value={reviewNote}
+              onChange={(event) => setReviewNote(event.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder={reviewTarget.status === "APPROVED" ? "Add a note..." : "Explain why this request is rejected..."}
+              style={styles.reviewTextarea}
+            />
+            <div style={styles.reviewCounter}>{reviewNote.length}/500</div>
+            <div style={styles.reviewActions}>
+              <button type="button" disabled={busyId === reviewTarget.id} onClick={() => setReviewTarget(null)} style={styles.reviewCancel}>Cancel</button>
+              <button
+                type="button"
+                disabled={busyId === reviewTarget.id || (reviewTarget.status === "REJECTED" && !reviewNote.trim())}
+                onClick={review}
+                style={reviewTarget.status === "REJECTED" ? styles.reviewReject : styles.reviewApprove}
+              >
+                {busyId === reviewTarget.id ? "Processing..." : reviewTarget.status === "APPROVED" ? "Approve Payment" : "Confirm Rejection"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
@@ -198,4 +255,15 @@ const styles = {
   approve:{flex:1,padding:10,border:0,borderRadius:9,background:"linear-gradient(135deg,#ff7a2f,#e94231)",color:"#fff",fontWeight:800},
   reject:{flex:1,padding:10,border:"1px solid #6b3840",borderRadius:9,background:"#24181c",color:"#ffb0a0",fontWeight:800},
   empty:{color:"#888"},
+  reviewBackdrop:{position:"fixed",inset:0,zIndex:300,display:"grid",placeItems:"center",padding:18,background:"rgba(0,0,0,.78)",backdropFilter:"blur(8px)"},
+  reviewDialog:{width:"100%",maxWidth:420,maxHeight:"90dvh",overflowY:"auto",boxSizing:"border-box",padding:19,borderRadius:20,background:"linear-gradient(150deg,#20202a,#121218)",border:"1px solid rgba(255,255,255,.12)",boxShadow:"0 28px 90px rgba(0,0,0,.55)"},
+  reviewTitle:{margin:"7px 0",fontSize:18,color:"#fff"},
+  reviewDescription:{margin:"0 0 14px",fontSize:11,lineHeight:1.6,color:"#9995a0"},
+  reviewLabel:{display:"block",marginBottom:7,fontSize:10,fontWeight:800,color:"#c6bec8"},
+  reviewTextarea:{width:"100%",boxSizing:"border-box",resize:"vertical",padding:11,borderRadius:11,border:"1px solid #40343c",background:"#0f0e13",color:"#fff",font:"inherit",fontSize:12,outline:"none"},
+  reviewCounter:{marginTop:5,textAlign:"right",color:"#77717c",fontSize:9},
+  reviewActions:{display:"grid",gridTemplateColumns:"1fr 1.4fr",gap:8,marginTop:15},
+  reviewCancel:{padding:11,borderRadius:10,border:"1px solid #39333d",background:"#1b1920",color:"#c7c1ca",fontWeight:800},
+  reviewApprove:{padding:11,border:0,borderRadius:10,background:"linear-gradient(135deg,#ff7a2f,#e94231)",color:"#fff",fontWeight:900},
+  reviewReject:{padding:11,border:"1px solid #71302b",borderRadius:10,background:"#261516",color:"#ff9f91",fontWeight:900},
 };
