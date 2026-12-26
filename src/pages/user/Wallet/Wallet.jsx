@@ -16,6 +16,7 @@ export default function Wallet() {
   const [action, setAction] = useState(null);
   const [form, setForm] = useState({ amount: "", method: "", reference: "" });
   const [actionMessage, setActionMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   async function loadWallet() {
     setLoading(true);
@@ -69,6 +70,7 @@ export default function Wallet() {
   useEffect(() => { loadWallet(); }, []);
 
   async function submitWalletRequest() {
+    if (submitting) return;
     setActionMessage("");
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) return setActionMessage("Enter a valid amount.");
@@ -77,16 +79,26 @@ export default function Wallet() {
     if (action === "DEPOSIT" && !form.reference.trim()) return setActionMessage("bKash/Nagad TrxID is required.");
 
     const rpc = action === "DEPOSIT" ? "request_deposit" : "request_withdrawal";
-    const { error: rpcError } = await supabase.rpc(rpc, {
-      p_amount: amount,
-      p_payment_method: form.method.trim(),
-      p_payment_reference: form.reference.trim() || null,
-    });
-    if (rpcError) return setActionMessage(rpcError.message);
+    setSubmitting(true);
+    try {
+      const { error: rpcError } = await supabase.rpc(rpc, {
+        p_amount: amount,
+        p_payment_method: form.method.trim(),
+        p_payment_reference: form.reference.trim() || null,
+      });
+      if (rpcError) {
+        setActionMessage(rpcError.message);
+        return;
+      }
 
-    setActionMessage("Request submitted. Waiting for Admin approval.");
-    setForm({ amount: "", method: "", reference: "" });
-    await loadWallet();
+      setActionMessage("Request submitted. Waiting for Admin approval.");
+      setForm({ amount: "", method: "", reference: "" });
+      await loadWallet();
+    } catch (err) {
+      setActionMessage(err?.message || "Unable to submit your wallet request.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const totalEarnings = positionPrizes + killRewards;
@@ -149,9 +161,9 @@ export default function Wallet() {
             <input value={form.reference} onChange={e=>setForm({...form,reference:e.target.value})} placeholder="Payment account/reference (optional)" style={styles.formInput}/>
           )}
 
-          {actionMessage && <div style={styles.actionMessage}>{actionMessage}</div>}
+          {actionMessage && <div style={styles.actionMessage} role="status" aria-live="polite">{actionMessage}</div>}
           <div style={styles.formButtons}>
-            <button type="button" onClick={submitWalletRequest} style={styles.submitButton}>Submit for Approval</button>
+            <button type="button" onClick={submitWalletRequest} disabled={submitting} style={{...styles.submitButton,...(submitting ? styles.disabledButton : null)}}>{submitting ? "Submitting..." : "Submit for Approval"}</button>
             <button type="button" onClick={()=>{setAction(null);setActionMessage("")}} style={styles.cancelButton}>Cancel</button>
           </div>
         </section>}
@@ -251,6 +263,7 @@ const styles = {
   sectionTitle:{margin:"0 0 12px",fontSize:"18px",color:"#fff"},
   formInput:{width:"100%",boxSizing:"border-box",marginTop:"9px",padding:"11px",borderRadius:"10px",border:"1px solid #3b2c2e",background:"#0f0e11",color:"#fff",outline:"none"},
   formButtons:{display:"flex",gap:"8px",marginTop:"12px"},
+  disabledButton:{opacity:0.55,cursor:"not-allowed"},
   submitButton:{flex:1,padding:"11px",border:0,borderRadius:"10px",background:"linear-gradient(135deg,#ff7a2f,#e94231)",color:"#fff",fontWeight:900},
   cancelButton:{padding:"11px 14px",border:"1px solid #493034",borderRadius:"10px",background:"#171417",color:"#aaa",fontWeight:800},
   actionMessage:{marginTop:"9px",padding:"9px",borderRadius:"9px",background:"#211a18",color:"#ffc064",fontSize:"10px"},
