@@ -1810,3 +1810,121 @@ input, select, textarea { color-scheme: dark; }
   .ff-user-header button, .ff-bottom-nav button,
   .room-page .room-match-card { transition: none !important; }
 }
+
+
+/* Exact admin workflow component surfaces */
+.ff-admin-wallet .ff-admin-screen-header,
+.ff-admin-results .ff-admin-screen-header,
+.ff-admin-notifications .ff-admin-screen-header,
+.ff-admin-help-inbox .ff-admin-screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 17px;
+  background: linear-gradient(145deg,#20222e,#12141d);
+}
+.ff-admin-wallet .ff-admin-screen-header h1,
+.ff-admin-wallet .ff-admin-screen-header h2,
+.ff-admin-results .ff-admin-screen-header h1,
+.ff-admin-notifications .ff-admin-screen-header h1,
+.ff-admin-help-inbox .ff-admin-screen-header h1 {
+  color: #fff !important;
+  font-size: clamp(20px,4vw,25px) !important;
+  font-weight: 1000 !important;
+  letter-spacing: -.7px;
+}
+.ff-admin-wallet .ff-admin-settings-card {
+  padding: 16px !important;
+  border: 1px solid rgba(255,164,68,.2) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg,rgba(55,34,22,.55),rgba(18,20,29,.98)) !important;
+}
+.ff-admin-wallet .ff-admin-tab-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px !important;
+}
+.ff-admin-wallet .ff-admin-tab-bar button {
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 11px !important;
+  background: #171923 !important;
+  color: #bfc1cc !important;
+}
+.ff-admin-wallet .ff-admin-request-card {
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg,#20222e,#13151e) !important;
+}
+.ff-admin-results .ff-admin-result-selector {
+  padding: 16px !important;
+  border: 1px solid rgba(255,164,68,.18) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg,#211d20,#12141d) !important;
+}
+.ff-admin-results .ff-admin-result-selector label {
+  display: grid;
+  gap: 8px;
+  margin-top: 13px;
+  color: #d0d1da;
+  font-size: 11px;
+  font-weight: 850;
+}
+.ff-admin-results .ff-admin-result-selector select {
+  min-height: 46px;
+  width: 100%;
+  padding: 11px 13px !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 12px !important;
+  background: #0b0d14 !important;
+  color: #fff !important;
+}
+.ff-admin-notifications .ff-admin-notification-form {
+  padding: 18px !important;
+  border: 1px solid rgba(255,164,68,.18) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,#1d202b,#11131b) !important;
+}
+.ff-admin-help-inbox .ff-admin-ticket-list {
+  display: grid !important;
+  gap: 10px !important;
+}
+.ff-admin-help-inbox .ff-admin-ticket-list button {
+  width: 100%;
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#20222e,#141620) !important;
+  color: #f7f7fb !important;
+  text-align: left;
+}
+.ff-admin-help-inbox .ff-admin-ticket-chat {
+  padding: 16px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,#1b1e29,#11131b) !important;
+}
+.ff-admin-help-inbox .ff-admin-ticket-chat form {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ff-admin-help-inbox .ff-admin-ticket-chat textarea {
+  min-height: 96px;
+}
+@media (max-width: 440px) {
+  .ff-admin-wallet .ff-admin-screen-header,
+  .ff-admin-results .ff-admin-screen-header,
+  .ff-admin-notifications .ff-admin-screen-header,
+  .ff-admin-help-inbox .ff-admin-screen-header {
+    align-items: flex-start;
+    padding: 13px !important;
+  }
+  .ff-admin-wallet .ff-admin-tab-bar { gap: 5px !important; }
+  .ff-admin-wallet .ff-admin-tab-bar button { padding: 8px 4px !important; font-size: 10px; }
+}
