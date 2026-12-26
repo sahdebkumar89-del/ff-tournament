@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 export default function AdminHelpInbox({ onBack }) {
   const [tickets, setTickets] = useState([]);
@@ -11,6 +12,22 @@ export default function AdminHelpInbox({ onBack }) {
   const [error, setError] = useState("");
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [closing, setClosing] = useState(false);
+
+  useNativeBack(() => {
+    if (showCloseConfirm) {
+      if (closing) return true;
+      setShowCloseConfirm(false);
+      return true;
+    }
+    if (selected) {
+      if (busy) return true;
+      setSelected(null);
+      setMessages([]);
+      setReply("");
+      return true;
+    }
+    return false;
+  }, 100);
 
   async function loadTickets() {
     const { data, error: loadError } = await supabase.from("support_tickets")
