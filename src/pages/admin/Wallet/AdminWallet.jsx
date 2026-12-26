@@ -28,22 +28,31 @@ export default function AdminWallet({ onBack }) {
   async function load() {
     setLoading(true);
     setMessage("");
-    const [{ data, error }, { data: settings }] = await Promise.all([
-      supabase
-        .from("payment_transactions")
-        .select("id,user_id,amount,transaction_type,payment_method,payment_reference,status,admin_note,approved_at,created_at")
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("app_settings")
-        .select("deposit_bkash_number")
-        .eq("id", true)
-        .maybeSingle(),
-    ]);
+    try {
+      const [
+        { data, error },
+        { data: settings, error: settingsError },
+      ] = await Promise.all([
+        supabase
+          .from("payment_transactions")
+          .select("id,user_id,amount,transaction_type,payment_method,payment_reference,status,admin_note,approved_at,created_at")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("app_settings")
+          .select("deposit_bkash_number")
+          .eq("id", true)
+          .maybeSingle(),
+      ]);
 
-    if (error) setMessage(error.message);
-    else setRows(data || []);
-    if (settings?.deposit_bkash_number) setBkashNumber(settings.deposit_bkash_number);
-    setLoading(false);
+      if (error) throw error;
+      if (settingsError) throw settingsError;
+      setRows(data || []);
+      if (settings?.deposit_bkash_number) setBkashNumber(settings.deposit_bkash_number);
+    } catch (loadError) {
+      setMessage(loadError?.message || "Unable to load payment requests.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -54,20 +63,22 @@ export default function AdminWallet({ onBack }) {
   );
 
   async function saveBkashNumber() {
+    if (savingBkash) return;
     setSavingBkash(true);
     setMessage("");
-    const { data, error } = await supabase.rpc("admin_update_deposit_bkash_number", {
-      p_bkash_number: bkashNumber.trim(),
-    });
-    setSavingBkash(false);
+    try {
+      const { data, error } = await supabase.rpc("admin_update_deposit_bkash_number", {
+        p_bkash_number: bkashNumber.trim(),
+      });
+      if (error) throw error;
 
-    if (error) {
-      setMessage(error.message);
-      return;
+      setBkashNumber(data?.deposit_bkash_number || bkashNumber.trim());
+      setMessage("Deposit payment number updated successfully.");
+    } catch (saveError) {
+      setMessage(saveError?.message || "Unable to update the deposit payment number.");
+    } finally {
+      setSavingBkash(false);
     }
-
-    setBkashNumber(data?.deposit_bkash_number || bkashNumber.trim());
-    setMessage("Deposit payment number updated successfully.");
   }
 
   function openReview(id, status) {
@@ -79,23 +90,27 @@ export default function AdminWallet({ onBack }) {
     if (!reviewTarget) return;
     const { id, status } = reviewTarget;
     if (status === "REJECTED" && !reviewNote.trim()) return;
+    if (busyId === id) return;
 
     setBusyId(id);
     setMessage("");
-    const { error } = await supabase.rpc("admin_review_payment_transaction", {
-      p_payment_transaction_id: id,
-      p_status: status,
-      p_admin_note: reviewNote.trim() || null,
-    });
-    setBusyId(null);
+    try {
+      const { error } = await supabase.rpc("admin_review_payment_transaction", {
+        p_payment_transaction_id: id,
+        p_status: status,
+        p_admin_note: reviewNote.trim() || null,
+      });
+      if (error) throw error;
 
-    if (error) setMessage(error.message);
-    else {
       setReviewTarget(null);
       setReviewNote("");
       setMessage(status === "APPROVED" ? "Payment approved successfully." : "Payment rejected successfully.");
       await load();
       setTab(status);
+    } catch (reviewError) {
+      setMessage(reviewError?.message || "Unable to review this payment request.");
+    } finally {
+      setBusyId(null);
     }
   }
 
