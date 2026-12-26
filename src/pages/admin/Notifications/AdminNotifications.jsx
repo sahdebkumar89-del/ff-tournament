@@ -56,14 +56,14 @@ export default function AdminNotifications({ onBack }) {
 
   return (
     <main className="ff-admin-notifications" style={styles.page}>
-      <div style={styles.header}>
+      <div className="ff-admin-screen-header" style={styles.header}>
         <div><div style={styles.kicker}>ADMIN PANEL</div><h1 style={styles.title}>Send Notification</h1></div>
         <button type="button" onClick={onBack} style={styles.back}>Back</button>
       </div>
 
       {message && <div style={styles.message}>{message}</div>}
 
-      <section style={styles.card}>
+      <section className="ff-admin-notification-form" style={styles.card}>
         <label style={styles.label}>Audience
           <select value={audience} onChange={(e)=>setAudience(e.target.value)} style={styles.input}>
             <option value="EVERYONE">Everyone</option>
