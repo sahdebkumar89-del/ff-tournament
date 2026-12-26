@@ -202,6 +202,11 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
   useEffect(() => {
     const handleBack = () => {
+      if (selectedTournament) {
+        setSelectedTournament(null);
+        return;
+      }
+
       setActivePage((current) => {
         if (current !== "home") return "home";
         CapacitorApp.exitApp();
@@ -211,6 +216,26 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
     window.addEventListener("ff-native-back", handleBack);
     return () => window.removeEventListener("ff-native-back", handleBack);
+  }, [selectedTournament]);
+
+  useEffect(() => {
+    const pageByDeepLink = {
+      "/my-tournaments": "my-tournaments",
+      "/room": "room",
+      "/wallet": "wallet",
+      "/notifications": "notifications",
+    };
+
+    function handleNotificationDeepLink(event) {
+      const page = pageByDeepLink[event.detail?.deepLink];
+      if (!page) return;
+
+      setSelectedTournament(null);
+      setActivePage(page);
+    }
+
+    window.addEventListener("ff-notification-deeplink", handleNotificationDeepLink);
+    return () => window.removeEventListener("ff-notification-deeplink", handleNotificationDeepLink);
   }, []);
 
   useEffect(() => {
