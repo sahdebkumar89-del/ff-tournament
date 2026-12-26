@@ -1928,3 +1928,55 @@ input, select, textarea { color-scheme: dark; }
   .ff-admin-wallet .ff-admin-tab-bar { gap: 5px !important; }
   .ff-admin-wallet .ff-admin-tab-bar button { padding: 8px 4px !important; font-size: 10px; }
 }
+
+
+/* Bulk result entry and verification workspace */
+.ff-admin-results .ff-admin-result-panel {
+  margin-top: 14px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,#1c1f2b,#11131b) !important;
+}
+.ff-admin-results .ff-admin-result-list {
+  display: grid !important;
+  gap: 11px !important;
+}
+.ff-admin-results .ff-admin-participant-card {
+  min-width: 0;
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#222530,#151721) !important;
+}
+.ff-admin-results .ff-admin-participant-card input {
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  border-radius: 10px !important;
+  background: #0b0d14 !important;
+  color: #fff !important;
+}
+.ff-admin-results .ff-admin-participant-card label {
+  color: #bfc1cd;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .8px;
+}
+.ff-admin-results .ff-admin-participant-card strong { color: #fff; }
+.ff-admin-results .ff-admin-participant-card [style*="CAPTAIN"] {
+  padding: 3px 6px;
+  border: 1px solid rgba(255,183,91,.2);
+  border-radius: 6px;
+  background: rgba(255,153,55,.1);
+  color: #ffc16a !important;
+}
+.ff-admin-results .ff-admin-result-panel button {
+  min-height: 42px;
+  border-radius: 11px !important;
+  font-weight: 900 !important;
+}
+.ff-admin-results .ff-admin-result-panel button:disabled { opacity: .55; }
+@media (max-width: 480px) {
+  .ff-admin-results .ff-admin-participant-card { padding: 12px !important; }
+  .ff-admin-results .ff-admin-participant-card [style*="display: flex"] { flex-wrap: wrap; }
+}
