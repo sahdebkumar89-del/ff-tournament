@@ -3,6 +3,12 @@ import { supabase } from "../../../lib/supabase/client.js";
 import { useClock } from "../../../hooks/useClock.js";
 
 const EMPTY_RESULTS = [];
+const DHAKA_MATCH_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
 
 export default function MyTournaments() {
   const [tournaments, setTournaments] = useState([]);
@@ -348,12 +354,7 @@ function formatTime(value) {
 function formatDate(value) {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00+06:00`);
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 function formatJoinedDate(value) {
