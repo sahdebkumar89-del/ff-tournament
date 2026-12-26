@@ -4,6 +4,7 @@ import {
   getPendingTournamentJoinRequest,
   confirmTournamentJoin,
 } from "../../../services/tournaments/tournamentService.js";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const MODE_UID_COUNT = {
   SOLO: 1,
@@ -23,6 +24,17 @@ export default function TournamentDetails({ tournament, onBack }) {
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useNativeBack(() => {
+    if (confirming || requesting) return true;
+    if (requestId) {
+      setRequestId(null);
+      setMessage("");
+      setError("");
+      return true;
+    }
+    return false;
+  }, 100);
 
   useEffect(() => {
     let active = true;
