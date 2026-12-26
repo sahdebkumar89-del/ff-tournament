@@ -233,7 +233,7 @@ export default function Profile() {
             </label>
             <div style={styles.buttonRow}>
               <button type="button" disabled={saving} onClick={savePersonalProfile} style={styles.primaryButton}>{saving ? "Saving..." : "Save Changes"}</button>
-              <button type="button" disabled={saving} onClick={cancelPersonalEdit} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
+              <button type="button" disabled={saving} onClick={() => { cancelPersonalEdit(); clearStatus(); }} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
             </div>
           </> : <>
             <div style={styles.row}><span>Full Name</span><strong>{profile?.full_name || "Not set"}</strong></div>
@@ -262,7 +262,7 @@ export default function Profile() {
             <p style={styles.hint}>Use the UID and IGN of the Free Fire account you actually play with. The UID is unique and is used to identify your tournament player identity.</p>
             <div style={styles.buttonRow}>
               <button type="button" disabled={saving} onClick={saveGameIdentity} style={styles.primaryButton}>{saving ? "Saving..." : "Save Game Identity"}</button>
-              <button type="button" disabled={saving} onClick={cancelGameIdentityEdit} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
+              <button type="button" disabled={saving} onClick={() => { cancelGameIdentityEdit(); clearStatus(); }} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
             </div>
           </> : <>
             <div style={styles.row}><span>Free Fire UID</span><span className="ff-profile-value-action"><strong>{profile?.free_fire_uid || "Not set"}</strong>{profile?.free_fire_uid && <CopyButton value={profile.free_fire_uid} label="Copy UID" copiedLabel="Copied" className="ff-copy-button-compact" />}</span></div>
