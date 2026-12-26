@@ -10,7 +10,11 @@ export default function Room() {
   const [now, setNow] = useState(Date.now());
 
   async function loadRoomData() {
-    const { data: authData } = await supabase.auth.getUser();
+    setLoading(true);
+    setMessage("");
+    try {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
     const userId = authData?.user?.id;
 
     if (!userId) {
@@ -19,9 +23,6 @@ export default function Room() {
       setLoading(false);
       return;
     }
-
-    setLoading(true);
-    setMessage("");
 
     const { data: joined, error: joinedError } = await supabase
       .from("tournament_participants")
@@ -83,7 +84,11 @@ export default function Room() {
 
     setMatches(joinedMatches);
     setRooms(roomRows);
-    setLoading(false);
+    } catch (err) {
+      setMessage(err?.message || "Unable to load room information. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -118,7 +123,12 @@ export default function Room() {
         <span style={styles.headerBadge}>🔒</span>
       </div>
 
-      {message && <div style={styles.message}>{message}</div>}
+      {message && (
+        <div style={styles.message} role="alert" aria-live="polite">
+          <span>{message}</span>
+          <button type="button" onClick={loadRoomData} style={styles.retryButton}>Retry</button>
+        </div>
+      )}
 
       {loading ? (
         <div style={styles.empty}>Loading your match rooms...</div>
@@ -313,6 +323,7 @@ const styles = {
     border: "1px solid #5a2a20",
     fontSize: "18px",
   },
+  retryButton: { marginTop: "9px", border: "1px solid #82402f", borderRadius: "8px", padding: "8px 12px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   message: {
     padding: "12px",
     marginBottom: "14px",
