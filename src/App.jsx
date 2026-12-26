@@ -359,10 +359,10 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
         </header>
       )}
 
-      <main className="ff-user-main" style={styles.main}>
+      <main className={activePage === "home" ? "ff-user-main ff-home-dashboard" : "ff-user-main"} style={styles.main}>
         {activePage === "home" && (
           <>
-            <section style={styles.walletCard}>
+            <section className="ff-home-wallet-card" style={styles.walletCard}>
               <div>
                 <div style={styles.cardKicker}>
                   WALLET BALANCE
@@ -382,7 +382,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
               </button>
             </section>
 
-            <section style={styles.section}>
+            <section className="ff-home-section ff-home-upcoming" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
                   <div style={styles.sectionKicker}>
@@ -412,13 +412,14 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
               )}
 
               {!loading && !error && (
-                <div style={styles.modeGrid}>
+                <div className="ff-home-mode-grid" style={styles.modeGrid}>
                   {["SOLO", "DUO", "SQUAD"].map((mode) => {
                     const tournament = nextByMode[mode];
 
                     return (
                       <article
                         key={mode}
+                        className={`ff-home-match-card ff-home-match-${mode.toLowerCase()}`}
                         style={styles.matchCard}
                       >
                         <div style={styles.matchTop}>
@@ -526,7 +527,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             </button>
             </section>
 
-            <section style={styles.section}>
+            <section className="ff-home-section ff-home-live-section" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
                   <div style={styles.sectionKicker}>
