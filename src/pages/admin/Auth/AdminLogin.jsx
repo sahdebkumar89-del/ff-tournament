@@ -68,5 +68,5 @@ const styles = {
   input: { width: "100%", padding: "13px 14px", borderRadius: "12px", border: "1px solid #443137", background: "#100e12", color: "#f5f7fb", outline: "none", boxSizing: "border-box" },
   error: { padding: "11px 12px", borderRadius: "10px", background: "#321b24", color: "#fca5a5", fontSize: "13px" },
   button: { width: "100%", padding: "14px", border: "none", borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#fff", fontWeight: "800", cursor: "pointer" },
-  backButton: { width: "100%", marginTop: "18px", padding: "11px", border: "none", background: "transparent", color: "#b8a0ff", fontSize: "13px", fontWeight: "700", cursor: "pointer" },
+  backButton: { width: "100%", marginTop: "18px", padding: "11px", border: "none", background: "transparent", color: "#ff9b5a", fontSize: "13px", fontWeight: "700", cursor: "pointer" },
 };
