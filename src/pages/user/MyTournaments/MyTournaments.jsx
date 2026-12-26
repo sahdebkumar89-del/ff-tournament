@@ -393,7 +393,6 @@ const styles = {
   countdownText: { display: "block", marginTop: "5px", color: "#ff9f62", fontSize: "10px", lineHeight: 1.35 },
   stats: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginTop: "11px" },
   stat: { padding: "10px", borderRadius: "11px", background: "#19181c", border: "1px solid #27262a", display: "grid", gap: "4px" },
-  stat: { padding: "10px", borderRadius: "11px", background: "#19181c", border: "1px solid #27262a", display: "grid", gap: "4px" },
   metaList: { marginTop: "11px", borderTop: "1px solid #29272b" },
   metaRow: { display: "flex", justifyContent: "space-between", gap: "12px", padding: "9px 0", borderBottom: "1px solid #29272b", color: "#77747d", fontSize: "10px" },
   resultBox: { marginTop: "12px", padding: "12px", borderRadius: "12px", background: "#1b1715", border: "1px solid #5a3224" },
