@@ -2,6 +2,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
+import "./styles/premiumDesign.css";
 import Login from "./pages/user/Auth/Login.jsx";
 import AdminLogin from "./pages/admin/Auth/AdminLogin.jsx";
 import Signup from "./pages/user/Auth/Signup.jsx";
