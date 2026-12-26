@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
 
 export default function Room() {
   const [matches, setMatches] = useState([]);
@@ -215,13 +216,7 @@ function Credential({ label, value }) {
         <div style={styles.credentialLabel}>{label}</div>
         <strong style={styles.credentialValue}>{value}</strong>
       </div>
-      <button
-        type="button"
-        style={styles.copyButton}
-        onClick={() => navigator.clipboard?.writeText(value)}
-      >
-        Copy
-      </button>
+      <CopyButton value={value} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" />
     </div>
   );
 }
