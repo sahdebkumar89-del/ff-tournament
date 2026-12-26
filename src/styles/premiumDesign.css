@@ -2368,3 +2368,15 @@ input, select, textarea { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .ff-copy-button { transition: none; }
 }
+
+
+/* Navigation iconography and compact profile value actions. */
+.ff-nav-svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease, color .18s ease; }
+.ff-bottom-nav button[aria-current="page"] .ff-nav-svg { transform: translateY(-1px); }
+.ff-bottom-nav button:active .ff-nav-svg { transform: scale(.92); }
+.ff-profile-value-action { display: inline-flex; align-items: center; justify-content: flex-end; gap: 9px; min-width: 0; }
+.ff-profile-value-action strong { overflow-wrap: anywhere; text-align: right; }
+@media (max-width: 370px) {
+  .ff-bottom-nav .ff-nav-label { font-size: 9px !important; }
+  .ff-profile-value-action { gap: 5px; }
+}
