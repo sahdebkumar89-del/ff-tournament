@@ -39,9 +39,9 @@ export default function Signup({ onBackToLogin }) {
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <img src={logo} alt="FF Tournament" style={styles.logo} />
+    <div className="ff-auth-page" style={styles.page}>
+      <div className="ff-auth-card" style={styles.card}>
+        <div className="ff-brand-mark"><img src={logo} alt="FF Tournament" style={styles.logo} /></div>
         <h1 style={styles.title}>Create Account</h1>
         <p style={styles.subtitle}>
           Your Free Fire UID is the primary game identity for this account.
