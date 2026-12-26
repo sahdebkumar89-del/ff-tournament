@@ -283,12 +283,12 @@ export default function AdminResults({ onBack }) {
             <input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder="https://..." style={s.input}/>
           </label>
 
-          <div style={s.list}>
+          <div className="ff-admin-result-list" style={s.list}>
             {filteredParticipants.length === 0 ? <div style={s.empty}>No matching participant.</div> :
               filteredParticipants.map((p) => {
                 const uids = Array.isArray(p.free_fire_uids) ? p.free_fire_uids : [];
                 const draft = drafts[p.participant_id] || { position: "", kills: {} };
-                return <article key={p.participant_id} style={s.teamCard}>
+                return <article className="ff-admin-participant-card" key={p.participant_id} style={s.teamCard}>
                   <div style={s.teamHeader}>
                     <div><strong style={s.teamName}>{p.full_name || "Player"}</strong><div style={s.teamMeta}>Participant #{p.participant_id} • Captain UID {p.captain_free_fire_uid || "—"}</div></div>
                     <label style={s.positionBox}><span>POSITION</span><input type="number" min="1" value={draft.position} onChange={(e) => updatePosition(p.participant_id, e.target.value)} placeholder="#" style={s.positionInput}/></label>
@@ -311,7 +311,7 @@ export default function AdminResults({ onBack }) {
       )}
 
       {tournamentId && hasResults && (
-        <section style={s.card}>
+        <section className="ff-admin-result-panel" style={s.card}>
           <div style={s.sheetHeader}>
             <div><h2 style={s.sub}>Verification & Publish</h2><p style={s.sheetHint}>Result entry একবারে হয়ে গেছে। এখন প্রতিটি ধাপে একটি করে bulk action ব্যবহার করতে পারবে।</p></div>
             <div style={s.progress}>{results.length}</div>
