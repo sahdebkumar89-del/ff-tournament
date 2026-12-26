@@ -22,9 +22,9 @@ export default function AdminLogin() {
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <div style={styles.brand}>FF TOURNAMENT</div>
+    <div className="ff-auth-page" style={styles.page}>
+      <div className="ff-auth-card" style={styles.card}>
+        <div className="ff-brand-mark"><span style={{fontSize:24,fontWeight:950,color:"#ff9b27"}}>FF</span></div><div style={styles.brand}>FF TOURNAMENT</div>
         <div style={styles.badge}>ADMIN PANEL</div>
         <h1 style={styles.title}>Admin Login</h1>
         <p style={styles.subtitle}>Sign in with an authorized Admin account.</p>
