@@ -153,8 +153,8 @@ export default function Wallet() {
 
           {actionMessage && <div style={styles.actionMessage} role="status" aria-live="polite">{actionMessage}</div>}
           <div style={styles.formButtons}>
-            <button type="button" onClick={submitWalletRequest} disabled={submitting} style={{...styles.submitButton,...(submitting ? styles.disabledButton : null)}}>{submitting ? "Submitting..." : "Submit for Approval"}</button>
-            <button type="button" onClick={()=>{setAction(null);setActionMessage("")}} style={styles.cancelButton}>Cancel</button>
+            <button type="button" onClick={submitWalletRequest} disabled={submitting} className="wallet-submit-button" style={{...styles.submitButton,...(submitting ? styles.disabledButton : null)}}>{submitting ? "Submitting..." : "Submit for Approval"}</button>
+            <button type="button" onClick={()=>{setAction(null);setActionMessage("")}} className="wallet-cancel-button" style={styles.cancelButton}>Cancel</button>
           </div>
         </section>}
 
