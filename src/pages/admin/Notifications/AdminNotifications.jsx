@@ -141,7 +141,7 @@ const styles={
   send:{width:"100%",marginTop:"18px",padding:"12px",border:"none",borderRadius:"11px",background:"linear-gradient(135deg,#ff7a2f,#e94231)",color:"#fff",fontWeight:"900"},
   message:{padding:"12px",marginBottom:"14px",borderRadius:"12px",background:"#171417",border:"1px solid #3b2928",color:"#ffc064",fontSize:"12px"},
   counter:{display:"block",marginTop:"-2px",textAlign:"right",color:"#777985",fontSize:"9px",fontWeight:"600"},
-  preview:{marginTop:"18px",padding:"15px",border:"1px solid rgba(255,255,255,.09)",borderRadius:"15px",background:"linear-gradient(145deg,#202330,#12151d)"},
+  preview:{marginTop:"18px",padding:"15px",border:"1px solid rgba(255,255,255,.09)",borderRadius:"15px",background:"linear-gradient(145deg,#211719,#121115)"},
   previewKicker:{color:"#ff9b55",fontSize:"9px",fontWeight:"900",letterSpacing:"1.5px"},
   previewMeta:{marginTop:"7px",color:"#9699a7",fontSize:"9px",fontWeight:"800"},
   previewTitle:{display:"block",marginTop:"9px",color:"#f7f7fb",fontSize:"14px",fontWeight:"900",overflowWrap:"anywhere"},
