@@ -25,7 +25,7 @@ export default function Login({ onCreateAccount }) {
   return (
     <div className="ff-auth-page" style={styles.page}>
       <div className="ff-auth-card" style={styles.card}>
-        <div className="ff-brand-mark"><img src={logo} alt="FF Tournament" style={styles.logo} /></div>
+        <div className="ff-brand-mark"><div className="ff-brand-mark"><img src={logo} alt="FF Tournament" style={styles.logo} /></div></div>
         <h1 style={styles.title}>Welcome Back</h1>
         <p style={styles.subtitle}>
           Sign in with your account and confirm your Free Fire UID.
