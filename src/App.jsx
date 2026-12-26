@@ -366,10 +366,12 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   if (selectedTournament) {
     return (
       <div className="ff-app ff-user-shell" style={styles.app}>
-        <TournamentDetails
-          tournament={selectedTournament}
-          onBack={() => setSelectedTournament(null)}
-        />
+        <Suspense fallback={<PageLoading />}>
+          <TournamentDetails
+            tournament={selectedTournament}
+            onBack={() => setSelectedTournament(null)}
+          />
+        </Suspense>
 
         <BottomNav
           activePage={activePage}
