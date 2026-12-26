@@ -4,6 +4,7 @@ import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
 import AppPreferences from "../../../components/common/AppPreferences.jsx";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 export default function Profile() {
   const { user } = useAuthContext();
@@ -20,6 +21,25 @@ export default function Profile() {
   const [error, setError] = useState("");
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  useNativeBack(() => {
+    if (showSignOutConfirm) {
+      if (signingOut) return true;
+      setShowSignOutConfirm(false);
+      return true;
+    }
+    if (editingPersonal) {
+      cancelPersonalEdit();
+      clearStatus();
+      return true;
+    }
+    if (editingGameIdentity) {
+      cancelGameIdentityEdit();
+      clearStatus();
+      return true;
+    }
+    return false;
+  }, 50);
 
   useEffect(() => {
     let active = true;
