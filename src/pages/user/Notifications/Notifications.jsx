@@ -104,14 +104,14 @@ export default function Notifications() {
         </div>
         <div style={styles.headerActions}>
           <span style={styles.badge}>{unreadCount}</span>
-          <button type="button" onClick={loadNotifications} style={styles.refreshButton} aria-label="Refresh notifications">
+          <button type="button" onClick={loadNotifications} style={styles.refreshButton} aria-label={loading ? "Refreshing notifications" : "Refresh notifications"} disabled={loading} aria-busy={loading}>
             ↻
           </button>
         </div>
       </div>
 
       {loading && <div style={styles.statusCard}>Loading notifications...</div>}
-      {error && <div style={styles.statusCard}>{error}</div>}
+      {error && <div style={styles.errorCard} role="alert"><span>{error}</span><button type="button" onClick={loadNotifications} disabled={loading} style={styles.retryButton}>Try again</button></div>}
 
       {!loading && !error && notifications.length === 0 && (
         <section style={styles.emptyCard}>
@@ -190,6 +190,16 @@ const styles = {
   statusCard: {
     padding: "18px", borderRadius: "18px", background: "#131113",
     border: "1px solid #2f2527", color: "#aaa4a6", textAlign: "center", fontSize: "13px",
+  },
+  errorCard: {
+    display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px",
+    padding: "14px", borderRadius: "15px", background: "#281719",
+    border: "1px solid rgba(255,120,105,.24)", color: "#ffb1a4", fontSize: "12px", lineHeight: 1.5,
+  },
+  retryButton: {
+    flex: "0 0 auto", minHeight: "36px", padding: "0 12px", borderRadius: "10px",
+    border: "1px solid rgba(255,166,117,.28)", background: "rgba(255,138,36,.1)",
+    color: "#ffc08a", fontSize: "10px", fontWeight: "850",
   },
   emptyCard: {
     padding: "38px 20px", borderRadius: "20px", background: "#131113",
