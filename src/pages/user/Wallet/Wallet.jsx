@@ -105,16 +105,6 @@ export default function Wallet() {
 
   return (
     <main className="wallet-page" style={styles.page}>
-      <style>{`
-        .wallet-page .wallet-deposit-action {
-          background: linear-gradient(135deg,#1689ff,#075de8) !important;
-          border-color: #2188ff !important;
-        }
-        .wallet-page .wallet-withdraw-action {
-          background: linear-gradient(135deg,#65c92d,#1f9d2d) !important;
-          border-color: #62c52a !important;
-        }
-      `}</style>
       <div className="ff-wallet-header" style={styles.header}>
         <div><div style={styles.smallText}>MONEY & EARNINGS</div><h1 style={styles.title}>My Wallet</h1></div>
         <span style={styles.badge}>৳</span>
