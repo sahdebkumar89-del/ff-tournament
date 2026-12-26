@@ -16,6 +16,7 @@ export default function MyTournaments() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [publishedResults, setPublishedResults] = useState({});
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -93,7 +94,7 @@ export default function MyTournaments() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const visibleTournaments = useMemo(() => {
     if (filter === "ALL") return tournaments;
@@ -142,6 +143,9 @@ export default function MyTournaments() {
           <div style={styles.errorIcon}>!</div>
           <h2 style={styles.stateTitle}>Unable to load tournaments</h2>
           <p style={styles.errorText}>{error}</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={styles.retryButton}>
+            Try again
+          </button>
         </section>
       )}
 
@@ -406,5 +410,6 @@ const styles = {
   errorIcon: { width: "42px", height: "42px", margin: "0 auto 12px", borderRadius: "50%", background: "#713039", color: "#fecaca", display: "grid", placeItems: "center", fontWeight: "900" },
   stateTitle: { margin: "0 0 7px", fontSize: "19px" },
   stateText: { maxWidth: "430px", margin: "0 auto", color: "#87848b", fontSize: "12px", lineHeight: 1.55 },
+  retryButton: { justifySelf: "center", marginTop: "8px", border: "1px solid #82402f", borderRadius: "9px", padding: "10px 16px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   errorText: { maxWidth: "500px", margin: "0 auto", color: "#fca5a5", fontSize: "12px", lineHeight: 1.55 },
 };
