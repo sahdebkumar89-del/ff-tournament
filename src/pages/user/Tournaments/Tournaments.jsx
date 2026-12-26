@@ -149,7 +149,11 @@ export default function Tournaments({ userId }) {
         <>
           {testingTournaments.length > 0 && (
             <>
-              <h2 className="ff-tournament-section-title ff-testing-title" style={styles.sectionTitle}>Testing Tournaments</h2>
+              <section className="ff-tournament-banner ff-banner-testing" aria-label="Testing tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">⚗</span>
+                <div><h2>TESTING TOURNAMENTS</h2><p>Practice matches • Free entry • No prize</p></div>
+                <span className="ff-banner-accent" aria-hidden="true">FREE</span>
+              </section>
               <div className="ff-testing-grid" style={styles.testingGrid}>
                 {testingTournaments.map((tournament) => (
                   <TestingTournamentCard
@@ -165,16 +169,21 @@ export default function Tournaments({ userId }) {
 
           {upcoming.length > 0 && (
             <>
-              <h2 className="ff-tournament-section-title" style={styles.sectionTitle}>Upcoming Tournaments</h2>
+              <section className="ff-tournament-banner ff-banner-real" aria-label="Real tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">🏆</span>
+                <div><h2>REAL TOURNAMENTS</h2><p>Compete for prizes • Prove your skills</p></div>
+                <span className="ff-banner-accent" aria-hidden="true">PRIZE</span>
+              </section>
               <div className="ff-tournament-list" style={styles.list}>{upcoming.map(renderCard)}</div>
             </>
           )}
 
           {lowerSection.length > 0 && (
             <>
-              <h2 className="ff-tournament-section-title ff-completed-title" style={{ ...styles.sectionTitle, marginTop: "26px" }}>
-                Completed & Next Registration
-              </h2>
+              <section className="ff-tournament-banner ff-banner-archive" aria-label="Completed tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">◈</span>
+                <div><h2>TOURNAMENT ARCHIVE</h2><p>Completed matches • Upcoming registration</p></div>
+              </section>
               <div className="ff-tournament-list" style={styles.list}>{lowerSection.map(renderCard)}</div>
             </>
           )}
@@ -188,8 +197,9 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
   const finished = isFinishedForDisplay(tournament, now);
 
   return (
-    <article className="tournament-card ff-tournament-card" style={styles.card}>
-      <div style={styles.cardTop}>
+    <article className={`tournament-card ff-tournament-card ff-real-card ff-real-${String(tournament.mode || "solo").toLowerCase()}`} style={styles.card}>
+      <TournamentArtwork mode={tournament.mode} variant="real" />
+      <div className="ff-real-card-content" style={styles.cardTop}>
         <div>
           <span style={styles.modeBadge}>{tournament.mode}</span>
           <h2 style={styles.time}>{formatTime(tournament.scheduled_start_time)}</h2>
@@ -234,6 +244,55 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
   );
 });
 
+function TournamentArtwork({ mode, variant }) {
+  const palette = mode === "SQUAD"
+    ? { glow: "#4b9cff", deep: "#14294c", accent: "#8dc7ff" }
+    : mode === "DUO"
+      ? { glow: "#ff7a42", deep: "#4b1b25", accent: "#ffc078" }
+      : { glow: "#ffad32", deep: "#54200f", accent: "#ffe0a0" };
+
+  return (
+    <div className={`ff-tournament-art ff-art-${variant}`} aria-hidden="true">
+      <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id={`ff-art-bg-${variant}-${mode}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={palette.deep} />
+            <stop offset=".58" stopColor="#17151b" />
+            <stop offset="1" stopColor="#08090d" />
+          </linearGradient>
+          <radialGradient id={`ff-art-glow-${variant}-${mode}`}>
+            <stop offset="0" stopColor={palette.glow} stopOpacity=".72" />
+            <stop offset="1" stopColor={palette.glow} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={`ff-art-metal-${variant}-${mode}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f3d4a2" />
+            <stop offset=".45" stopColor="#8c776c" />
+            <stop offset="1" stopColor="#24232a" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="170" fill={`url(#ff-art-bg-${variant}-${mode})`} />
+        <circle cx="238" cy="54" r="112" fill={`url(#ff-art-glow-${variant}-${mode})`} />
+        <path d="M0 145 75 92l42 30 61-63 55 46 87-52v117H0Z" fill="#080a10" opacity=".72" />
+        <path d="M0 156 91 119l43 24 77-56 46 40 63-31v74H0Z" fill="#11131b" />
+        <path d="M16 20h78M16 27h48M246 18h58M266 25h38" stroke={palette.accent} strokeOpacity=".55" strokeWidth="2" />
+        <g transform="translate(185 5)">
+          <path d="M35 28 58 9l26 9 9 24-14 16-35-2-18-13Z" fill={`url(#ff-art-metal-${variant}-${mode})`} />
+          <path d="m31 24 27-17 31 9-4 10-27-6-20 17Z" fill="#17181f" stroke={palette.accent} strokeWidth="2" />
+          <path d="M43 49 78 48l25 24 12 54-26 14-25-38-17 39-31-7 14-58Z" fill="#262832" stroke="#77717a" strokeWidth="2" />
+          <path d="m50 57 24 1 14 36-22 17-25-22Z" fill="#11141c" />
+          <path d="m31 71-18 37 9 8 27-29M91 72l22 29-8 10-25-23" fill="#34333b" stroke="#8a817a" strokeWidth="4" />
+          <path d="m45 131-9 31h21l16-30m10-1 10 31h21l-17-36" fill="#171921" />
+          <path d="m58 35 24 2-5 9-22-2Z" fill={palette.accent} />
+          <path d="M17 117h88" stroke={palette.glow} strokeWidth="3" strokeOpacity=".8" />
+        </g>
+        <path d="M0 160h320" stroke={palette.accent} strokeOpacity=".4" />
+        <text x="16" y="112" fill="#fff" fontSize="12" fontWeight="900" letterSpacing="2">BATTLE</text>
+        <text x="16" y="129" fill={palette.accent} fontSize="12" fontWeight="900" letterSpacing="2">ARENA</text>
+      </svg>
+    </div>
+  );
+}
+
 const TournamentCountdown = React.memo(function TournamentCountdown({ tournament }) {
   const now = useClock();
   const nextOpen = nextRegistrationOpenTimestamp(tournament);
@@ -274,16 +333,17 @@ const TestingTournamentCard = React.memo(function TestingTournamentCard({ tourna
   const isFull = maxCount > 0 && currentCount >= maxCount;
 
   return (
-    <article className="ff-testing-card" style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
-      <span style={styles.testingBadge}>TEST</span>
-      <span style={styles.testingMode}>{tournament.mode}</span>
-      <strong style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
-      <span style={styles.testingDate}>{formatDateDDMMYYYY(tournament.tournament_date)}</span>
-      <span style={styles.testingFree}>FREE ENTRY</span>
-      <span style={styles.testingNoPrize}>NO PRIZE</span>
-      <span style={styles.testingStatus}>{displayStatus(tournament, now)}</span>
+    <article className={`ff-testing-card ff-testing-${String(tournament.mode || "solo").toLowerCase()}`} style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
+      <TournamentArtwork mode={tournament.mode} variant="testing" />
+      <span className="ff-testing-badge" style={styles.testingBadge}>TEST</span>
+      <span className="ff-testing-mode" style={styles.testingMode}>{tournament.mode}</span>
+      <strong className="ff-testing-time" style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
+      <span className="ff-testing-date" style={styles.testingDate}>{formatDateDDMMYYYY(tournament.tournament_date)}</span>
+      <span className="ff-testing-free" style={styles.testingFree}>FREE ENTRY</span>
+      <span className="ff-testing-no-prize" style={styles.testingNoPrize}>NO PRIZE</span>
+      <span className="ff-testing-status" style={styles.testingStatus}>{displayStatus(tournament, now)}</span>
 
-      <div style={styles.testingCapacity}>
+      <div className="ff-testing-capacity" style={styles.testingCapacity}>
         <strong>{currentCount} / {maxCount}</strong>
         <span>{isTeamMode ? "Teams" : "Players"}</span>
       </div>
