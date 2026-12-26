@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED"];
 const DEFAULT_BKASH_NUMBER = "+8801328594782";
@@ -136,9 +137,9 @@ export default function AdminWallet({ onBack }) {
               {row.transaction_type === "WITHDRAWAL" ? "-" : "+"}৳{Number(row.amount).toFixed(2)}
             </strong>
           </div>
-          <div style={styles.meta}>User: {row.user_id}</div>
+          <div className="ff-admin-copy-row" style={styles.meta}><span>User: {row.user_id}</span><CopyButton value={row.user_id} label="Copy ID" copiedLabel="Copied" className="ff-copy-button-compact" /></div>
           <div style={styles.meta}>Method: {row.payment_method}</div>
-          <div style={styles.meta}>Reference: {row.payment_reference || "—"}</div>
+          <div className="ff-admin-copy-row" style={styles.meta}><span>Reference: {row.payment_reference || "—"}</span>{row.payment_reference && <CopyButton value={row.payment_reference} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" />}</div>
           <div style={styles.meta}>Requested: {new Date(row.created_at).toLocaleString("en-BD")}</div>
           {row.approved_at && <div style={styles.meta}>Reviewed: {new Date(row.approved_at).toLocaleString("en-BD")}</div>}
           {row.admin_note && <div style={styles.note}>Admin note: {row.admin_note}</div>}
