@@ -569,3 +569,80 @@
 .profile-page .profile-feature-screen .profile-secondary-action {
   border:1px solid rgba(255,255,255,.13) !important; background:#17171d !important;
 }
+
+
+/* Focused admin workflows: create and room delivery occupy their own screen. */
+.ff-admin.is-create-screen,
+.ff-admin.is-room-screen {
+  min-height: 100svh;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+.ff-admin.is-create-screen > :not(.ff-admin-header):not(.ff-admin-create-panel):not(.ff-admin-feedback),
+.ff-admin.is-room-screen > :not(.ff-admin-header):not(.ff-admin-tournament-list):not(.ff-admin-feedback) {
+  display: none !important;
+}
+.ff-admin.is-create-screen .ff-admin-header,
+.ff-admin.is-room-screen .ff-admin-header {
+  margin-bottom: 20px !important;
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid rgba(255, 137, 76, .16);
+}
+.ff-admin.is-create-screen .ff-admin-create-panel {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 30px) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #191316, #121115) !important;
+  border: 1px solid #49302c !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
+}
+.ff-admin.is-room-screen .ff-admin-tournament-list {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.ff-admin.is-room-screen .ff-admin-tournament-card:not(.is-room-active) {
+  display: none !important;
+}
+.ff-admin.is-room-screen .ff-admin-tournament-card.is-room-active {
+  display: block;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ff-admin.is-room-screen .ff-admin-tournament-card.is-room-active > :not(.ff-admin-room-panel) {
+  display: none !important;
+}
+.ff-admin.is-room-screen .ff-admin-room-panel {
+  display: block !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: clamp(20px, 4vw, 30px) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #191316, #121115) !important;
+  border: 1px solid #49302c !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
+}
+.ff-admin.is-room-screen .ff-admin-room-panel input {
+  min-height: 52px;
+}
+.ff-admin.is-create-screen .ff-admin-feedback,
+.ff-admin.is-room-screen .ff-admin-feedback {
+  max-width: 720px;
+  margin: 0 auto 14px;
+}
+@media (max-width: 560px) {
+  .ff-admin.is-create-screen,
+  .ff-admin.is-room-screen {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .ff-admin.is-room-screen .ff-admin-room-panel,
+  .ff-admin.is-create-screen .ff-admin-create-panel {
+    padding: 18px !important;
+    border-radius: 18px !important;
+  }
+}
