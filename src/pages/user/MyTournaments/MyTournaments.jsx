@@ -101,7 +101,7 @@ export default function MyTournaments() {
   }, [tournaments, filter]);
 
   return (
-    <main style={styles.page}>
+    <main className="my-tournaments-page" style={styles.page}>
       <header style={styles.header}>
         <div>
           <div style={styles.kicker}>YOUR MATCH CENTER</div>
