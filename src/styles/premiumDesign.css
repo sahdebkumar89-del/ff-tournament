@@ -124,3 +124,82 @@ input, select, textarea { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Player shell and dashboard surfaces */
+.ff-user-shell {
+  min-height: 100svh !important;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+}
+.ff-user-header {
+  max-width: 820px !important;
+  padding: 22px 20px 18px !important;
+}
+.ff-user-header h1 { font-size: clamp(25px,5vw,32px) !important; font-weight: 950; letter-spacing: -1.1px !important; }
+.ff-user-header button {
+  border-radius: 14px !important;
+  border-color: rgba(255,255,255,.12) !important;
+  background: linear-gradient(145deg,#191b25,#101119) !important;
+}
+.ff-user-main { max-width: 820px !important; padding: 0 18px 32px !important; }
+.ff-user-main > section { margin-bottom: 22px !important; }
+.ff-user-main h2 { font-size: clamp(18px,4vw,22px) !important; font-weight: 900; letter-spacing: -.45px; }
+.ff-user-main section article {
+  border-color: rgba(255,255,255,.09) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+.ff-user-main section article button,
+.ff-user-main section > button {
+  min-height: 42px;
+  border-radius: 12px !important;
+  font-weight: 850 !important;
+}
+.ff-user-main section:first-child > div:first-child { letter-spacing: .08em; }
+.ff-user-main [style*="linear-gradient(135deg, #241613"],
+.ff-user-main [style*="linear-gradient(135deg, #241416"] {
+  border: 1px solid rgba(255,160,72,.22) !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.04);
+}
+.ff-user-main .tournaments-page,
+.ff-user-main .tournament-details-page,
+.ff-user-main .wallet-page,
+.ff-user-main .profile-page,
+.ff-user-main .room-page {
+  color: var(--ff-text);
+}
+.ff-user-main .tournaments-page h1,
+.ff-user-main .tournament-details-page h1,
+.ff-user-main .wallet-page h1,
+.ff-user-main .profile-page h1,
+.ff-user-main .room-page h1 { font-weight: 950; letter-spacing: -.8px; }
+.ff-user-main .tournaments-page article,
+.ff-user-main .tournament-details-page section,
+.ff-user-main .wallet-page section,
+.ff-user-main .profile-page section,
+.ff-user-main .room-page section {
+  border-radius: 18px !important;
+  border-color: rgba(255,255,255,.09) !important;
+  background-color: rgba(18,20,29,.94) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.20);
+}
+.ff-user-main .tournaments-page button,
+.ff-user-main .tournament-details-page button,
+.ff-user-main .wallet-page button,
+.ff-user-main .profile-page button,
+.ff-user-main .room-page button { border-radius: 12px; font-weight: 800; }
+.ff-admin {
+  min-height: 100svh;
+  background: transparent !important;
+}
+.ff-admin h1, .ff-admin h2, .ff-admin h3 { letter-spacing: -.45px; font-weight: 900; }
+.ff-admin article, .ff-admin section {
+  border-color: rgba(255,255,255,.09) !important;
+  border-radius: 16px !important;
+}
+@media (min-width: 700px) {
+  .ff-user-main { padding-left: 24px !important; padding-right: 24px !important; }
+}
+@media (max-width: 390px) {
+  .ff-user-main { padding-left: 14px !important; padding-right: 14px !important; }
+  .ff-user-header { padding-left: 15px !important; padding-right: 15px !important; }
+}
