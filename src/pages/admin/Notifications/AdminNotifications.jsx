@@ -14,9 +14,26 @@ export default function AdminNotifications({ onBack }) {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    supabase.from("tournaments").select("id,mode,tournament_date,scheduled_start_time")
-      .order("tournament_date",{ascending:false}).order("scheduled_start_time",{ascending:false})
-      .limit(100).then(({data}) => setTournaments(data || []));
+    let active = true;
+
+    async function loadTournamentOptions() {
+      try {
+        const { data, error } = await supabase.from("tournaments")
+          .select("id,mode,tournament_date,scheduled_start_time")
+          .order("tournament_date", { ascending: false })
+          .order("scheduled_start_time", { ascending: false })
+          .limit(100);
+        if (error) throw error;
+        if (active) setTournaments(data || []);
+      } catch (loadError) {
+        if (active) setMessage(loadError?.message || "Unable to load tournament options.");
+      }
+    }
+
+    loadTournamentOptions();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function sendNotification() {
@@ -36,22 +53,29 @@ export default function AdminNotifications({ onBack }) {
     }
 
     setSending(true);
-    const { data, error } = await supabase.rpc("admin_send_notification", {
-      p_audience: audience,
-      p_title: title.trim(),
-      p_body: body.trim(),
-      p_notification_type: type,
-      p_deep_link: deepLink.trim() || null,
-      p_tournament_id: tournamentId ? Number(tournamentId) : null,
-      p_user_ids: audience === "USERS" ? ids : null,
-    });
+    try {
+      const { data, error } = await supabase.rpc("admin_send_notification", {
+        p_audience: audience,
+        p_title: title.trim(),
+        p_body: body.trim(),
+        p_notification_type: type,
+        p_deep_link: deepLink.trim() || null,
+        p_tournament_id: tournamentId ? Number(tournamentId) : null,
+        p_user_ids: audience === "USERS" ? ids : null,
+      });
 
-    if (error) setMessage(error.message);
-    else {
+      if (error) throw error;
+
       setMessage(`Notification sent to ${Number(data) || 0} user(s).`);
-      setTitle(""); setBody(""); setDeepLink(""); setUserIds("");
+      setTitle("");
+      setBody("");
+      setDeepLink("");
+      setUserIds("");
+    } catch (sendError) {
+      setMessage(sendError?.message || "Unable to send this notification.");
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   }
 
   return (
