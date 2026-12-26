@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 /**
  * Consistent, accessible copy action used across player-facing screens.
@@ -7,9 +7,17 @@ import React, { useState } from "react";
 export default function CopyButton({ value, label = "Copy", copiedLabel = "Copied", onCopied, className = "" }) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
 
   async function copyValue() {
-    if (value === null || value === undefined || String(value) === "") return;
+    if (value === null || value === undefined || String(value) === "" || copying) return;
+    setCopying(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
         await navigator.clipboard.writeText(String(value));
@@ -28,11 +36,13 @@ export default function CopyButton({ value, label = "Copy", copiedLabel = "Copie
       setCopied(true);
       setFailed(false);
       onCopied?.();
-      window.setTimeout(() => setCopied(false), 1800);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setFailed(true);
       setCopied(false);
-      window.setTimeout(() => setFailed(false), 2400);
+      timerRef.current = window.setTimeout(() => setFailed(false), 2400);
+    } finally {
+      setCopying(false);
     }
   }
 
@@ -41,6 +51,9 @@ export default function CopyButton({ value, label = "Copy", copiedLabel = "Copie
       type="button"
       className={`ff-copy-button ${className}`.trim()}
       onClick={copyValue}
+      disabled={copying}
+      aria-busy={copying}
+      aria-live="polite"
       aria-label={failed ? "Copy failed" : copied ? copiedLabel : label}
       title={failed ? "Copy failed" : copied ? copiedLabel : label}
     >
