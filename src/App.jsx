@@ -1,5 +1,5 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
 import "./styles/premiumDesign.css";
@@ -7,15 +7,15 @@ import Login from "./pages/user/Auth/Login.jsx";
 import AdminLogin from "./pages/admin/Auth/AdminLogin.jsx";
 import Signup from "./pages/user/Auth/Signup.jsx";
 import BottomNav from "./components/common/BottomNav.jsx";
-import Tournaments from "./pages/user/Tournaments/Tournaments.jsx";
-import HelpInbox from "./pages/user/HelpInbox/HelpInbox.jsx";
-import TournamentDetails from "./pages/user/Tournaments/TournamentDetails.jsx";
-import MyTournaments from "./pages/user/MyTournaments/MyTournaments.jsx";
-import Profile from "./pages/user/Profile/Profile.jsx";
-import Wallet from "./pages/user/Wallet/Wallet.jsx";
-import Notifications from "./pages/user/Notifications/Notifications.jsx";
-import Room from "./pages/user/Room/Room.jsx";
-import AdminTournaments from "./pages/admin/Tournaments/AdminTournaments.jsx";
+const Tournaments = lazy(() => import("./pages/user/Tournaments/Tournaments.jsx"));
+const HelpInbox = lazy(() => import("./pages/user/HelpInbox/HelpInbox.jsx"));
+const TournamentDetails = lazy(() => import("./pages/user/Tournaments/TournamentDetails.jsx"));
+const MyTournaments = lazy(() => import("./pages/user/MyTournaments/MyTournaments.jsx"));
+const Profile = lazy(() => import("./pages/user/Profile/Profile.jsx"));
+const Wallet = lazy(() => import("./pages/user/Wallet/Wallet.jsx"));
+const Notifications = lazy(() => import("./pages/user/Notifications/Notifications.jsx"));
+const Room = lazy(() => import("./pages/user/Room/Room.jsx"));
+const AdminTournaments = lazy(() => import("./pages/admin/Tournaments/AdminTournaments.jsx"));
 import UpdatePrompt from "./components/common/UpdatePrompt.jsx";
 import DownloadPage from "./components/common/DownloadPage.jsx";
 import { useAuthContext } from "./app/providers/AuthProvider.jsx";
@@ -25,7 +25,7 @@ import { supabase } from "./lib/supabase/client.js";
 
 const unreadNotificationCounts = new Map();
 
-export default function App() {
+function PageLoading() {\n  return (\n    <div role="status" aria-live="polite" style={styles.loadingPage}>\n      Loading FF Tournament...\n    </div>\n  );\n}\n\nexport default function App() {
   const { user, loading: authLoading } = useAuthContext();
   const isAdminLoginPath = window.location.pathname === "/admin-login";
   const isAdminPath = window.location.pathname === "/admin";
@@ -588,23 +588,23 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
         )}
 
         {activePage === "tournaments" && (
-          <Tournaments userId={userId} />
+          <Suspense fallback={<PageLoading />}><Tournaments userId={userId} /></Suspense>
         )}
 
-        {activePage === "help-inbox" && <HelpInbox />}
+        {activePage === "help-inbox" && <Suspense fallback={<PageLoading />}><HelpInbox /></Suspense>}
 
         {activePage === "my-tournaments" && (
-          <MyTournaments />
+          <Suspense fallback={<PageLoading />}><MyTournaments /></Suspense>
         )}
 
-        {activePage === "room" && <Room />}
+        {activePage === "room" && <Suspense fallback={<PageLoading />}><Room /></Suspense>}
 
-        {activePage === "wallet" && <Wallet />}
+        {activePage === "wallet" && <Suspense fallback={<PageLoading />}><Wallet /></Suspense>}
 
-        {activePage === "profile" && <Profile />}
+        {activePage === "profile" && <Suspense fallback={<PageLoading />}><Profile /></Suspense>}}
 
         {activePage === "notifications" && (
-          <Notifications />
+          <Suspense fallback={<PageLoading />}><Notifications /></Suspense>
         )}
       </main>
 
