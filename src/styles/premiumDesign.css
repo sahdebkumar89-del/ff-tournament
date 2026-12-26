@@ -2327,3 +2327,44 @@ input, select, textarea { color-scheme: dark; }
 .ff-my-match-stat strong{color:#ffd18a!important;font-weight:950!important}
 .ff-notification-item.is-unread{border-color:rgba(255,160,76,.28)!important;background:linear-gradient(135deg,#241b1a,#12151d)!important}
 @media(max-width:520px){.ff-profile-personal-card,.ff-profile-game-card{padding:13px!important}.ff-my-match-stat{padding:8px 6px!important}}
+
+
+/* Shared interaction language: compact icon actions, feedback and focus states. */
+.ff-copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 160, 92, .30);
+  border-radius: 11px;
+  background: rgba(255, 138, 36, .09);
+  color: #ffb16e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.ff-copy-button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ff-copy-button:hover { background: rgba(255, 138, 36, .16); border-color: rgba(255, 177, 110, .58); }
+.ff-copy-button:active { transform: scale(.96); }
+.ff-copy-button:focus-visible { outline: 2px solid var(--ff-gold); outline-offset: 3px; }
+.ff-copy-button-compact { min-height: 36px; padding: 7px 10px; }
+.ff-copy-button-compact span { font-size: 11px; }
+.ff-copy-button[aria-label="Copied"] { color: #91e6ae; border-color: rgba(105, 210, 145, .35); background: rgba(54, 145, 91, .12); }
+.ff-copy-button[aria-label="Copy failed"] { color: #ffaaa8; border-color: rgba(255, 100, 100, .35); }
+@media (prefers-reduced-motion: reduce) {
+  .ff-copy-button { transition: none; }
+}
