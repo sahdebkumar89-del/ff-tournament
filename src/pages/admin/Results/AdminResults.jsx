@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 import { supabase } from "../../../lib/supabase/client.js";
 
 export default function AdminResults({ onBack }) {
@@ -15,6 +16,14 @@ export default function AdminResults({ onBack }) {
   const [message, setMessage] = useState("");
   const [actionDialog, setActionDialog] = useState(null);
   const [actionNote, setActionNote] = useState("");
+
+  useNativeBack(() => {
+    if (!actionDialog) return false;
+    if (busy) return true;
+    setActionDialog(null);
+    setActionNote("");
+    return true;
+  }, 100);
 
   useEffect(() => { loadTournaments(); }, []);
 
