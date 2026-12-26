@@ -97,7 +97,7 @@ export default function Tournaments({ userId }) {
   );
 
   return (
-    <main className="tournaments-page" style={styles.page}>
+    <main className="tournaments-page ff-tournament-discovery" style={styles.page}>
       <div style={styles.header}>
         <div>
           <div style={styles.kicker}>FREE FIRE • BATTLE ROYALE</div>
@@ -106,7 +106,7 @@ export default function Tournaments({ userId }) {
         <span style={styles.brBadge}>BR ONLY</span>
       </div>
 
-      <div style={styles.filters}>
+      <div className="ff-tournament-filters" style={styles.filters}>
         {FILTERS.map((item) => (
           <button
             key={item}
@@ -135,8 +135,8 @@ export default function Tournaments({ userId }) {
         <>
           {testingTournaments.length > 0 && (
             <>
-              <h2 style={styles.sectionTitle}>Testing Tournaments</h2>
-              <div style={styles.testingGrid}>
+              <h2 className="ff-tournament-section-title ff-testing-title" style={styles.sectionTitle}>Testing Tournaments</h2>
+              <div className="ff-testing-grid" style={styles.testingGrid}>
                 {testingTournaments.map((tournament) => (
                   <TestingTournamentCard
                     key={tournament.id}
@@ -151,17 +151,17 @@ export default function Tournaments({ userId }) {
 
           {upcoming.length > 0 && (
             <>
-              <h2 style={styles.sectionTitle}>Upcoming Tournaments</h2>
-              <div style={styles.list}>{upcoming.map(renderCard)}</div>
+              <h2 className="ff-tournament-section-title" style={styles.sectionTitle}>Upcoming Tournaments</h2>
+              <div className="ff-tournament-list" style={styles.list}>{upcoming.map(renderCard)}</div>
             </>
           )}
 
           {lowerSection.length > 0 && (
             <>
-              <h2 style={{ ...styles.sectionTitle, marginTop: "26px" }}>
+              <h2 className="ff-tournament-section-title ff-completed-title" style={{ ...styles.sectionTitle, marginTop: "26px" }}>
                 Completed & Next Registration
               </h2>
-              <div style={styles.list}>{lowerSection.map(renderCard)}</div>
+              <div className="ff-tournament-list" style={styles.list}>{lowerSection.map(renderCard)}</div>
             </>
           )}
         </>
@@ -174,7 +174,7 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
   const finished = isFinishedForDisplay(tournament, now);
 
   return (
-    <article className="tournament-card" style={styles.card}>
+    <article className="tournament-card ff-tournament-card" style={styles.card}>
       <div style={styles.cardTop}>
         <div>
           <span style={styles.modeBadge}>{tournament.mode}</span>
@@ -199,7 +199,7 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
         </div>
       </div>
 
-      <div style={styles.stats}>
+      <div className="ff-tournament-card-stats" style={styles.stats}>
         <Stat label="ENTRY" value={`৳${Number(tournament.entry_fee).toFixed(0)}`} />
         <Stat label="1ST PRIZE" value={`৳${Number(tournament.first_prize).toFixed(0)}`} />
         <Stat label="KILL" value={`৳${Number(tournament.kill_reward).toFixed(0)}`} />
@@ -260,7 +260,7 @@ const TestingTournamentCard = React.memo(function TestingTournamentCard({ tourna
   const isFull = maxCount > 0 && currentCount >= maxCount;
 
   return (
-    <article style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
+    <article className="ff-testing-card" style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
       <span style={styles.testingBadge}>TEST</span>
       <span style={styles.testingMode}>{tournament.mode}</span>
       <strong style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
