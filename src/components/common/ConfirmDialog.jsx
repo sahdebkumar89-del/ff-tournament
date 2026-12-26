@@ -18,7 +18,7 @@ export default function ConfirmDialog({ open, title, description, confirmLabel =
       if (event.key === "Escape" && !busyRef.current) onCancelRef.current?.();
       if (event.key !== "Tab") return;
       const dialog = confirmRef.current?.closest("[role='dialog']");
-      const focusable = dialog?.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])");
+      const focusable = dialog?.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])');
       if (!focusable?.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
