@@ -3,6 +3,7 @@ import { refreshTournaments, useTournaments } from "../../../hooks/useTournament
 import TournamentDetails from "./TournamentDetails.jsx";
 import { useClock } from "../../../hooks/useClock.js";
 import { useNativeBack } from "../../../hooks/useNativeBack.js";
+import "./tournamentShowcase.css";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
 const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
