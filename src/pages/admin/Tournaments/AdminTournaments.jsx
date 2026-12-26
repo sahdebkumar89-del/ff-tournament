@@ -24,6 +24,7 @@ function dhakaDate(offsetDays = 0) {
 export default function AdminTournaments({ onBack }) {
   const [tournaments, setTournaments] = useState([]);
   const hasLoadedRef = useRef(false);
+  const loadingRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
@@ -98,41 +99,43 @@ export default function AdminTournaments({ onBack }) {
 
 
   async function loadTournaments() {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     if (!hasLoadedRef.current) setLoading(true);
     setMessage("");
 
-    const today = dhakaDate(0);
-    const horizon = dhakaDate(7);
+    try {
+      const today = dhakaDate(0);
+      const horizon = dhakaDate(7);
 
-    const [realResult, testingResult] = await Promise.all([
-      supabase
-        .from("tournaments")
-        .select("*")
-        .gte("tournament_date", today)
-        .lte("tournament_date", horizon)
-        .not("slot_id", "gte", 31)
-        .order("tournament_date", { ascending: true })
-        .order("scheduled_start_time", { ascending: true }),
-      supabase
-        .from("tournaments")
-        .select("*")
-        .gte("slot_id", 31)
-        .lte("slot_id", 33)
-        .order("tournament_date", { ascending: true })
-        .order("scheduled_start_time", { ascending: true }),
-    ]);
+      const [realResult, testingResult] = await Promise.all([
+        supabase
+          .from("tournaments")
+          .select("*")
+          .gte("tournament_date", today)
+          .lte("tournament_date", horizon)
+          .not("slot_id", "gte", 31)
+          .order("tournament_date", { ascending: true })
+          .order("scheduled_start_time", { ascending: true }),
+        supabase
+          .from("tournaments")
+          .select("*")
+          .gte("slot_id", 31)
+          .lte("slot_id", 33)
+          .order("tournament_date", { ascending: true })
+          .order("scheduled_start_time", { ascending: true }),
+      ]);
 
-    const { data: realData, error: realError } = realResult;
-    const { data: testingData, error: testingError } = testingResult;
+      const { data: realData, error: realError } = realResult;
+      const { data: testingData, error: testingError } = testingResult;
+      const error = realError || testingError;
 
-    const error = realError || testingError;
-    const data = [...(realData || []), ...(testingData || [])];
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
 
-    if (error) {
-      setMessage(error.message);
-      setTournaments([]);
-    } else {
-      const rows = [...(data || [])];
+      const rows = [...(realData || []), ...(testingData || [])];
 
       if (rows.length > 0) {
         const { data: counts, error: countError } = await supabase.rpc(
@@ -142,9 +145,6 @@ export default function AdminTournaments({ onBack }) {
 
         if (countError) {
           setMessage(countError.message);
-          setTournaments([]);
-          setLoading(false);
-          hasLoadedRef.current = true;
           return;
         }
 
@@ -176,10 +176,13 @@ export default function AdminTournaments({ onBack }) {
         );
       });
       setTournaments(rows);
+    } catch (error) {
+      setMessage(error?.message || "Unable to load tournaments.");
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+      hasLoadedRef.current = true;
     }
-
-    setLoading(false);
-    hasLoadedRef.current = true;
   }
 
   useEffect(() => {
