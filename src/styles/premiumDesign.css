@@ -303,3 +303,75 @@ input, select, textarea { color-scheme: dark; }
 .ff-admin article, .ff-admin section, .ff-admin [style*="borderRadius"] {
   box-shadow: 0 10px 28px rgba(0,0,0,.16);
 }
+
+/* Player-owned screens: wallet, profile, match center, notifications and support */
+.wallet-page, .profile-page, .tournament-details-page,
+.my-tournaments-page, .notifications-page, .help-inbox-page {
+  width: min(100%,820px) !important;
+  margin: 0 auto !important;
+  padding: 18px 18px 30px !important;
+  color: var(--ff-text) !important;
+}
+.wallet-page h1, .profile-page h1, .tournament-details-page h1,
+.my-tournaments-page h1, .notifications-page h1, .help-inbox-page h1 {
+  color: #fff !important;
+  font-size: clamp(24px,5vw,30px) !important;
+  font-weight: 950 !important;
+  letter-spacing: -.9px !important;
+}
+.wallet-page section, .profile-page section, .tournament-details-page section,
+.my-tournaments-page section, .notifications-page section, .help-inbox-page section {
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,rgba(25,27,37,.97),rgba(15,16,23,.98)) !important;
+  box-shadow: 0 13px 34px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.025);
+}
+.wallet-page button, .profile-page button, .tournament-details-page button,
+.my-tournaments-page button, .notifications-page button, .help-inbox-page button {
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease;
+}
+.wallet-page button:active, .profile-page button:active, .tournament-details-page button:active,
+.my-tournaments-page button:active, .notifications-page button:active, .help-inbox-page button:active {
+  transform: scale(.975);
+}
+.wallet-page input, .wallet-page select, .profile-page input, .profile-page select,
+.tournament-details-page input, .tournament-details-page select,
+.help-inbox-page input, .help-inbox-page textarea, .help-inbox-page select {
+  border-color: rgba(255,255,255,.11) !important;
+  border-radius: 12px !important;
+  background: #0c0e15 !important;
+  color: #fff !important;
+}
+.wallet-page .wallet-deposit-action {
+  background: linear-gradient(110deg,#ff9c2e,#f06424) !important;
+  border-color: transparent !important;
+  color: #1b1007 !important;
+  font-weight: 950 !important;
+}
+.wallet-page .wallet-withdraw-action {
+  background: linear-gradient(110deg,#a77af9,#7145db) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 950 !important;
+}
+.my-tournaments-page > header, .notifications-page > div:first-child,
+.wallet-page > div:first-of-type, .profile-page > div:first-child,
+.tournament-details-page > div:first-child, .help-inbox-page > div:first-child {
+  margin-bottom: 18px;
+}
+.my-tournaments-page button, .notifications-page button, .help-inbox-page button {
+  border-radius: 12px !important;
+}
+.my-tournaments-page article, .notifications-page article,
+.help-inbox-page article {
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 16px !important;
+  background: rgba(18,20,29,.95) !important;
+}
+@media (max-width:390px) {
+  .wallet-page, .profile-page, .tournament-details-page,
+  .my-tournaments-page, .notifications-page, .help-inbox-page {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
