@@ -102,5 +102,5 @@ const styles = {
   error: { padding: "11px 12px", borderRadius: "10px", background: "#321b24", color: "#fca5a5", fontSize: "13px" },
   success: { padding: "11px 12px", borderRadius: "10px", background: "#142c20", color: "#86efac", fontSize: "13px" },
   button: { width: "100%", padding: "14px", border: "none", borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#ffffff", fontWeight: "800", cursor: "pointer" },
-  backButton: { width: "100%", marginTop: "18px", padding: "10px", border: "none", background: "transparent", color: "#b8a0ff", fontSize: "13px", cursor: "pointer" },
+  backButton: { width: "100%", marginTop: "18px", padding: "10px", border: "none", background: "transparent", color: "#ff9b5a", fontSize: "13px", cursor: "pointer" },
 };
