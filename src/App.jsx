@@ -35,6 +35,33 @@ function PageLoading() {
   );
 }
 
+class PageErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main role="alert" aria-live="assertive" style={styles.pageError}>
+          <div style={styles.pageErrorKicker}>SCREEN ERROR</div>
+          <h2 style={styles.pageErrorTitle}>This screen could not be opened.</h2>
+          <p style={styles.pageErrorText}>
+            Reload the app to try opening this screen again. Your saved account and tournament data are not changed.
+          </p>
+          <button type="button" onClick={() => window.location.reload()} style={styles.pageErrorButton}>
+            Reload App
+          </button>
+        </main>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const { user, loading: authLoading } = useAuthContext();
   const isAdminLoginPath = window.location.pathname === "/admin-login";
@@ -164,20 +191,24 @@ function AuthenticatedApp({
 
   if (showAdmin && role === "ADMIN") {
     return (
-      <Suspense fallback={<PageLoading />}>
-        <AdminTournaments
-          onBack={() => setShowAdmin(false)}
-        />
-      </Suspense>
+      <PageErrorBoundary>
+        <Suspense fallback={<PageLoading />}>
+          <AdminTournaments
+            onBack={() => setShowAdmin(false)}
+          />
+        </Suspense>
+      </PageErrorBoundary>
     );
   }
 
   return (
-    <Home
-      userId={user.id}
-      isAdmin={role === "ADMIN"}
-      onOpenAdmin={() => setShowAdmin(true)}
-    />
+    <PageErrorBoundary>
+      <Home
+        userId={user.id}
+        isAdmin={role === "ADMIN"}
+        onOpenAdmin={() => setShowAdmin(true)}
+      />
+    </PageErrorBoundary>
   );
 }
 
@@ -863,6 +894,21 @@ function formatCountdown(ms) {
 }
 
 const styles = {
+  pageError: {
+    minHeight: "100svh",
+    display: "grid",
+    alignContent: "center",
+    justifyItems: "center",
+    gap: "10px",
+    padding: "28px",
+    textAlign: "center",
+    color: "#f7f7f8",
+    background: "#0d0c10",
+  },
+  pageErrorKicker: { color: "#ff8a4d", fontSize: "10px", fontWeight: "900", letterSpacing: "2px" },
+  pageErrorTitle: { margin: 0, fontSize: "21px" },
+  pageErrorText: { maxWidth: "360px", margin: 0, color: "#aaa4a8", fontSize: "13px", lineHeight: 1.6 },
+  pageErrorButton: { marginTop: "8px", padding: "12px 18px", border: 0, borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#fff", fontWeight: "900" },
   loadingPage: {
     minHeight: "100vh",
     display: "grid",
