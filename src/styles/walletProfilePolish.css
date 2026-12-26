@@ -1,0 +1,183 @@
+/* Wallet + Profile visual refinement — presentation only. */
+.wallet-page {
+  padding-top: 24px !important;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+.wallet-page .ff-wallet-balance-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255,126,45,.18), transparent 48%),
+    linear-gradient(145deg,#211416 0%,#151319 58%,#111217 100%) !important;
+  border: 1px solid rgba(255,119,57,.22) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.04) !important;
+}
+.wallet-page .ff-wallet-balance-card::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 26px;
+  width: 54px;
+  height: 54px;
+  border: 2px solid rgba(255,139,65,.18);
+  border-radius: 18px;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+.wallet-page .ff-wallet-balance-amount { letter-spacing: -1.2px; }
+.wallet-page .ff-wallet-request-card,
+.wallet-page > section:not(.ff-wallet-balance-card):not(.ff-wallet-actions):not(.ff-wallet-security-card) {
+  background: linear-gradient(145deg,#17171e,#111218) !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22) !important;
+}
+.wallet-page .ff-wallet-request-card input,
+.wallet-page .ff-wallet-request-card select {
+  min-height: 52px;
+  padding: 13px 15px !important;
+  border-radius: 14px !important;
+  background: #0b0d13 !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  color: #f7f7f8 !important;
+}
+.wallet-page .ff-wallet-request-card input:focus,
+.wallet-page .ff-wallet-request-card select:focus {
+  border-color: rgba(255,126,54,.75) !important;
+  box-shadow: 0 0 0 3px rgba(255,105,45,.12) !important;
+}
+.wallet-page .ff-wallet-actions {
+  gap: 12px !important;
+  padding: 12px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg,#15151b,#101116) !important;
+}
+.wallet-page .ff-wallet-actions .wallet-deposit-action {
+  background: linear-gradient(110deg,#e94335 0%,#c92336 100%) !important;
+  border: 1px solid rgba(255,112,92,.72) !important;
+  box-shadow: 0 10px 25px rgba(202,35,54,.20), inset 0 1px rgba(255,255,255,.14) !important;
+}
+.wallet-page .ff-wallet-actions .wallet-withdraw-action {
+  background: linear-gradient(110deg,#ff922b 0%,#f15a32 58%,#d83d31 100%) !important;
+  border: 1px solid rgba(255,157,76,.76) !important;
+  box-shadow: 0 10px 25px rgba(235,83,42,.20), inset 0 1px rgba(255,255,255,.14) !important;
+}
+.wallet-page .ff-wallet-actions .actionIcon,
+.wallet-page .ff-wallet-actions .action-icon {
+  box-shadow: 0 3px 12px rgba(0,0,0,.20) !important;
+}
+.wallet-page .ff-wallet-request-card .submitButton,
+.wallet-page .ff-wallet-request-card button[type="button"]:not(.ff-copy-button-compact) {
+  border-radius: 12px !important;
+}
+.wallet-page .ff-wallet-request-card button[disabled] {
+  opacity: .58 !important;
+  filter: saturate(.65) !important;
+}
+.wallet-page .ff-wallet-security-card {
+  background: linear-gradient(145deg,rgba(255,119,48,.08),rgba(17,18,24,.96)) !important;
+  border: 1px solid rgba(255,119,48,.13) !important;
+}
+.profile-page {
+  padding-top: 24px !important;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+.profile-page .ff-profile-identity-card {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,125,53,.12),transparent 58%),
+    linear-gradient(145deg,#1b191e,#111218) !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.04) !important;
+}
+.profile-page .ff-profile-identity-card .avatar,
+.profile-page .ff-profile-identity-card > div:first-child {
+  border: 1px solid rgba(255,132,63,.24);
+  box-shadow: 0 8px 24px rgba(0,0,0,.24);
+}
+.profile-page .ff-profile-personal-card,
+.profile-page .ff-profile-game-card,
+.profile-page > section {
+  background: linear-gradient(145deg,#17171e,#111218) !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22) !important;
+}
+.profile-page .profile-edit-control {
+  width: 58px;
+  min-width: 58px;
+  min-height: 68px;
+  padding: 5px 4px !important;
+  display: inline-grid !important;
+  grid-template-rows: 42px auto;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0 !important;
+  background: transparent !important;
+  color: #aeb0ba !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-edit-control svg {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: visible;
+  border: 1px solid rgba(255,125,57,.62);
+  border-radius: 12px;
+  background: linear-gradient(145deg,#21171a,#151318);
+  stroke: #ff9a4c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  filter: drop-shadow(0 3px 9px rgba(236,78,43,.12));
+}
+.profile-page .profile-edit-control span {
+  color: #aaa7af;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.profile-page .profile-edit-control:hover svg {
+  border-color: #ff9a62;
+  background: linear-gradient(145deg,#35201b,#211519);
+}
+.profile-page .ff-profile-personal-card .row,
+.profile-page .ff-profile-game-card .row {
+  min-width: 0;
+}
+.profile-page .ff-profile-personal-card .row strong,
+.profile-page .ff-profile-game-card .row strong {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.profile-page input {
+  min-height: 50px;
+  padding: 13px 14px !important;
+  border-radius: 13px !important;
+  background: #0b0d13 !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+}
+.profile-page input:focus {
+  border-color: rgba(255,126,54,.75) !important;
+  box-shadow: 0 0 0 3px rgba(255,105,45,.12) !important;
+}
+.profile-page .profile-signout {
+  background: linear-gradient(110deg,#45191d,#2b1419) !important;
+  border: 1px solid rgba(239,68,68,.32) !important;
+  color: #ffaaa8 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 420px) {
+  .wallet-page, .profile-page { padding-left: 14px !important; padding-right: 14px !important; }
+  .wallet-page .ff-wallet-actions .actionButton { padding-left: 18px !important; gap: 16px !important; }
+  .profile-page .ff-profile-personal-card .row,
+  .profile-page .ff-profile-game-card .row { gap: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-page .profile-edit-control,
+  .profile-page .profile-edit-control svg { transition: none !important; }
+}
