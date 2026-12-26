@@ -302,12 +302,7 @@ function getNextTournamentBoundary(tournaments, now) {
     }
   }
 
-  const dhakaToday = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(now));
+  const dhakaToday = DHAKA_DATE_FORMATTER.format(new Date(now));
   const nextDhakaMidnight =
     new Date(`${dhakaToday}T00:00:00+06:00`).getTime() + 24 * 60 * 60 * 1000;
 
