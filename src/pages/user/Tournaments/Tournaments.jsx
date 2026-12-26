@@ -12,7 +12,7 @@ const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
 });
 
 export default function Tournaments({ userId }) {
-  const { tournaments, loading, error } = useTournaments(userId);
+  const { tournaments, loading, error } = useTournaments(userId, !selectedTournament);
   const [selectedTournament, setSelectedTournament] = useState(null);
   const [filter, setFilter] = useState("ALL");
   const [now, setNow] = useState(Date.now());
