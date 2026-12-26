@@ -491,3 +491,28 @@
   color: #aaa6af !important;
   box-shadow: none !important;
 }
+
+/* Wallet feature drill-down screens */
+.wallet-page:has(.wallet-feature-screen) { min-height: 100svh; }
+.wallet-page .wallet-back-button {
+  display:inline-flex; align-items:center; gap:8px; padding:6px 0;
+  border:0; background:transparent; color:#ffad78; font-size:13px; font-weight:800;
+}
+.wallet-page .wallet-feature-screen {
+  min-height:calc(100svh - 150px); margin-top:4px; padding:20px !important;
+  border-radius:22px !important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(255,112,48,.10),transparent 48%),linear-gradient(145deg,#19181e,#101116) !important;
+}
+.wallet-page .wallet-feature-screen h2 {font-size:21px !important; letter-spacing:-.5px;}
+.wallet-page .wallet-payment-number-row {align-items:center; gap:8px; min-width:0;}
+.wallet-page .wallet-payment-number-row strong {min-width:0; overflow-wrap:anywhere; font-size:clamp(15px,4vw,20px) !important;}
+.wallet-page .wallet-payment-number-row .ff-copy-button-compact {
+  flex:0 0 54px; width:54px; min-width:54px; height:58px; padding:5px 3px !important;
+  display:flex !important; flex-direction:column; justify-content:center; align-items:center; gap:2px;
+  border-radius:12px !important; box-sizing:border-box; font-size:9px !important;
+}
+.wallet-page .wallet-payment-number-row .ff-copy-button-compact svg {width:21px;height:21px;}
+.wallet-page .wallet-payment-number-row .ff-copy-button-compact span {font-size:9px;line-height:1;}
+.wallet-page .wallet-feature-screen input,
+.wallet-page .wallet-feature-screen select {min-height:52px !important; margin-top:12px !important;}
+.wallet-page .wallet-feature-screen .formButtons {margin-top:18px !important;}
