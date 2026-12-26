@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
 
 const DEFAULT_BKASH_NUMBER = "+8801328594782";
 
@@ -67,15 +68,6 @@ export default function Wallet() {
 
   useEffect(() => { loadWallet(); }, []);
 
-  async function copyPaymentNumber() {
-    try {
-      await navigator.clipboard.writeText(bkashNumber);
-      setActionMessage(form.method === "Nagad" ? "Payment number copied for Nagad." : "Payment number copied for bKash.");
-    } catch {
-      setActionMessage("Copy failed. Please copy the number manually.");
-    }
-  }
-
   async function submitWalletRequest() {
     setActionMessage("");
     const amount = Number(form.amount);
@@ -139,7 +131,7 @@ export default function Wallet() {
               <div style={{...styles.bkashLabel,marginTop:"12px"}}>SEND MONEY TO THIS NUMBER</div>
               <div style={styles.bkashRow}>
                 <strong style={styles.bkashNumber}>{bkashNumber}</strong>
-                <button type="button" onClick={copyPaymentNumber} style={styles.copyButton}>Copy</button>
+                <CopyButton value={bkashNumber} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" onCopied={() => setActionMessage(form.method === "Nagad" ? "Payment number copied for Nagad." : "Payment number copied for bKash.")} />
               </div>
               <p style={styles.bkashNote}>Send the exact amount to this same number using bKash or Nagad, then enter the TrxID below.</p>
             </div>
