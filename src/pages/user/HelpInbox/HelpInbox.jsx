@@ -98,20 +98,20 @@ export default function HelpInbox() {
 
   return (
     <main className="help-inbox-page" style={styles.page}>
-      <header style={styles.header}>
+      <header className="ff-help-inbox-header" style={styles.header}>
         <div><div style={styles.kicker}>SUPPORT</div><h1 style={styles.title}>📩 Help Inbox {unread ? <span style={styles.badge}>{unread}</span> : null}</h1><p style={styles.sub}>Admin-এর সাথে সমস্যার বিষয়ে সরাসরি যোগাযোগ করুন।</p></div>
         <button type="button" onClick={() => setShowNew(true)} style={styles.primary}>+ New Help</button>
       </header>
       {error && <div style={styles.notice}>{error}</div>}
 
       {ticket ? (
-        <section style={styles.card}>
+        <section className="ff-help-chat-card" style={styles.card}>
           <div style={styles.top}><div><div style={styles.kicker}>{topicLabel(ticket.category)}</div><h2 style={styles.heading}>{ticket.subject}</h2></div><button type="button" onClick={() => setTicket(null)} style={styles.secondary}>Inbox</button></div>
-          <div style={styles.messages}>{messages.map((item) => <div key={item.id} style={{...styles.bubble,...(item.sender_role === "USER" ? styles.user : styles.admin)}}><b>{item.sender_role === "USER" ? "You" : "Admin"}</b><div>{item.message}</div><small>{formatDate(item.created_at)}</small></div>)}</div>
+          <div className="ff-help-message-list" style={styles.messages}>{messages.map((item) => <div key={item.id} style={{...styles.bubble,...(item.sender_role === "USER" ? styles.user : styles.admin)}}><b>{item.sender_role === "USER" ? "You" : "Admin"}</b><div>{item.message}</div><small>{formatDate(item.created_at)}</small></div>)}</div>
           <form onSubmit={sendReply}><textarea value={reply} onChange={(e) => setReply(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Write your message..." /><button type="submit" disabled={busy || !reply.trim()} style={{...styles.primary, marginTop:8}}>{busy ? "Sending..." : "Send Reply"}</button></form>
         </section>
       ) : (
-        <section style={styles.list}>
+        <section className="ff-help-ticket-list" style={styles.list}>
           {!tickets.length && <div style={styles.empty}>No help requests yet.<br />Tap “+ New Help” when you need Admin support.</div>}
           {tickets.map((item) => <button key={item.id} type="button" onClick={() => openTicket(item)} style={styles.ticket}><div><div style={styles.kicker}>{topicLabel(item.category)}</div><strong>{item.subject}</strong><div style={styles.meta}>{item.status} • {formatDate(item.updated_at)}</div></div><span style={styles.arrow}>→</span></button>)}
         </section>
