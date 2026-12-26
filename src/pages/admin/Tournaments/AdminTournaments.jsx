@@ -5,14 +5,16 @@ import AdminNotifications from "../Notifications/AdminNotifications.jsx";
 import AdminHelpInbox from "../HelpInbox/AdminHelpInbox.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
 
+const DHAKA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 function dhakaDate(offsetDays = 0) {
   const date = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = DHAKA_DATE_PARTS_FORMATTER.formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
