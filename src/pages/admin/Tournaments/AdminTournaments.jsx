@@ -506,7 +506,7 @@ function scheduledStart(tournament) {
         </button>
       </div>
 
-      <div style={styles.adminNav}>
+      <div className="ff-admin-nav" style={styles.adminNav}>
         <button type="button" onClick={() => setShowCreate((value) => !value)} style={styles.navPrimary}>
           {showCreate ? "Close" : "+ Create"}
         </button>
@@ -516,7 +516,7 @@ function scheduledStart(tournament) {
         <button type="button" onClick={() => setShowHelpInbox(true)} style={styles.navButton}>Help</button>
       </div>
 
-      <div style={styles.summaryGrid}>
+      <div className="ff-admin-summary-grid" style={styles.summaryGrid}>
         <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournamentCounts.today}</strong></div>
         <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournamentCounts.tomorrow}</strong></div>
         <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournamentCounts.testing}</strong></div>
@@ -529,7 +529,7 @@ function scheduledStart(tournament) {
         </div>
       )}
 
-      <div style={styles.daySwitcher}>
+      <div className="ff-admin-day-switcher" style={styles.daySwitcher}>
         <button
           type="button"
           onClick={() => setDayView("today")}
@@ -564,7 +564,7 @@ function scheduledStart(tournament) {
         </button>
       </div>
 
-      <div style={styles.dayHeading}>
+      <div className="ff-admin-day-heading" style={styles.dayHeading}>
         <strong>
           {dayView === "today"
             ? "Today’s Real Matches"
@@ -664,7 +664,7 @@ function scheduledStart(tournament) {
           No tournaments available.
         </div>
       ) : (
-        <div style={styles.list}>
+        <div className="ff-admin-tournament-list" style={styles.list}>
           {tournaments.filter((tournament) =>
             dayView === "today"
               ? !isTestingTournament(tournament) && tournament.tournament_date === dhakaDate(0)
