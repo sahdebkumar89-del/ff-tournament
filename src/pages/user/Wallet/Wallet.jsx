@@ -114,11 +114,11 @@ export default function Wallet() {
       {!loading && error && <section style={styles.errorCard}><strong>Unable to load wallet</strong><p>{error}</p></section>}
 
       {!loading && !error && <>
-        <section className="ff-wallet-balance-card" style={styles.balanceCard}>
+        {!action && <section className="ff-wallet-balance-card" style={styles.balanceCard}>
           <div style={styles.balanceLabel}>AVAILABLE BALANCE</div>
           <div className="ff-wallet-balance-amount" style={styles.balance}>৳{balance.toFixed(2)}</div>
           <p style={styles.balanceNote}>Current approved wallet balance.</p>
-        </section>
+        </section>}
 
         {action ? <section className="ff-wallet-request-card wallet-feature-screen" style={styles.requestCard}>
           <h2 style={styles.sectionTitle}>{action === "DEPOSIT" ? "Deposit via bKash / Nagad" : "Request Withdrawal"}</h2>
