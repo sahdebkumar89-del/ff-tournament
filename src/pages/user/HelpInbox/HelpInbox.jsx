@@ -53,6 +53,15 @@ export default function HelpInbox() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!showNew) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === "Escape" && !busy) setShowNew(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showNew, busy]);
+
   async function createTicket(event) {
     event.preventDefault();
     if (!subject.trim() || !text.trim()) return;
@@ -102,13 +111,13 @@ export default function HelpInbox() {
         <div><div style={styles.kicker}>SUPPORT</div><h1 style={styles.title}>📩 Help Inbox {unread ? <span style={styles.badge}>{unread}</span> : null}</h1><p style={styles.sub}>Admin-এর সাথে সমস্যার বিষয়ে সরাসরি যোগাযোগ করুন।</p></div>
         <button type="button" onClick={() => setShowNew(true)} style={styles.primary}>+ New Help</button>
       </header>
-      {error && <div style={styles.notice}>{error}</div>}
+      {error && <div style={styles.notice} role="alert" aria-live="polite">{error}</div>}
 
       {ticket ? (
         <section className="ff-help-chat-card" style={styles.card}>
           <div style={styles.top}><div><div style={styles.kicker}>{topicLabel(ticket.category)}</div><h2 style={styles.heading}>{ticket.subject}</h2></div><button type="button" onClick={() => setTicket(null)} style={styles.secondary}>Inbox</button></div>
           <div className="ff-help-message-list" style={styles.messages}>{messages.map((item) => <div key={item.id} style={{...styles.bubble,...(item.sender_role === "USER" ? styles.user : styles.admin)}}><b>{item.sender_role === "USER" ? "You" : "Admin"}</b><div>{item.message}</div><small>{formatDate(item.created_at)}</small></div>)}</div>
-          <form onSubmit={sendReply}><textarea value={reply} onChange={(e) => setReply(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Write your message..." /><button type="submit" disabled={busy || !reply.trim()} style={{...styles.primary, marginTop:8}}>{busy ? "Sending..." : "Send Reply"}</button></form>
+          <form onSubmit={sendReply}><textarea value={reply} onChange={(e) => setReply(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Write your message..." aria-label="Reply message" /><small style={styles.counter}>{reply.length}/2000</small><button type="submit" disabled={busy || !reply.trim()} style={{...styles.primary, marginTop:8}}>{busy ? "Sending..." : "Send Reply"}</button></form>
         </section>
       ) : (
         <section className="ff-help-ticket-list" style={styles.list}>
@@ -117,11 +126,25 @@ export default function HelpInbox() {
         </section>
       )}
 
-      {showNew && <div style={styles.backdrop}><form onSubmit={createTicket} style={styles.modal}>
-        <div style={styles.kicker}>NEW HELP REQUEST</div><h2 style={styles.heading}>Tell Admin what happened</h2>
+      {showNew && <div
+        style={styles.backdrop}
+        role="presentation"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !busy) setShowNew(false);
+        }}
+      >
+        <form
+          onSubmit={createTicket}
+          style={styles.modal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ff-new-help-title"
+          aria-describedby="ff-new-help-description"
+        >
+        <div style={styles.kicker}>NEW HELP REQUEST</div><h2 id="ff-new-help-title" style={styles.heading}>Tell Admin what happened</h2><p id="ff-new-help-description" style={styles.modalDescription}>Describe the issue clearly so the support team can help.</p>
         <label style={styles.label}>Topic<select value={topic} onChange={(e) => setTopic(e.target.value)} style={styles.input}>{topics.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label style={styles.label}>Subject<input value={subject} onChange={(e) => setSubject(e.target.value)} style={styles.input} maxLength={120} placeholder="Example: Deposit not credited" /></label>
-        <label style={styles.label}>Message<textarea value={text} onChange={(e) => setText(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Explain your problem..." /></label>
+        <label style={styles.label}>Message<textarea value={text} onChange={(e) => setText(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Explain your problem..." aria-label="Help request message" /><small style={styles.counter}>{text.length}/2000</small></label>
         <div style={styles.actions}><button type="button" onClick={() => setShowNew(false)} style={styles.secondary}>Cancel</button><button type="submit" disabled={busy || !subject.trim() || !text.trim()} style={styles.primary}>{busy ? "Sending..." : "Send Request"}</button></div>
       </form></div>}
     </main>
@@ -152,5 +175,5 @@ const styles = {
   card:{padding:"14px",borderRadius:"17px",background:"#121216",border:"1px solid #29272b"},top:{display:"flex",justifyContent:"space-between",gap:"10px",alignItems:"center"},heading:{margin:"5px 0 12px",fontSize:"17px"},
   messages:{display:"grid",gap:"8px",maxHeight:"55vh",overflowY:"auto",padding:"3px 0 10px"},bubble:{padding:"10px 11px",borderRadius:"13px",fontSize:"11px",lineHeight:1.5},user:{background:"#241714",border:"1px solid #4b2925",marginLeft:"12%"},admin:{background:"#171519",border:"1px solid #302c31",marginRight:"12%"},
   textarea:{width:"100%",minHeight:"74px",boxSizing:"border-box",resize:"vertical",border:"1px solid #3b2c2e",borderRadius:"10px",background:"#0f0e11",color:"#fff",padding:"11px",outline:"none",fontFamily:"inherit"},
-  backdrop:{position:"fixed",inset:0,zIndex:200,background:"rgba(0,0,0,.72)",display:"grid",placeItems:"center",padding:"18px"},modal:{width:"100%",maxWidth:"430px",boxSizing:"border-box",padding:"17px",borderRadius:"18px",background:"#171417",border:"1px solid #5a302a"},label:{display:"grid",gap:"6px",marginTop:"11px",color:"#aaa4aa",fontSize:"10px",fontWeight:"800"},input:{width:"100%",boxSizing:"border-box",border:"1px solid #3b2c2e",borderRadius:"10px",background:"#0f0e11",color:"#fff",padding:"11px",outline:"none"},actions:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px",marginTop:"14px"}
+  backdrop:{position:"fixed",inset:0,zIndex:200,background:"rgba(0,0,0,.76)",backdropFilter:"blur(8px)",display:"grid",placeItems:"center",padding:"18px"},modal:{width:"100%",maxWidth:"430px",boxSizing:"border-box",padding:"17px",borderRadius:"18px",background:"#171417",border:"1px solid #5a302a"},label:{display:"grid",gap:"6px",marginTop:"11px",color:"#aaa4aa",fontSize:"10px",fontWeight:"800"},input:{width:"100%",boxSizing:"border-box",border:"1px solid #3b2c2e",borderRadius:"10px",background:"#0f0e11",color:"#fff",padding:"11px",outline:"none"},actions:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px",marginTop:"14px"}
 };
