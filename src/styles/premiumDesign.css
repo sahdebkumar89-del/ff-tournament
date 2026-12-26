@@ -2431,3 +2431,21 @@ html.ff-compact-layout .wallet-page > section,
 html.ff-compact-layout .tournaments-page article,
 html.ff-compact-layout .my-tournaments-page article { padding-top: 12px !important; padding-bottom: 12px !important; }
 html.ff-compact-layout .ff-user-main { padding-left: 14px !important; padding-right: 14px !important; }
+
+
+/* Accessible modal confirmation pattern. */
+.ff-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(3,4,8,.76); backdrop-filter: blur(9px); animation: ff-dialog-fade .16s ease-out; }
+.ff-confirm-dialog { width: min(100%, 390px); padding: 22px; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; background: linear-gradient(155deg,#1d1e28,#11121a); box-shadow: 0 28px 90px rgba(0,0,0,.58); animation: ff-dialog-rise .2s ease-out; }
+.ff-dialog-symbol { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: rgba(255,138,36,.12); color: #ffad70; font-size: 20px; font-weight: 900; }
+.ff-dialog-symbol.is-danger { background: rgba(239,68,68,.12); color: #ff9c9c; }
+.ff-confirm-dialog h2 { margin: 16px 0 7px; color: #f7f7fb; font-size: 18px; font-weight: 850; letter-spacing: -.35px; }
+.ff-confirm-dialog p { margin: 0; color: #a0a2af; font-size: 12px; line-height: 1.6; }
+.ff-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+.ff-dialog-actions button { min-height: 42px; padding: 0 15px; border-radius: 12px; font-size: 12px; font-weight: 800; }
+.ff-dialog-cancel { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #d2d2da; }
+.ff-dialog-confirm { border: 1px solid #e47c3b; background: linear-gradient(110deg,#ff9d45,#e95b2d); color: #1a0e08; }
+.ff-dialog-confirm.is-danger { border-color: #b94b4b; background: linear-gradient(110deg,#e66b61,#c63c42); color: #fff; }
+.ff-dialog-actions button:disabled { opacity: .6; }
+@keyframes ff-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ff-dialog-rise { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+html.ff-reduced-motion .ff-dialog-backdrop, html.ff-reduced-motion .ff-confirm-dialog { animation: none !important; }
