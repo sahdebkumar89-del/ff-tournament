@@ -280,7 +280,7 @@ const MatchTiming = React.memo(function MatchTiming({ tournament }) {
 
 const Stat = React.memo(function Stat({ label, value }) {
   return (
-    <div style={styles.stat}>
+    <div className="ff-my-match-stat" style={styles.stat}>
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
