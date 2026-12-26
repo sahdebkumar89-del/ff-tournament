@@ -112,7 +112,7 @@ export default function Tournaments({ userId }) {
           <div style={styles.kicker}>FREE FIRE • BATTLE ROYALE</div>
           <h1 style={styles.title}>Tournaments</h1>
         </div>
-        <span style={styles.brBadge}>BR ONLY</span>
+        <span className="ff-showcase-brand">FREE F<span>!</span>RE</span>
       </div>
 
       <div className="ff-tournament-filters" style={styles.filters}>
