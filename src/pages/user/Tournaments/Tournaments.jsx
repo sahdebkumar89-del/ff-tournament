@@ -22,6 +22,8 @@ export default function Tournaments({ userId }) {
   }, [userId]);
 
   useEffect(() => {
+    if (selectedTournament) return undefined;
+
     const nextBoundary = getNextTournamentBoundary(tournaments, now);
     if (!Number.isFinite(nextBoundary)) return undefined;
 
@@ -30,7 +32,7 @@ export default function Tournaments({ userId }) {
     }, Math.max(0, nextBoundary - Date.now() + 25));
 
     return () => window.clearTimeout(timer);
-  }, [tournaments, now]);
+  }, [tournaments, now, selectedTournament]);
 
   const dateSortedTournaments = useMemo(() => {
     const byMode = filter === "ALL"
