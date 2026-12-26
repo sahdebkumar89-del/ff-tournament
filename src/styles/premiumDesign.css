@@ -1980,3 +1980,235 @@ input, select, textarea { color-scheme: dark; }
   .ff-admin-results .ff-admin-participant-card { padding: 12px !important; }
   .ff-admin-results .ff-admin-participant-card [style*="display: flex"] { flex-wrap: wrap; }
 }
+
+
+/* Competitive leaderboard and player guide */
+.leaderboard-page,
+.help-rules-page {
+  width: min(100%, 820px) !important;
+  padding: 22px 16px calc(44px + env(safe-area-inset-bottom)) !important;
+  color: var(--ff-text);
+}
+.leaderboard-page > header,
+.help-rules-page > header {
+  align-items: center !important;
+  margin-bottom: 20px !important;
+  padding: 18px !important;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0,rgba(255,145,52,.15),transparent 42%),
+    linear-gradient(145deg,#20222e,#12141d) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.2);
+}
+.leaderboard-page h1,
+.help-rules-page h1 {
+  color: #fff !important;
+  font-size: clamp(27px,6vw,35px) !important;
+  font-weight: 1000 !important;
+  letter-spacing: -1px !important;
+}
+.leaderboard-page > header p,
+.help-rules-page > header p {
+  max-width: 440px;
+  color: #a4a5b1 !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+}
+.leaderboard-page > header > span,
+.help-rules-page > header > span {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,157,83,.2);
+  background: rgba(255,132,52,.1) !important;
+  color: #ffb66f !important;
+  letter-spacing: .7px;
+}
+.leaderboard-page > div[style*="grid-template-columns"] {
+  padding: 5px !important;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 15px !important;
+  background: #11131b !important;
+}
+.leaderboard-page > div[style*="grid-template-columns"] button {
+  min-height: 42px;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  color: #a4a5b1 !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  transition: background .18s ease,color .18s ease,transform .18s ease;
+}
+.leaderboard-page > div[style*="grid-template-columns"] button:focus-visible {
+  outline: 2px solid var(--ff-gold);
+  outline-offset: 2px;
+}
+.leaderboard-page > div[style*="grid-template-columns"] button[style*="#351b18"] {
+  border-color: rgba(255,164,68,.18) !important;
+  background: linear-gradient(120deg,#3b261a,#25191b) !important;
+  color: #ffc16a !important;
+}
+.leaderboard-page > section {
+  overflow: hidden;
+  padding: 18px !important;
+  border: 1px solid rgba(255,255,255,.1) !important;
+  border-radius: 21px !important;
+  background: linear-gradient(145deg,#1b1e29,#10121a) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.24);
+}
+.leaderboard-page > section h2 {
+  color: #fff !important;
+  font-size: 19px !important;
+  font-weight: 950 !important;
+}
+.leaderboard-page > section > div[style*="grid-template-columns"] {
+  gap: 8px !important;
+}
+.leaderboard-page > section article {
+  min-width: 0;
+  padding: 13px 12px !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(120deg,rgba(255,255,255,.045),rgba(255,255,255,.018)) !important;
+  transition: border-color .18s ease,transform .18s ease;
+}
+.leaderboard-page > section article:first-child {
+  border-color: rgba(255,190,85,.28) !important;
+  background: linear-gradient(110deg,rgba(255,174,67,.11),rgba(255,255,255,.025)) !important;
+}
+.leaderboard-page > section article > div:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,170,74,.16);
+  border-radius: 11px;
+  background: rgba(255,145,52,.09);
+}
+.leaderboard-page > section article > div:nth-child(2) strong {
+  color: #f7f7fb !important;
+  font-size: 12px !important;
+}
+.leaderboard-page > section article > div:nth-child(2) span {
+  color: #9295a4 !important;
+  font-size: 9px !important;
+  line-height: 1.5;
+}
+.leaderboard-page > section article > div:last-child strong {
+  color: #ffd17a !important;
+  font-size: 12px !important;
+}
+.leaderboard-page > section article > div:last-child span {
+  color: #8d8f9c !important;
+  font-size: 7px !important;
+  letter-spacing: .9px;
+}
+.leaderboard-page > div:last-child {
+  margin-top: 13px !important;
+  padding: 12px 14px !important;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.025) !important;
+  color: #9b9daa !important;
+  font-size: 9px !important;
+  line-height: 1.65 !important;
+}
+.help-rules-page > section:first-of-type {
+  padding: 16px !important;
+  border: 1px solid rgba(255,164,68,.22) !important;
+  border-radius: 17px !important;
+  background: radial-gradient(circle at 100% 0,rgba(255,145,52,.12),transparent 48%),linear-gradient(145deg,#241b19,#15151d) !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.18);
+}
+.help-rules-page > section:first-of-type strong {
+  color: #ffc16a !important;
+  font-size: 12px !important;
+  font-weight: 950 !important;
+}
+.help-rules-page > section:first-of-type p {
+  margin: 6px 0 0 !important;
+  color: #c4c1c6 !important;
+  font-size: 10px !important;
+  line-height: 1.6 !important;
+}
+.help-rules-page > div[style*="display: grid"] {
+  gap: 12px !important;
+}
+.help-rules-page > div[style*="display: grid"] > section {
+  overflow: hidden;
+  padding: 16px !important;
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,#1b1e29,#11131b) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.17);
+}
+.help-rules-page > div[style*="display: grid"] > section h2 {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin-bottom: 11px !important;
+  color: #ffc16a !important;
+  font-size: 14px !important;
+  font-weight: 950 !important;
+}
+.help-rules-page > div[style*="display: grid"] > section > div > div {
+  grid-template-columns: minmax(78px,104px) minmax(0,1fr) !important;
+  gap: 12px !important;
+  padding: 11px 0 !important;
+  border-top-color: rgba(255,255,255,.075) !important;
+}
+.help-rules-page > div[style*="display: grid"] > section > div > div > span:first-child {
+  color: #a0a1ad !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  letter-spacing: .35px;
+}
+.help-rules-page > div[style*="display: grid"] > section > div > div > span:last-child {
+  color: #d6d5dc !important;
+  font-size: 10px !important;
+  line-height: 1.65 !important;
+}
+.help-rules-page > div:last-child {
+  margin-top: 14px !important;
+  padding: 13px !important;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.025) !important;
+  color: #9b9daa !important;
+  font-size: 9px !important;
+  line-height: 1.65 !important;
+}
+@media (max-width: 520px) {
+  .leaderboard-page,.help-rules-page {
+    padding: 16px 13px calc(38px + env(safe-area-inset-bottom)) !important;
+  }
+  .leaderboard-page > header,.help-rules-page > header {
+    padding: 15px !important;
+  }
+  .leaderboard-page > section { padding: 14px !important; }
+  .leaderboard-page > section article {
+    grid-template-columns: 34px minmax(0,1fr) auto !important;
+    gap: 8px !important;
+    padding: 11px 9px !important;
+  }
+  .leaderboard-page > section article > div:nth-child(2) span {
+    font-size: 8px !important;
+  }
+  .help-rules-page > div[style*="display: grid"] > section {
+    padding: 14px !important;
+  }
+  .help-rules-page > div[style*="display: grid"] > section > div > div {
+    grid-template-columns: 82px minmax(0,1fr) !important;
+    gap: 9px !important;
+  }
+}
+@media (max-width: 360px) {
+  .leaderboard-page > header,.help-rules-page > header {
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+  .leaderboard-page > section article {
+    grid-template-columns: 30px minmax(0,1fr) auto !important;
+    gap: 7px !important;
+  }
+  .leaderboard-page > section article > div:last-child strong { font-size: 10px !important; }
+}
