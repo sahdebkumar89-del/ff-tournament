@@ -122,7 +122,7 @@ export default function Wallet() {
       {!loading && !error && <>
         <section className="ff-wallet-balance-card" style={styles.balanceCard}>
           <div style={styles.balanceLabel}>AVAILABLE BALANCE</div>
-          <div style={styles.balance}>৳{balance.toFixed(2)}</div>
+          <div className="ff-wallet-balance-amount" style={styles.balance}>৳{balance.toFixed(2)}</div>
           <p style={styles.balanceNote}>Current approved wallet balance.</p>
         </section>
 
