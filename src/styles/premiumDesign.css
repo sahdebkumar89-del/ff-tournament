@@ -605,3 +605,183 @@ input, select, textarea { color-scheme: dark; }
   .ff-admin-results .teamHeader { flex-wrap: wrap; }
   .ff-admin-help-inbox .chatHead { align-items: flex-start; }
 }
+
+
+/* Verified admin operation screens */
+.ff-admin-wallet,
+.ff-admin-results,
+.ff-admin-notifications,
+.ff-admin-help-inbox {
+  width: min(100%, 980px) !important;
+  margin: 0 auto !important;
+  padding: max(18px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom)) !important;
+  color: var(--ff-text);
+}
+.ff-admin-wallet > header,
+.ff-admin-results > header,
+.ff-admin-notifications > div:first-child,
+.ff-admin-help-inbox > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 19px;
+  background: linear-gradient(145deg,rgba(29,31,44,.98),rgba(14,15,23,.98));
+  box-shadow: 0 16px 38px rgba(0,0,0,.22);
+}
+.ff-admin-wallet h1, .ff-admin-wallet h2,
+.ff-admin-results h1, .ff-admin-results h2,
+.ff-admin-notifications h1, .ff-admin-notifications h2,
+.ff-admin-help-inbox h1, .ff-admin-help-inbox h2 {
+  color: #fff;
+  font-weight: 950;
+  letter-spacing: -.65px;
+}
+.ff-admin-wallet button, .ff-admin-results button,
+.ff-admin-notifications button, .ff-admin-help-inbox button {
+  min-height: 40px;
+  border-radius: 11px;
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease;
+}
+.ff-admin-wallet button:active, .ff-admin-results button:active,
+.ff-admin-notifications button:active, .ff-admin-help-inbox button:active {
+  transform: scale(.975);
+}
+.ff-admin-wallet input, .ff-admin-wallet select,
+.ff-admin-results input, .ff-admin-results select, .ff-admin-results textarea,
+.ff-admin-notifications input, .ff-admin-notifications select, .ff-admin-notifications textarea,
+.ff-admin-help-inbox input, .ff-admin-help-inbox textarea, .ff-admin-help-inbox select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  border-radius: 12px !important;
+  background: #0b0d14 !important;
+  color: #f7f7fb !important;
+}
+.ff-admin-wallet section, .ff-admin-results section,
+.ff-admin-notifications section, .ff-admin-help-inbox section {
+  border-color: rgba(255,255,255,.09) !important;
+  border-radius: 17px !important;
+}
+.ff-admin-wallet article, .ff-admin-results article,
+.ff-admin-help-inbox article {
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#191b25,#11131b) !important;
+}
+.ff-admin-wallet .settingsRow,
+.ff-admin-wallet [style*="display: flex"][style*="gap"] {
+  min-width: 0;
+}
+.ff-admin-wallet button[disabled],
+.ff-admin-results button[disabled],
+.ff-admin-notifications button[disabled],
+.ff-admin-help-inbox button[disabled] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.ff-admin-results label, .ff-admin-notifications label {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  color: #c8cad5;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ff-admin-results button, .ff-admin-notifications button {
+  font-weight: 850;
+}
+.ff-admin-help-inbox button[style] {
+  text-align: left;
+}
+.ff-admin-help-inbox form {
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px;
+  background: rgba(17,19,27,.94);
+}
+.ff-admin-wallet .message, .ff-admin-results .message,
+.ff-admin-notifications .message, .ff-admin-help-inbox .notice {
+  padding: 12px 14px;
+  border: 1px solid rgba(255,178,83,.22);
+  border-radius: 12px;
+  background: rgba(255,138,36,.08);
+  color: #ffd08b;
+  line-height: 1.5;
+}
+.tournaments-page {
+  width: min(100%, 900px);
+  padding: 18px 16px 34px;
+}
+.tournaments-page > div:first-child {
+  align-items: center;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px;
+  background: linear-gradient(135deg,rgba(34,29,34,.98),rgba(15,17,25,.98));
+  box-shadow: 0 18px 44px rgba(0,0,0,.25);
+}
+.tournaments-page > div:first-child h1 {
+  margin-top: 5px;
+  font-size: clamp(29px,7vw,38px) !important;
+  font-weight: 1000;
+  letter-spacing: -1.35px;
+}
+.tournaments-page .filters {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 0;
+  background: linear-gradient(180deg,#090a10 75%,rgba(9,10,16,0));
+}
+.tournaments-page .tournament-filter { min-width: 62px; }
+.tournaments-page .section-title {
+  margin: 24px 2px 12px;
+  color: #f5f5fa;
+  font-size: 17px;
+  font-weight: 950;
+  letter-spacing: -.35px;
+}
+.tournaments-page .tournament-card {
+  isolation: isolate;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.tournaments-page .tournament-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -55px;
+  bottom: -85px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle,rgba(255,138,36,.12),transparent 68%);
+  pointer-events: none;
+}
+@media (min-width: 700px) {
+  .ff-admin-wallet, .ff-admin-results,
+  .ff-admin-notifications, .ff-admin-help-inbox { padding-left: 24px !important; padding-right: 24px !important; }
+}
+@media (max-width: 480px) {
+  .ff-admin-wallet > header, .ff-admin-results > header,
+  .ff-admin-notifications > div:first-child, .ff-admin-help-inbox > header {
+    align-items: flex-start;
+    padding: 15px;
+  }
+  .ff-admin-wallet .settingsRow,
+  .ff-admin-wallet [style*="display: flex"][style*="gap"] {
+    flex-wrap: wrap;
+  }
+  .ff-admin-wallet .settingsRow button { flex: 1 0 100%; }
+  .tournaments-page { padding-left: 13px; padding-right: 13px; }
+}
+@media (hover:hover) {
+  .ff-admin-wallet article:hover, .ff-admin-results article:hover,
+  .ff-admin-help-inbox button:hover {
+    border-color: rgba(255,164,68,.24) !important;
+  }
+}
