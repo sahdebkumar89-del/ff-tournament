@@ -97,7 +97,7 @@ export default function HelpInbox() {
   }
 
   return (
-    <main style={styles.page}>
+    <main className="help-inbox-page" style={styles.page}>
       <header style={styles.header}>
         <div><div style={styles.kicker}>SUPPORT</div><h1 style={styles.title}>📩 Help Inbox {unread ? <span style={styles.badge}>{unread}</span> : null}</h1><p style={styles.sub}>Admin-এর সাথে সমস্যার বিষয়ে সরাসরি যোগাযোগ করুন।</p></div>
         <button type="button" onClick={() => setShowNew(true)} style={styles.primary}>+ New Help</button>
