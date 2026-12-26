@@ -321,7 +321,7 @@ function isTestingTournament(tournament) {
 }
 
 const Stat = React.memo(function Stat({ label, value }) {
-  return <div style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
+  return <div className="ff-tournament-stat" style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
 });
 
 function tournamentStartTimestamp(tournament) {
