@@ -225,14 +225,14 @@ export default function AdminResults({ onBack }) {
 
   return (
     <main className="ff-admin-results" style={s.page}>
-      <header style={s.header}>
+      <header className="ff-admin-screen-header" style={s.header}>
         <div><div style={s.kicker}>ADMIN PANEL</div><h1 style={s.title}>Results & Prize Control</h1></div>
         <button type="button" onClick={onBack} style={s.back}>Back</button>
       </header>
 
       {message && <div style={s.message}>{message}</div>}
 
-      <section style={s.card}>
+      <section className="ff-admin-result-selector" style={s.card}>
         <div style={s.typeToggle}>
           <button type="button" onClick={() => { setResultType("REAL"); setTournamentId(""); setParticipants([]); setResults([]); setDrafts({}); }} style={{ ...s.typeButton, ...(resultType === "REAL" ? s.typeActive : {}) }}>
             Real Tournament
@@ -261,7 +261,7 @@ export default function AdminResults({ onBack }) {
       )}
 
       {tournamentId && !hasResults && hasParticipants && (
-        <section style={s.card}>
+        <section className="ff-admin-result-selector" style={s.card}>
           <div style={s.sheetHeader}>
             <div><h2 style={s.sub}>Fast Result Sheet</h2><p style={s.sheetHint}>সব participant একসাথে আছে। Free Fire result sheet দেখে Position + Kills বসালেই হবে। UID খুঁজতে profile খুলতে হবে না।</p></div>
             <div style={s.progress}>{enteredCount}/{totalCount}</div>
