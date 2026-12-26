@@ -97,7 +97,7 @@ export default function Notifications() {
 
   return (
     <main className="notifications-page" style={styles.page}>
-      <div style={styles.header}>
+      <div className="ff-notifications-header" style={styles.header}>
         <div>
           <div style={styles.smallText}>UPDATES</div>
           <h1 style={styles.title}>Notifications</h1>
@@ -125,7 +125,7 @@ export default function Notifications() {
       )}
 
       {!loading && !error && notifications.length > 0 && (
-        <section style={styles.list}>
+        <section className="ff-notification-list" style={styles.list}>
           {notifications.map((notification) => {
             const unread = !readIds.has(notification.id);
             const meta = TYPE_META[notification.notification_type] || TYPE_META.ANNOUNCEMENT;
