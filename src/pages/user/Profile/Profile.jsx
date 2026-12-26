@@ -170,22 +170,28 @@ export default function Profile() {
   return (
     <main className="profile-page" style={styles.page}>
       <div style={styles.header}>
-        <div><div style={styles.smallText}>ACCOUNT</div><h1 style={styles.title}>My Profile</h1></div>
-        <span style={styles.badge}>BR ONLY</span>
+        <div>
+          {(editingPersonal || editingGameIdentity) && (
+            <button type="button" className="profile-subpage-back" onClick={() => { cancelPersonalEdit(); cancelGameIdentityEdit(); clearStatus(); }}>← Back to Profile</button>
+          )}
+          <div style={styles.smallText}>ACCOUNT</div>
+          <h1 style={styles.title}>{editingPersonal ? "Personal Information" : editingGameIdentity ? "Free Fire Identity" : "My Profile"}</h1>
+        </div>
+        {!editingPersonal && !editingGameIdentity && <span style={styles.badge}>BR ONLY</span>}
       </div>
 
       {loading ? <section className="ff-profile-settings-card" style={styles.card}><p style={styles.muted}>Loading profile...</p></section> : <>
-        <section className="ff-profile-identity-card" style={styles.profileCard}>
+        {!editingPersonal && !editingGameIdentity && <section className="ff-profile-identity-card" style={styles.profileCard}>
           <div style={styles.avatar}>{displayName.slice(0,1).toUpperCase()}</div>
           <h2 style={styles.name}>{displayName}</h2>
           <p style={styles.email}>{user?.email || "No email available"}</p>
           {profile?.free_fire_uid && <p style={styles.gameIdentity}>{profile.free_fire_ign || "Free Fire Player"} · UID {profile.free_fire_uid}</p>}
-        </section>
+        </section>}
 
         {message && <div style={styles.success}>{message}</div>}
         {error && <div style={styles.error}>{error}</div>}
 
-        <section className="ff-profile-personal-card" style={styles.card}>
+        {(editingPersonal || !editingGameIdentity) && <section className={editingPersonal ? "ff-profile-personal-card profile-feature-screen" : "ff-profile-personal-card"} style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Personal Information</h2>
             {!editingPersonal && (
@@ -213,9 +219,9 @@ export default function Profile() {
             <div style={styles.row}><span>Full Name</span><strong>{profile?.full_name || "Not set"}</strong></div>
             <div style={styles.row}><span>Phone</span><strong>{profile?.phone || "Not set"}</strong></div>
           </>}
-        </section>
+        </section>}
 
-        <section className="ff-profile-game-card" style={styles.card}>
+        {(editingGameIdentity || !editingPersonal) && <section className={editingGameIdentity ? "ff-profile-game-card profile-feature-screen" : "ff-profile-game-card"} style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Free Fire Identity</h2>
             {!editingGameIdentity && (
@@ -242,17 +248,17 @@ export default function Profile() {
             <div style={styles.row}><span>Free Fire UID</span><span className="ff-profile-value-action"><strong>{profile?.free_fire_uid || "Not set"}</strong>{profile?.free_fire_uid && <CopyButton value={profile.free_fire_uid} label="Copy UID" copiedLabel="Copied" className="ff-copy-button-compact" />}</span></div>
             <div style={styles.row}><span>In-Game Name</span><strong>{profile?.free_fire_ign || "Not set"}</strong></div>
           </>}
-        </section>
+        </section>}
 
-        <AppPreferences />
+        {!editingPersonal && !editingGameIdentity && <AppPreferences />}
 
-        <section style={styles.card}>
+        {!editingPersonal && !editingGameIdentity && <section style={styles.card}>
           <h2 style={styles.sectionTitle}>Account</h2>
           <div style={styles.row}><span>Game Mode</span><strong>Battle Royale</strong></div>
           <div style={styles.row}><span>Role</span><strong>{profile?.role || "USER"}</strong></div>
           <div style={styles.row}><span>Account Status</span><strong style={styles.active}>Active</strong></div>
           <button type="button" className="profile-signout" onClick={() => setShowSignOutConfirm(true)} style={styles.logoutButton}>Sign Out</button>
-        </section>
+        </section>}
       </>}
       <ConfirmDialog
         open={showSignOutConfirm}
