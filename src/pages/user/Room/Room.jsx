@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
+import { useClock } from "../../../hooks/useClock.js";
 
 export default function Room() {
   const [matches, setMatches] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const now = useClock();
   const requestInFlight = useRef(false);
 
   async function loadRoomData(showLoading = false) {
@@ -94,11 +95,8 @@ export default function Room() {
   useEffect(() => {
     loadRoomData(true);
     const interval = window.setInterval(loadRoomData, 15000);
-    const clock = window.setInterval(() => setNow(Date.now()), 1000);
-
     return () => {
       window.clearInterval(interval);
-      window.clearInterval(clock);
     };
   }, []);
 
