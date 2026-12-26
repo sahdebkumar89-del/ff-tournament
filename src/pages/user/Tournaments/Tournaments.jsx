@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { refreshTournaments, useTournaments } from "../../../hooks/useTournaments.js";
 import TournamentDetails from "./TournamentDetails.jsx";
 import { useClock } from "../../../hooks/useClock.js";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
 const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
@@ -17,6 +18,12 @@ export default function Tournaments({ userId }) {
   const [filter, setFilter] = useState("ALL");
   const [retryCount, setRetryCount] = useState(0);
   const [now, setNow] = useState(Date.now());
+
+  useNativeBack(() => {
+    if (!selectedTournament) return false;
+    setSelectedTournament(null);
+    return true;
+  }, 50);
 
   useEffect(() => {
     refreshTournaments(userId);
