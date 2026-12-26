@@ -2212,3 +2212,59 @@ input, select, textarea { color-scheme: dark; }
   }
   .leaderboard-page > section article > div:last-child strong { font-size: 10px !important; }
 }
+
+/* Premium home dashboard and tournament discovery */
+.ff-home-dashboard{display:grid;gap:18px}
+.ff-home-dashboard>.ff-home-wallet-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:116px;padding:22px!important;border:1px solid rgba(255,166,79,.3)!important;border-radius:22px!important;background:radial-gradient(circle at 90% 10%,rgba(255,177,80,.2),transparent 38%),linear-gradient(120deg,#302018,#1b1720 48%,#11141d)!important;box-shadow:0 20px 44px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.07)}
+.ff-home-wallet-card [style*="WALLET BALANCE"]{color:#ffc47c!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.6px!important}
+.ff-home-wallet-card [style*="balance"]{color:#fff!important;font-size:clamp(27px,7vw,36px)!important;font-weight:1000!important;letter-spacing:-1.1px;text-shadow:0 5px 24px rgba(255,161,77,.18)}
+.ff-home-wallet-card button{min-width:88px;min-height:42px!important;border:1px solid rgba(255,192,125,.28)!important;border-radius:12px!important;background:linear-gradient(135deg,#ffb34d,#ff7a32)!important;color:#241207!important;font-size:11px!important;font-weight:950!important}
+.ff-home-section{min-width:0;padding:18px!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:21px!important;background:linear-gradient(145deg,rgba(27,30,42,.96),rgba(14,16,24,.98))!important;box-shadow:0 15px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)}
+.ff-home-section .ff-home-mode-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;margin-top:14px}
+.ff-home-match-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:205px;padding:14px!important;overflow:hidden;border:1px solid rgba(255,255,255,.09)!important;border-radius:17px!important;background:linear-gradient(155deg,#202332,#12151e)!important;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.ff-home-match-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ff9b45,transparent)}
+.ff-home-match-duo:before{background:linear-gradient(90deg,#a78bfa,transparent)}
+.ff-home-match-squad:before{background:linear-gradient(90deg,#38bdf8,transparent)}
+.ff-home-match-card>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.ff-home-match-card [style*="Entry"],.ff-home-match-card [style*="Prize"]{margin-top:8px;color:#a6a9b6!important;font-size:10px!important}
+.ff-home-match-card [style*="Entry"] strong,.ff-home-match-card [style*="Prize"] strong{color:#ffd18a!important;font-weight:950!important}
+.ff-home-match-card button{width:100%;min-height:39px!important;margin-top:auto;padding:9px 6px!important;border-radius:10px!important;background:linear-gradient(110deg,#ffad4d,#ff7130)!important;color:#201006!important;font-size:10px!important;font-weight:950!important}
+.ff-home-section h2{color:#f7f7fb!important;font-size:clamp(17px,4vw,21px)!important;line-height:1.25}
+.ff-home-section [style*="UP NEXT"],.ff-home-section [style*="LIVE NOW"]{color:#ffb56b!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.5px!important}
+.ff-home-live-section{border-color:rgba(52,211,153,.18)!important}
+.ff-home-live-section article{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px!important;border:1px solid rgba(52,211,153,.2)!important;border-radius:16px!important;background:linear-gradient(120deg,rgba(19,63,49,.42),rgba(17,22,30,.95))!important}
+.ff-home-live-section article h3{color:#fff!important;font-size:16px!important}
+.ff-home-live-section article p{color:#a6b3b0!important;font-size:10px!important;line-height:1.6}
+.ff-home-live-section article button{flex:0 0 auto;min-height:40px!important;padding:9px 13px!important;border-radius:11px!important;background:linear-gradient(120deg,#34d399,#0f9f79)!important;color:#041b14!important;font-size:10px!important;font-weight:950!important}
+.ff-home-upcoming>button{min-height:58px!important;margin-top:10px;padding:12px 14px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:14px!important;background:linear-gradient(110deg,#202332,#141722)!important;text-align:left}
+.ff-home-upcoming>button strong{color:#ffc16a!important;font-size:11px!important}
+.ff-home-upcoming>button span span{color:#9da1af!important;font-size:9px!important}
+.ff-tournament-discovery>header{padding:17px!important;border:1px solid rgba(255,255,255,.08);border-radius:19px;background:radial-gradient(circle at 100% 0,rgba(255,139,57,.14),transparent 42%),linear-gradient(145deg,#202330,#11141d)}
+.ff-tournament-discovery>header h1{color:#fff!important;font-size:clamp(27px,6vw,34px)!important;font-weight:1000!important}
+.ff-tournament-filters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px!important;padding:5px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:15px!important;background:#11141d!important}
+.ff-tournament-filters button{min-height:42px;border:1px solid transparent!important;border-radius:11px!important;color:#a8abb8!important;font-size:10px!important;font-weight:950!important}
+.ff-tournament-filters button.is-active{border-color:rgba(255,169,87,.24)!important;background:linear-gradient(130deg,#482a1d,#2a1a1a)!important;color:#ffd08c!important;box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 16px rgba(0,0,0,.2)}
+.ff-tournament-section-title{display:flex;align-items:center;gap:10px;margin:23px 0 12px!important;color:#f6f6fa!important;font-size:15px!important;font-weight:950!important}
+.ff-tournament-section-title:before{content:"";width:4px;height:19px;flex:0 0 auto;border-radius:8px;background:linear-gradient(180deg,#ffc66c,#ff7130);box-shadow:0 0 13px rgba(255,135,57,.22)}
+.ff-testing-title:before{background:linear-gradient(180deg,#a78bfa,#6d5ce7)}
+.ff-tournament-list{display:grid!important;gap:12px!important}
+.ff-tournament-card{position:relative;overflow:hidden;padding:17px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:19px!important;background:linear-gradient(145deg,#202330,#12151e)!important;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.ff-tournament-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,rgba(255,166,83,.9),transparent 78%)}
+.ff-tournament-card h2{color:#fff!important;font-size:clamp(20px,5vw,25px)!important;font-weight:1000!important;letter-spacing:-.7px}
+.ff-tournament-card .ff-tournament-card-stats{gap:8px!important;margin-top:15px!important}
+.ff-tournament-card .ff-tournament-card-stats>div{min-width:0;padding:11px 9px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important}
+.ff-tournament-card .ff-tournament-card-stats>div strong{color:#ffd18a!important;font-size:14px!important;font-weight:950!important}
+.ff-tournament-card>button{min-height:45px!important;margin-top:12px!important;border-radius:12px!important;background:linear-gradient(110deg,#ffb04c,#ff7130)!important;color:#211006!important;font-size:11px!important;font-weight:1000!important;box-shadow:0 9px 23px rgba(255,111,46,.2)}
+.ff-testing-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important}
+.ff-testing-card{min-width:0;padding:13px 10px!important;border:1px solid rgba(167,139,250,.25)!important;border-radius:16px!important;background:linear-gradient(145deg,#211e34,#141621)!important;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.ff-testing-card>button{min-height:36px!important;border-radius:9px!important;font-size:8px!important;font-weight:950!important}
+.ff-admin .ff-admin-header{align-items:center!important;padding:18px!important;border:1px solid rgba(255,255,255,.09);border-radius:20px;background:radial-gradient(circle at 100% 0,rgba(255,138,52,.15),transparent 42%),linear-gradient(145deg,#202330,#11141d)}
+.ff-admin .ff-admin-header h1{color:#fff!important;font-size:clamp(25px,5vw,32px)!important;font-weight:1000!important;letter-spacing:-.9px}
+.ff-admin .ff-admin-create-panel{padding:18px!important;border:1px solid rgba(255,166,79,.22)!important;border-radius:18px!important;background:linear-gradient(145deg,#282019,#141720)!important;box-shadow:0 15px 36px rgba(0,0,0,.22)}
+.ff-admin .ff-admin-tournament-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#1e2230,#12151e)!important}
+.ff-admin .ff-admin-tournament-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,rgba(255,167,82,.8),transparent 75%);pointer-events:none}
+.ff-admin .ff-admin-tournament-card h2{color:#fff!important;font-size:16px!important}
+.ff-admin .ff-admin-tournament-card>button{width:100%;min-height:40px;margin-top:8px;font-size:10px!important;font-weight:900!important}
+.ff-admin .ff-admin-room-panel{margin-top:12px!important;padding:15px!important;border:1px solid rgba(255,171,83,.2)!important;border-radius:15px!important;background:linear-gradient(145deg,#2a211e,#141720)!important}
+@media(max-width:620px){.ff-home-dashboard{gap:13px}.ff-home-dashboard>.ff-home-wallet-card{min-height:102px;padding:17px!important}.ff-home-section{padding:14px!important;border-radius:17px!important}.ff-home-section .ff-home-mode-grid{gap:7px!important}.ff-home-match-card{min-height:190px;padding:10px 8px!important;border-radius:14px!important}.ff-home-live-section article{align-items:stretch;flex-direction:column}.ff-home-live-section article button{width:100%}.ff-tournament-card{padding:14px!important}.ff-testing-grid{gap:7px!important}.ff-testing-card{padding:11px 7px!important}}
+@media(max-width:380px){.ff-home-section .ff-home-mode-grid{grid-template-columns:1fr}.ff-home-match-card{min-height:0;padding:13px!important}.ff-home-match-card button{margin-top:12px}.ff-testing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ff-tournament-card .ff-tournament-card-stats>div{padding:9px 6px!important}.ff-tournament-card .ff-tournament-card-stats>div strong{font-size:12px!important}}
