@@ -164,8 +164,8 @@ export default function Profile() {
         <span style={styles.badge}>BR ONLY</span>
       </div>
 
-      {loading ? <section style={styles.card}><p style={styles.muted}>Loading profile...</p></section> : <>
-        <section style={styles.profileCard}>
+      {loading ? <section className="ff-profile-settings-card" style={styles.card}><p style={styles.muted}>Loading profile...</p></section> : <>
+        <section className="ff-profile-identity-card" style={styles.profileCard}>
           <div style={styles.avatar}>{displayName.slice(0,1).toUpperCase()}</div>
           <h2 style={styles.name}>{displayName}</h2>
           <p style={styles.email}>{user?.email || "No email available"}</p>
