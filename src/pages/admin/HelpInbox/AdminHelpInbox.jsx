@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 
 export default function AdminHelpInbox({ onBack }) {
   const [tickets, setTickets] = useState([]);
@@ -8,6 +9,8 @@ export default function AdminHelpInbox({ onBack }) {
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   async function loadTickets() {
     const { data, error: loadError } = await supabase.from("support_tickets")
@@ -49,11 +52,14 @@ export default function AdminHelpInbox({ onBack }) {
   }
 
   async function closeTicket() {
-    if (!selected) return;
+    if (!selected || closing) return;
+    setClosing(true);
+    setError("");
     const { error: closeError } = await supabase.from("support_tickets")
       .update({ status: "CLOSED" }).eq("id", selected.id);
     if (closeError) setError(closeError.message);
-    else { setSelected({ ...selected, status: "CLOSED" }); await loadTickets(); }
+    else { setSelected({ ...selected, status: "CLOSED" }); setShowCloseConfirm(false); await loadTickets(); }
+    setClosing(false);
   }
 
   return (
@@ -107,13 +113,23 @@ export default function AdminHelpInbox({ onBack }) {
             <form onSubmit={sendReply}>
               <textarea value={reply} onChange={(e)=>setReply(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Reply to user..." />
               <div style={styles.actions}>
-                <button type="button" onClick={closeTicket} style={styles.close}>Close Ticket</button>
+                <button type="button" onClick={() => setShowCloseConfirm(true)} style={styles.close}>Close Ticket</button>
                 <button type="submit" disabled={busy || !reply.trim()} style={styles.primary}>{busy ? "Sending..." : "Send Reply"}</button>
               </div>
             </form>
           )}
         </section>
       )}
+    <ConfirmDialog
+      open={showCloseConfirm}
+      title="Close this support ticket?"
+      description="The conversation will remain available, but the user will no longer be able to reply to this ticket."
+      confirmLabel="Close Ticket"
+      danger
+      busy={closing}
+      onCancel={() => setShowCloseConfirm(false)}
+      onConfirm={closeTicket}
+    />
     </main>
   );
 }
