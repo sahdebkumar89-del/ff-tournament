@@ -245,6 +245,7 @@ const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect
 });
 
 function TournamentArtwork({ mode, variant }) {
+  const artworkId = React.useId().replace(/:/g, "");
   const palette = mode === "SQUAD"
     ? { glow: "#4b9cff", deep: "#14294c", accent: "#8dc7ff" }
     : mode === "DUO"
@@ -255,28 +256,28 @@ function TournamentArtwork({ mode, variant }) {
     <div className={`ff-tournament-art ff-art-${variant}`} aria-hidden="true">
       <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id={`ff-art-bg-${variant}-${mode}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`ff-art-bg-${artworkId}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor={palette.deep} />
             <stop offset=".58" stopColor="#17151b" />
             <stop offset="1" stopColor="#08090d" />
           </linearGradient>
-          <radialGradient id={`ff-art-glow-${variant}-${mode}`}>
+          <radialGradient id={`ff-art-glow-${artworkId}`}>
             <stop offset="0" stopColor={palette.glow} stopOpacity=".72" />
             <stop offset="1" stopColor={palette.glow} stopOpacity="0" />
           </radialGradient>
-          <linearGradient id={`ff-art-metal-${variant}-${mode}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`ff-art-metal-${artworkId}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#f3d4a2" />
             <stop offset=".45" stopColor="#8c776c" />
             <stop offset="1" stopColor="#24232a" />
           </linearGradient>
         </defs>
-        <rect width="320" height="170" fill={`url(#ff-art-bg-${variant}-${mode})`} />
-        <circle cx="238" cy="54" r="112" fill={`url(#ff-art-glow-${variant}-${mode})`} />
+        <rect width="320" height="170" fill={`url(#ff-art-bg-${artworkId})`} />
+        <circle cx="238" cy="54" r="112" fill={`url(#ff-art-glow-${artworkId})`} />
         <path d="M0 145 75 92l42 30 61-63 55 46 87-52v117H0Z" fill="#080a10" opacity=".72" />
         <path d="M0 156 91 119l43 24 77-56 46 40 63-31v74H0Z" fill="#11131b" />
         <path d="M16 20h78M16 27h48M246 18h58M266 25h38" stroke={palette.accent} strokeOpacity=".55" strokeWidth="2" />
         <g transform="translate(185 5)">
-          <path d="M35 28 58 9l26 9 9 24-14 16-35-2-18-13Z" fill={`url(#ff-art-metal-${variant}-${mode})`} />
+          <path d="M35 28 58 9l26 9 9 24-14 16-35-2-18-13Z" fill={`url(#ff-art-metal-${artworkId})`} />
           <path d="m31 24 27-17 31 9-4 10-27-6-20 17Z" fill="#17181f" stroke={palette.accent} strokeWidth="2" />
           <path d="M43 49 78 48l25 24 12 54-26 14-25-38-17 39-31-7 14-58Z" fill="#262832" stroke="#77717a" strokeWidth="2" />
           <path d="m50 57 24 1 14 36-22 17-25-22Z" fill="#11141c" />
