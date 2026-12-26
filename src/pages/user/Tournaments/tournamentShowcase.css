@@ -1,0 +1,124 @@
+/* Tournament showcase — reference-matched mobile-first presentation */
+.tournaments-page.ff-tournament-discovery {
+  width: 100%;
+  max-width: 820px;
+  padding: 16px 15px calc(104px + env(safe-area-inset-bottom));
+  color: #f7f7f8;
+}
+.ff-tournament-discovery > div:first-child { align-items:center !important; margin-bottom:14px !important; }
+.ff-tournament-discovery h1 { font-size: clamp(27px, 6vw, 36px) !important; font-weight:950 !important; letter-spacing:-1px !important; }
+.ff-tournament-discovery .ff-showcase-brand {
+  color:#f5f5f5; font-size:clamp(18px,4.6vw,26px); font-weight:1000; font-style:italic;
+  letter-spacing:-1.2px; white-space:nowrap; text-shadow:0 2px 12px #ff7a24;
+}
+.ff-tournament-discovery .ff-showcase-brand span { color:#ffb31a; }
+.ff-tournament-discovery .ff-tournament-filters {
+  gap:7px !important; padding:0 !important; border:0 !important; background:transparent !important;
+  margin:0 0 18px !important; position:sticky; top:0; z-index:5;
+}
+.ff-tournament-discovery .tournament-filter {
+  min-height:48px; border:1px solid #292a2e !important; border-radius:12px !important;
+  background:linear-gradient(180deg,#101115,#08090b) !important; color:#aeb0ba !important;
+  font-size:clamp(11px,3vw,15px) !important; font-weight:850 !important;
+}
+.ff-tournament-discovery .tournament-filter.is-active {
+  background:linear-gradient(110deg,#ff8a00,#ff4d00) !important; color:#090909 !important;
+  border-color:#ff8a00 !important; box-shadow:0 5px 18px #ff650044 !important;
+}
+.ff-tournament-banner {
+  min-height:88px; display:flex; align-items:center; gap:15px; position:relative; overflow:hidden;
+  isolation:isolate; padding:14px 18px; margin:19px 0 13px; border-radius:15px;
+  border:1px solid #3a3024; background:linear-gradient(105deg,#090a0d 0%,#151015 58%,#25110d 100%);
+  box-shadow:0 9px 25px #0008;
+}
+.ff-tournament-banner:after {
+  content:""; position:absolute; z-index:-1; right:-5%; top:-60%; width:48%; height:220%;
+  background:radial-gradient(ellipse at center,#ff6b20aa 0%,#b72a1880 25%,transparent 70%);
+  transform:rotate(-18deg);
+}
+.ff-tournament-banner > b { flex:0 0 52px; color:#ff9a00; font-size:42px; line-height:1; text-align:center; text-shadow:0 0 20px #ff780077; }
+.ff-tournament-banner h2 { margin:0 !important; color:#f4f4f4 !important; font-size:clamp(17px,4.4vw,27px) !important; font-weight:1000 !important; line-height:1.1; letter-spacing:.2px; }
+.ff-banner-testing h2 { color:#ffc21b !important; }
+.ff-tournament-banner p { margin:5px 0 0 !important; color:#b9bbc3 !important; font-size:clamp(11px,2.8vw,15px); }
+.ff-tournament-discovery .ff-testing-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:9px !important; margin-bottom:22px !important; }
+.ff-testing-card {
+  min-width:0; padding:0 7px 9px !important; gap:6px !important; border-radius:14px !important;
+  overflow:hidden; align-items:stretch !important; text-align:left !important; position:relative;
+  background:linear-gradient(180deg,#141316,#08090b) !important; border:1px solid #59401d !important;
+  box-shadow:0 9px 22px #0009,inset 0 0 0 1px #ff9c1a16 !important;
+}
+.ff-testing-card:before {
+  content:""; display:block; height:clamp(88px,25vw,145px); margin:0 -7px 0;
+  background:
+    radial-gradient(ellipse at 72% 26%,#ffbd4a88 0%,transparent 24%),
+    radial-gradient(ellipse at 28% 72%,#a62b1caa 0%,transparent 43%),
+    linear-gradient(135deg,#160e0b 0%,#59200f 36%,#11131b 68%,#08090c 100%);
+  border-bottom:1px solid #ff9a2444;
+}
+.ff-testing-solo:before { background:radial-gradient(ellipse at 70% 24%,#ffd08099,transparent 26%),linear-gradient(135deg,#37160f,#a33c1a 48%,#101016 85%); }
+.ff-testing-duo:before { background:radial-gradient(ellipse at 70% 25%,#e7a66a99,transparent 27%),linear-gradient(135deg,#241018,#79251d 48%,#101016 85%); }
+.ff-testing-squad:before { background:radial-gradient(ellipse at 70% 25%,#69baff99,transparent 28%),linear-gradient(135deg,#101a38,#164c85 50%,#101016 85%); }
+.ff-testing-card > span[style*="ff8a3d"] {
+  position:absolute !important; top:8px; right:7px; z-index:2; padding:4px 6px !important;
+  border-radius:5px !important; font-size:8px !important; background:#ffb000 !important;
+}
+.ff-testing-card > span[style*="fontSize: 15px"] { font-size:clamp(12px,3.4vw,18px) !important; font-weight:950 !important; }
+.ff-testing-card > span[style*="fontSize: 12px"] { font-size:11px !important; color:#ffc34d !important; }
+.ff-testing-card > span[style*="fontSize: 8px"] { font-size:9px !important; }
+.ff-testing-card > span[style*="7fe4a0"] {
+  padding:8px 4px; text-align:center; border:1px solid #1d8b45 !important; border-radius:8px;
+  background:linear-gradient(180deg,#075522,#032b13) !important; color:#b7ffd0 !important; font-size:clamp(7px,2vw,11px) !important;
+}
+.ff-testing-card > span[style*="ff8c8c"] {
+  padding:8px 4px; text-align:center; border:1px solid #a51f35 !important; border-radius:8px;
+  background:linear-gradient(180deg,#64101e,#2b090f) !important; color:#ffb4c0 !important; font-size:clamp(7px,2vw,11px) !important;
+}
+.ff-testing-card > span[style*="c8c4ca"] {
+  padding:8px 4px; text-align:center; border:1px solid #33363c !important; border-radius:8px;
+  background:#17191d !important; color:#d7d9de !important; font-size:clamp(7px,2vw,10px) !important;
+}
+.ff-testing-card .ff-testing-capacity { padding:4px 2px !important; background:#0d0e11 !important; font-size:8px !important; }
+.ff-testing-card button {
+  min-height:43px; margin-top:3px !important; padding:9px 3px !important; border-radius:9px !important;
+  background:linear-gradient(110deg,#ff8500,#ff4b00) !important; color:#090909 !important;
+  font-size:clamp(8px,2.3vw,13px) !important; font-weight:1000 !important; white-space:nowrap;
+}
+.ff-tournament-discovery .ff-tournament-list { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:9px !important; }
+.ff-real-card {
+  min-width:0; padding:0 8px 10px !important; overflow:hidden; border-radius:14px !important;
+  background:linear-gradient(180deg,#151419,#08090b) !important; border:1px solid #51401f !important;
+}
+.ff-real-card:before {
+  content:""; display:block; height:clamp(88px,25vw,145px); margin:0 -8px 9px;
+  background:
+    radial-gradient(ellipse at 70% 28%,#ffcc6c99,transparent 25%),
+    linear-gradient(135deg,#32130e,#9c3518 42%,#17111a 75%,#090a0e);
+}
+.ff-real-duo:before { background:radial-gradient(ellipse at 72% 25%,#ffc67c99,transparent 26%),linear-gradient(135deg,#31121a,#9b3d21 48%,#101016 85%); }
+.ff-real-squad:before { background:radial-gradient(ellipse at 72% 25%,#7ab8ff99,transparent 27%),linear-gradient(135deg,#11172c,#254d83 48%,#101016 85%); }
+.ff-real-card > div:first-of-type { min-width:0; }
+.ff-real-card > div:first-of-type > div:first-child { align-items:center !important; }
+.ff-real-card [style*="fontSize: 23px"] { font-size:clamp(12px,3.5vw,19px) !important; }
+.ff-real-card [style*="fontSize: 9px"] { font-size:8px !important; }
+.ff-real-card .ff-tournament-card-stats { grid-template-columns:1fr !important; gap:0 !important; margin-top:9px !important; }
+.ff-real-card .ff-tournament-stat {
+  display:flex !important; align-items:center; justify-content:space-between; gap:4px;
+  padding:8px 2px !important; border:0 !important; border-bottom:1px solid #343238 !important;
+  border-radius:0 !important; background:transparent !important;
+}
+.ff-real-card .ff-tournament-stat span { font-size:clamp(8px,2.3vw,12px) !important; color:#c7c4ca !important; }
+.ff-real-card .ff-tournament-stat strong { font-size:clamp(10px,2.8vw,15px) !important; color:#ffcf25 !important; white-space:nowrap; }
+.ff-real-card .ff-tournament-stat:last-child { border-bottom:0 !important; }
+.ff-real-card .ff-real-view-button { min-height:42px; padding:8px 3px !important; font-size:clamp(8px,2.2vw,12px) !important; white-space:nowrap; }
+.ff-real-card .ff-tournament-countdown, .ff-real-card [style*="countdown"] { font-size:8px !important; }
+@media (min-width:650px) {
+  .ff-tournament-discovery .ff-testing-grid,
+  .ff-tournament-discovery .ff-tournament-list { gap:14px !important; }
+  .ff-testing-card, .ff-real-card { padding-left:12px !important; padding-right:12px !important; }
+  .ff-testing-card:before, .ff-real-card:before { height:180px; }
+}
+@media (max-width:370px) {
+  .tournaments-page.ff-tournament-discovery { padding-left:10px; padding-right:10px; }
+  .ff-tournament-discovery .ff-testing-grid, .ff-tournament-discovery .ff-tournament-list { gap:6px !important; }
+  .ff-testing-card { padding-left:5px !important; padding-right:5px !important; }
+}
