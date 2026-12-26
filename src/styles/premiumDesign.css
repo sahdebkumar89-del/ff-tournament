@@ -375,3 +375,53 @@ input, select, textarea { color-scheme: dark; }
     padding-right: 14px !important;
   }
 }
+
+
+/* Room access and live-match information */
+.room-page > header, .room-page > div:first-child {
+  margin-bottom: 18px;
+}
+.room-page > section {
+  overflow: hidden;
+  position: relative;
+  padding: 17px !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg,rgba(27,29,40,.98),rgba(13,15,22,.98)) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.26), inset 0 1px rgba(255,255,255,.035);
+}
+.room-page h1, .room-page h2 { color: #fff !important; font-weight: 950 !important; letter-spacing: -.65px; }
+.room-page button {
+  min-height: 40px;
+  border-radius: 11px !important;
+  font-weight: 850 !important;
+  transition: transform .16s ease, filter .16s ease;
+}
+.room-page button:active { transform: scale(.975); }
+.room-page [aria-live], .room-page [role="status"] {
+  border-radius: 12px;
+}
+@media (max-width:390px) {
+  .room-page { padding-left: 14px !important; padding-right: 14px !important; }
+  .room-page > section { padding: 14px !important; }
+}
+
+/* Shared player dashboard visual rhythm */
+.ff-user-main > .tournaments-page,
+.ff-user-main > .room-page,
+.ff-user-main > .my-tournaments-page,
+.ff-user-main > .wallet-page,
+.ff-user-main > .profile-page {
+  animation: ff-screen-enter .24s ease both;
+}
+@keyframes ff-screen-enter {
+  from { opacity: .72; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-user-main > .tournaments-page,
+  .ff-user-main > .room-page,
+  .ff-user-main > .my-tournaments-page,
+  .ff-user-main > .wallet-page,
+  .ff-user-main > .profile-page { animation: none; }
+}
