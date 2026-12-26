@@ -325,7 +325,7 @@ export default function AdminResults({ onBack }) {
         </section>
       )}
 
-      <section style={s.list}>
+      <section className="ff-admin-saved-results" style={s.list}>
         {loading ? <div style={s.empty}>Loading results...</div> : results.length === 0 && tournamentId && hasParticipants ? <div style={s.empty}>No results entered yet.</div> :
           results.map((r) => <article key={r.id} style={s.result}>
             <div style={s.resultTop}>
