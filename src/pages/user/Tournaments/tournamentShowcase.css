@@ -122,3 +122,34 @@
   .ff-tournament-discovery .ff-testing-grid, .ff-tournament-discovery .ff-tournament-list { gap:6px !important; }
   .ff-testing-card { padding-left:5px !important; padding-right:5px !important; }
 }
+
+/* Section strips mirror the two-part showcase banners in the reference. */
+.ff-tournament-discovery .ff-tournament-section-title {
+  position:relative; display:flex; align-items:center; min-height:78px; gap:12px;
+  padding:12px 14px 12px 76px !important; margin:18px 0 12px !important;
+  overflow:hidden; border:1px solid #3b3024; border-radius:14px;
+  background:linear-gradient(100deg,#090a0d 0%,#171015 62%,#29130e 100%);
+  font-size:clamp(16px,4.2vw,25px) !important; font-weight:1000 !important;
+  letter-spacing:.15px; text-transform:uppercase; text-shadow:0 2px 10px #000;
+}
+.ff-tournament-discovery .ff-tournament-section-title:before {
+  content:"⚗"; position:absolute; left:17px; top:50%; transform:translateY(-50%);
+  color:#ff9a00; font-size:40px; line-height:1; text-shadow:0 0 20px #ff8b0080;
+}
+.ff-tournament-discovery .ff-tournament-section-title:after {
+  content:"Testing চলছে — No Entry Fee • No Prize"; position:absolute; left:76px; bottom:10px;
+  color:#b8b8c0; font-size:clamp(9px,2.5vw,14px); font-weight:500; text-transform:none;
+  letter-spacing:0; text-shadow:none;
+}
+.ff-tournament-discovery .ff-testing-title { color:#ffc21b !important; }
+.ff-tournament-discovery .ff-completed-title:before,
+.ff-tournament-discovery .ff-tournament-section-title:not(.ff-testing-title):before { content:"🏆"; color:#ff9a00; }
+.ff-tournament-discovery .ff-completed-title:after,
+.ff-tournament-discovery .ff-tournament-section-title:not(.ff-testing-title):after {
+  content:"Regular prize tournaments";
+}
+.ff-tournament-discovery .ff-showcase-brand {
+  color:#f5f5f5; font-size:clamp(18px,4.6vw,26px); font-weight:1000; font-style:italic;
+  letter-spacing:-1.2px; white-space:nowrap; text-shadow:0 2px 12px #ff7a24;
+}
+.ff-tournament-discovery .ff-showcase-brand span { color:#ffb31a; }
