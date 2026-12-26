@@ -87,5 +87,5 @@ const styles = {
   securityNote: { padding: "11px 12px", borderRadius: "10px", background: "#211819", color: "#b7aeb2", fontSize: "12px", lineHeight: 1.45 },
   error: { padding: "11px 12px", borderRadius: "10px", background: "#321b24", color: "#fca5a5", fontSize: "13px" },
   button: { width: "100%", padding: "14px", border: "none", borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#ffffff", fontWeight: "800", cursor: "pointer" },
-  createButton: { width: "100%", marginTop: "18px", padding: "11px", border: "none", background: "transparent", color: "#b8a0ff", fontSize: "13px", fontWeight: "700", cursor: "pointer" },
+  createButton: { width: "100%", marginTop: "18px", padding: "11px", border: "none", background: "transparent", color: "#ff9b5a", fontSize: "13px", fontWeight: "700", cursor: "pointer" },
 };
