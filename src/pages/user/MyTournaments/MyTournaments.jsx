@@ -102,7 +102,7 @@ export default function MyTournaments() {
 
   return (
     <main className="my-tournaments-page" style={styles.page}>
-      <header style={styles.header}>
+      <header className="ff-my-tournaments-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>YOUR MATCH CENTER</div>
           <h1 style={styles.title}>My Tournaments</h1>
@@ -112,7 +112,7 @@ export default function MyTournaments() {
       </header>
 
       {!loading && !error && tournaments.length > 0 && (
-        <div style={styles.filterBar}>
+        <div className="ff-my-tournaments-filters" style={styles.filterBar}>
           {["ALL", "SOLO", "DUO", "SQUAD"].map((item) => (
             <button
               key={item}
@@ -164,7 +164,7 @@ export default function MyTournaments() {
       )}
 
       {!loading && !error && visibleTournaments.length > 0 && (
-        <section style={styles.list}>
+        <section className="ff-my-tournaments-list" style={styles.list}>
           {visibleTournaments.map((item) => {
             const tournament = item.tournaments;
             if (!tournament) return null;
@@ -190,7 +190,7 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
   const isStarted = tournament.status === "STARTED";
 
   return (
-    <article style={{
+    <article className="ff-my-tournament-card" style={{
       ...styles.card,
       ...(isCancelled ? styles.cancelledCard : {}),
       ...(isStarted ? styles.liveCard : {}),
@@ -208,7 +208,7 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
         </span>
       </div>
 
-      <div style={styles.matchHero}>
+      <div className="ff-my-match-hero" style={styles.matchHero}>
         <div>
           <span style={styles.heroLabel}>MATCH TIME</span>
           <strong style={styles.heroTime}>{formatTime(tournament.scheduled_start_time)}</strong>
@@ -222,7 +222,7 @@ const TournamentCard = React.memo(function TournamentCard({ item, tournament, re
         </div>
       </div>
 
-      <div style={styles.stats}>
+      <div className="ff-my-match-stats" style={styles.stats}>
         <Stat label="ENTRY" value={`৳${Number(item.entry_fee).toFixed(0)}`} />
         <Stat label="1ST PRIZE" value={`৳${Number(item.first_prize).toFixed(0)}`} />
         <Stat label="KILL" value={`৳${Number(item.kill_reward).toFixed(0)}`} />
