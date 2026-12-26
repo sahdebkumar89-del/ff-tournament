@@ -83,7 +83,7 @@ export default function AdminWallet({ onBack }) {
   }
 
   return (
-    <section style={styles.panel}>
+    <section className="ff-admin-wallet" style={styles.panel}>
       <div style={styles.header}>
         <div>
           <div style={styles.kicker}>FINANCE CONTROL</div>
