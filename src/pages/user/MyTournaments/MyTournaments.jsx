@@ -362,12 +362,7 @@ function formatJoinedDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 const styles = {
