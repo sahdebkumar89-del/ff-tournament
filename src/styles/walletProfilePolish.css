@@ -206,3 +206,268 @@
   color: #d0cbd0 !important;
   box-shadow: none !important;
 }
+
+
+/* Cross-screen premium consistency: tournament discovery, match center, room access and admin. */
+:root {
+  --ff-accent-orange: #ff922f;
+  --ff-accent-red: #dc3d32;
+  --ff-accent-line: rgba(255,137,73,.22);
+  --ff-panel: #15151b;
+  --ff-panel-deep: #101116;
+  --ff-muted-text: #96939d;
+}
+.my-tournaments-page,
+.room-page,
+.tournaments-page,
+.tournament-details-page {
+  color: #f5f3f5;
+}
+.my-tournaments-page .ff-my-tournaments-header,
+.tournaments-page > div:first-child,
+.room-page > div:first-child {
+  margin-bottom: 20px !important;
+}
+.my-tournaments-page .ff-my-tournaments-header h1,
+.tournaments-page h1,
+.room-page h1,
+.tournament-details-page h1 {
+  font-size: clamp(25px,5vw,31px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -1px !important;
+}
+.my-tournaments-page .ff-my-tournaments-filters {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 15px;
+  background: #111217;
+}
+.my-tournaments-page .ff-my-tournaments-filters button {
+  min-height: 39px;
+  padding: 8px 5px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #9895a0 !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 850;
+}
+.my-tournaments-page .ff-my-tournaments-filters button[style*="255, 155, 90"],
+.my-tournaments-page .ff-my-tournaments-filters button[style*="ff9b5a"],
+.my-tournaments-page .ff-my-tournaments-filters button[style*="ff9b"] {
+  background: linear-gradient(110deg,rgba(255,143,47,.20),rgba(218,61,50,.14)) !important;
+  color: #ffb078 !important;
+}
+.my-tournaments-page .ff-my-tournament-card,
+.tournaments-page .ff-tournament-card,
+.tournaments-page .ff-testing-card,
+.room-page .room-match-card,
+.tournament-details-page section {
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 20px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(255,112,48,.075),transparent 48%),
+    linear-gradient(145deg,#19181e,#111217) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.25) !important;
+}
+.my-tournaments-page .ff-my-match-hero,
+.room-page .room-credentials,
+.room-page .room-locked,
+.room-page .room-security-card {
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#1b1a20,#121319) !important;
+}
+.my-tournaments-page .ff-my-match-stats {
+  gap: 8px !important;
+}
+.my-tournaments-page .ff-my-match-stat {
+  min-width: 0;
+  padding: 11px 9px !important;
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 13px;
+  background: #101116;
+}
+.my-tournaments-page .ff-my-match-stat strong {
+  color: #ffb16d !important;
+}
+.my-tournaments-page .ff-my-tournament-card button,
+.tournaments-page .ff-tournament-card > button,
+.tournament-details-page button:not([class*="copy"]),
+.room-page button:not(.ff-copy-button-compact) {
+  background: linear-gradient(110deg,#ff922f 0%,#f15b34 58%,#d83d32 100%) !important;
+  border: 1px solid rgba(255,151,88,.68) !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgba(222,65,44,.18),inset 0 1px rgba(255,255,255,.12) !important;
+  font-weight: 850 !important;
+}
+.tournaments-page .ff-tournament-filters button,
+.my-tournaments-page .ff-my-tournaments-filters button,
+.room-page .ff-copy-button-compact,
+.tournament-details-page .ff-copy-button-compact {
+  box-shadow: none !important;
+}
+.tournaments-page .ff-tournament-filters button {
+  background: #14151b !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  color: #a6a2aa !important;
+}
+.tournaments-page .ff-tournament-filters button.is-active {
+  background: linear-gradient(110deg,rgba(255,143,47,.20),rgba(218,61,50,.14)) !important;
+  border-color: rgba(255,143,72,.25) !important;
+  color: #ffb078 !important;
+}
+.room-page .room-match-meta {
+  color: #aaa6af !important;
+}
+.room-page .room-locked {
+  border-color: rgba(255,157,75,.16) !important;
+}
+.room-page .room-locked strong,
+.room-page .room-credentials strong {
+  color: #ffb16d !important;
+}
+.room-page .ff-copy-button-compact {
+  background: #1b1718 !important;
+  border: 1px solid rgba(255,143,72,.32) !important;
+  color: #ffb078 !important;
+}
+.my-tournaments-page [role="alert"],
+.room-page [role="alert"],
+.tournaments-page [role="alert"] {
+  border: 1px solid rgba(239,83,75,.24) !important;
+  border-radius: 15px !important;
+  background: rgba(91,28,31,.18) !important;
+}
+
+/* Admin workspace: unified control-room styling without changing admin actions or permissions. */
+.ff-admin,
+.ff-admin-wallet,
+.ff-admin-results,
+.ff-admin-notifications,
+.ff-admin-help-inbox {
+  color: #f4f2f4 !important;
+}
+.ff-admin {
+  min-height: 100svh;
+  padding-bottom: max(28px,env(safe-area-inset-bottom)) !important;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(255,112,48,.10),transparent 35%),
+    radial-gradient(ellipse at 95% 20%,rgba(190,48,44,.07),transparent 32%),
+    #090a0e !important;
+}
+.ff-admin-header,
+.ff-admin-screen-header {
+  padding: 18px 18px 16px !important;
+  border-bottom: 1px solid rgba(255,255,255,.065);
+}
+.ff-admin-header h1,
+.ff-admin-screen-header h1,
+.ff-admin h1 {
+  color: #faf8f8 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.8px !important;
+}
+.ff-admin-nav,
+.ff-admin-tab-bar,
+.ff-admin-day-switcher {
+  gap: 7px !important;
+  padding: 6px !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 15px !important;
+  background: #111217 !important;
+}
+.ff-admin-nav button,
+.ff-admin-tab-bar button,
+.ff-admin-day-switcher button {
+  min-height: 39px;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #aaa6af !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+.ff-admin-nav button[aria-current="page"],
+.ff-admin-tab-bar button[aria-pressed="true"],
+.ff-admin-day-switcher button[aria-pressed="true"] {
+  background: linear-gradient(110deg,rgba(255,143,47,.20),rgba(218,61,50,.15)) !important;
+  color: #ffb078 !important;
+}
+.ff-admin-summary-grid > *,
+.ff-admin-create-panel,
+.ff-admin-tournament-card,
+.ff-admin-room-panel,
+.ff-admin-settings-card,
+.ff-admin-request-card,
+.ff-admin-participant-card,
+.ff-admin-result-panel,
+.ff-admin-saved-results,
+.ff-admin-notification-form,
+.ff-admin-notification-preview,
+.ff-admin-ticket-list,
+.ff-admin-ticket-chat {
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 17px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(255,112,48,.055),transparent 48%),
+    linear-gradient(145deg,#19181e,#111217) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.20) !important;
+}
+.ff-admin-tournament-list,
+.ff-admin-result-list,
+.ff-admin-ticket-list {
+  gap: 12px !important;
+}
+.ff-admin button:not(.ff-admin-nav button):not(.ff-admin-tab-bar button):not(.ff-admin-day-switcher button):not(.ff-copy-button-compact) {
+  border-radius: 11px !important;
+  font-weight: 800 !important;
+}
+.ff-admin input,
+.ff-admin select,
+.ff-admin textarea {
+  min-height: 44px;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 12px !important;
+  background: #0b0d13 !important;
+  color: #f5f3f5 !important;
+}
+.ff-admin input:focus,
+.ff-admin select:focus,
+.ff-admin textarea:focus {
+  border-color: rgba(255,139,73,.72) !important;
+  box-shadow: 0 0 0 3px rgba(255,113,48,.11) !important;
+}
+.ff-admin .ff-copy-button-compact {
+  background: #1b1718 !important;
+  border: 1px solid rgba(255,143,72,.32) !important;
+  color: #ffb078 !important;
+  box-shadow: none !important;
+}
+.ff-admin [role="alert"] {
+  border-color: rgba(239,83,75,.25) !important;
+  border-radius: 13px !important;
+  background: rgba(91,28,31,.18) !important;
+}
+@media (max-width: 480px) {
+  .my-tournaments-page,
+  .room-page,
+  .tournaments-page,
+  .tournament-details-page { padding-left: 14px !important; padding-right: 14px !important; }
+  .my-tournaments-page .ff-my-tournament-card,
+  .room-page .room-match-card { border-radius: 17px !important; }
+  .ff-admin-header,
+  .ff-admin-screen-header { padding-left: 14px !important; padding-right: 14px !important; }
+  .ff-admin-summary-grid { gap: 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .my-tournaments-page *,
+  .room-page *,
+  .ff-admin * { transition: none !important; }
+}
