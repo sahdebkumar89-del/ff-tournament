@@ -52,7 +52,7 @@ export default function Leaderboard() {
         <span style={styles.badge}>BR ONLY</span>
       </header>
 
-      <div style={styles.periodBar}>
+      <div className="ff-leaderboard-periods" style={styles.periodBar}>
         {[
           ["WEEKLY", "Weekly"],
           ["MONTHLY", "Monthly"],
@@ -72,7 +72,7 @@ export default function Leaderboard() {
         ))}
       </div>
 
-      <section style={styles.card}>
+      <section className="ff-leaderboard-card" style={styles.card}>
         <div style={styles.cardHeader}>
           <div>
             <div style={styles.cardKicker}>{period === "ALL" ? "ALL TIME" : period}</div>
@@ -94,9 +94,9 @@ export default function Leaderboard() {
         )}
 
         {!loading && !error && rows.length > 0 && (
-          <div style={styles.list}>
+          <div className="ff-leaderboard-list" style={styles.list}>
             {rows.map((row) => (
-              <article key={`${row.rank}-${row.full_name}`} style={styles.row}>
+              <article className="ff-leaderboard-row" key={`${row.rank}-${row.full_name}`} style={styles.row}>
                 <div style={styles.rank}>
                   #{row.rank}
                 </div>
