@@ -162,9 +162,11 @@ function AuthenticatedApp({
 
   if (showAdmin && role === "ADMIN") {
     return (
-      <AdminTournaments
-        onBack={() => setShowAdmin(false)}
-      />
+      <Suspense fallback={<PageLoading />}>
+        <AdminTournaments
+          onBack={() => setShowAdmin(false)}
+        />
+      </Suspense>
     );
   }
 
