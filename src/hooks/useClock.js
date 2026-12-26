@@ -10,20 +10,44 @@ function publishTime() {
   subscribers.forEach((subscriber) => subscriber());
 }
 
+function stopClock() {
+  if (intervalId !== null) {
+    window.clearInterval(intervalId);
+    intervalId = null;
+  }
+}
+
+function syncClockWithVisibility() {
+  if (typeof document === "undefined" || document.hidden) {
+    stopClock();
+    return;
+  }
+
+  if (intervalId === null && subscribers.size > 0) {
+    currentTime = Date.now();
+    intervalId = window.setInterval(publishTime, 1000);
+    publishTime();
+  }
+}
+
 function subscribeToClock(subscriber) {
   subscribers.add(subscriber);
 
-  if (subscribers.size === 1 && typeof window !== "undefined") {
-    currentTime = Date.now();
-    intervalId = window.setInterval(publishTime, 1000);
+  if (subscribers.size === 1) {
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", syncClockWithVisibility);
+    }
+    syncClockWithVisibility();
   }
 
   return () => {
     subscribers.delete(subscriber);
 
-    if (subscribers.size === 0 && intervalId !== null) {
-      window.clearInterval(intervalId);
-      intervalId = null;
+    if (subscribers.size === 0) {
+      stopClock();
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", syncClockWithVisibility);
+      }
     }
   };
 }
