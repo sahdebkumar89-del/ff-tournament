@@ -224,7 +224,7 @@ export default function AdminResults({ onBack }) {
   const totalCount = participants.length;
 
   return (
-    <main style={s.page}>
+    <main className="ff-admin-results" style={s.page}>
       <header style={s.header}>
         <div><div style={s.kicker}>ADMIN PANEL</div><h1 style={s.title}>Results & Prize Control</h1></div>
         <button type="button" onClick={onBack} style={s.back}>Back</button>
