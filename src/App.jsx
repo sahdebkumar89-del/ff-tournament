@@ -295,7 +295,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
   if (selectedTournament) {
     return (
-      <div className="ff-app" style={styles.app}>
+      <div className="ff-app ff-user-shell" style={styles.app}>
         <TournamentDetails
           tournament={selectedTournament}
           onBack={() => setSelectedTournament(null)}
@@ -310,9 +310,9 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
   }
 
   return (
-    <div style={styles.app}>
+    <div className="ff-user-shell" style={styles.app}>
       {activePage === "home" && (
-        <header style={styles.header}>
+        <header className="ff-user-header" style={styles.header}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <img src={logo} alt="FF Tournament" style={styles.headerLogo} />
             <div>
@@ -359,7 +359,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
         </header>
       )}
 
-      <main style={styles.main}>
+      <main className="ff-user-main" style={styles.main}>
         {activePage === "home" && (
           <>
             <section style={styles.walletCard}>
