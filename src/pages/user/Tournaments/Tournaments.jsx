@@ -15,11 +15,12 @@ export default function Tournaments({ userId }) {
   const [selectedTournament, setSelectedTournament] = useState(null);
   const { tournaments, loading, error } = useTournaments(userId, !selectedTournament);
   const [filter, setFilter] = useState("ALL");
+  const [retryCount, setRetryCount] = useState(0);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     refreshTournaments(userId);
-  }, [userId]);
+  }, [userId, retryCount]);
 
   useEffect(() => {
     if (selectedTournament) return undefined;
@@ -121,7 +122,12 @@ export default function Tournaments({ userId }) {
       </div>
 
       {loading && <div style={styles.statusCard}>Loading tournaments...</div>}
-      {error && <div style={styles.errorCard}>Unable to load tournaments right now. Please refresh once.</div>}
+      {error && (
+        <div style={styles.errorCard} role="alert">
+          <p style={{ margin: "0 0 10px" }}>Unable to load tournaments right now. {error?.message || "Please try again."}</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={styles.retryButton}>Try again</button>
+        </div>
+      )}
 
       {!loading && !error && filtered.length === 0 && (
         <div style={styles.emptyCard}>
@@ -509,6 +515,7 @@ const styles = {
   openAgain: { color: "#ffad68", fontWeight: "800", textAlign: "right" },
   joinButton: { width: "100%", marginTop: "13px", padding: "12px", border: "none", borderRadius: "11px", background: "linear-gradient(135deg, #ff9a3d 0%, #ff7130 48%, #d83d31 100%)", color: "#fff", fontWeight: "900", boxShadow: "0 8px 22px rgba(235,72,42,.20)" },
   statusCard: { padding: "16px", borderRadius: "15px", background: "#121216", border: "1px solid #29272b", color: "#8f8c93", fontSize: "12px" },
+  retryButton: { border: "1px solid #82402f", borderRadius: "9px", padding: "9px 14px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   errorCard: { padding: "16px", borderRadius: "15px", background: "#2b1518", border: "1px solid #713038", color: "#ffaaa8", fontSize: "12px" },
   emptyCard: { padding: "35px 20px", borderRadius: "19px", background: "#121216", border: "1px solid #29272b", textAlign: "center" },
   emptyIcon: { color: "#ff7130", fontSize: "31px", marginBottom: "9px" },
