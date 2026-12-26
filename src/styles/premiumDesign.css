@@ -485,3 +485,123 @@ input, select, textarea { color-scheme: dark; }
     background: rgba(255,255,255,.045) !important;
   }
 }
+
+
+/* Full admin workspace: tournament operations, finance, results and support */
+.ff-admin-wallet, .ff-admin-results, .ff-admin-notifications, .ff-admin-help-inbox {
+  width: min(100%, 900px) !important;
+  min-height: 100svh;
+  margin: 0 auto !important;
+  padding: max(22px,env(safe-area-inset-top)) 18px calc(42px + env(safe-area-inset-bottom)) !important;
+  color: var(--ff-text) !important;
+  background: transparent !important;
+}
+.ff-admin-wallet h1, .ff-admin-results h1, .ff-admin-notifications h1,
+.ff-admin-help-inbox h1, .ff-admin-wallet h2, .ff-admin-results h2,
+.ff-admin-notifications h2, .ff-admin-help-inbox h2 {
+  color: #fff !important;
+  font-weight: 950 !important;
+  letter-spacing: -.8px !important;
+}
+.ff-admin-wallet > section:first-child, .ff-admin-results > section,
+.ff-admin-notifications > section, .ff-admin-help-inbox > section,
+.ff-admin-wallet article, .ff-admin-results article,
+.ff-admin-notifications article, .ff-admin-help-inbox article {
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg,rgba(27,29,40,.97),rgba(14,15,22,.98)) !important;
+  box-shadow: 0 15px 38px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.025);
+}
+.ff-admin-wallet button, .ff-admin-results button,
+.ff-admin-notifications button, .ff-admin-help-inbox button {
+  min-height: 40px;
+  border-radius: 11px !important;
+  font-weight: 850 !important;
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease;
+}
+.ff-admin-wallet button:active, .ff-admin-results button:active,
+.ff-admin-notifications button:active, .ff-admin-help-inbox button:active {
+  transform: scale(.98);
+}
+.ff-admin-wallet input, .ff-admin-wallet select,
+.ff-admin-results input, .ff-admin-results select,
+.ff-admin-results textarea, .ff-admin-notifications input,
+.ff-admin-notifications select, .ff-admin-notifications textarea,
+.ff-admin-help-inbox textarea {
+  min-height: 44px;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  border-radius: 12px !important;
+  background: #0b0d14 !important;
+  color: #f7f7fb !important;
+}
+.ff-admin-wallet > div:nth-of-type(2) {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ff-admin-wallet > div:nth-of-type(2) button { flex: 1 0 auto; }
+.ff-admin-wallet article { margin-top: 12px !important; padding: 16px !important; }
+.ff-admin-wallet article button:first-child,
+.ff-admin-results button[style*="linear-gradient"],
+.ff-admin-notifications button[style*="linear-gradient"],
+.ff-admin-help-inbox button[type="submit"] {
+  box-shadow: 0 8px 22px rgba(255,111,38,.18);
+}
+.ff-admin-results .teamCard, .ff-admin-results [class*="team"] {
+  border-radius: 15px;
+}
+.ff-admin-help-inbox .messages {
+  overscroll-behavior: contain;
+}
+.ff-admin-help-inbox .ticket {
+  width: 100%;
+  text-align: left;
+}
+.ff-admin-help-inbox .chat {
+  overflow: hidden;
+}
+.ff-admin-help-inbox .bubble {
+  overflow-wrap: anywhere;
+}
+.ff-admin > div:first-child {
+  position: relative;
+  overflow: hidden;
+}
+.ff-admin > div:first-child::after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  right: -95px;
+  top: -115px;
+  border-radius: 50%;
+  background: rgba(255,132,40,.12);
+  filter: blur(28px);
+  pointer-events: none;
+}
+.ff-admin > div:nth-child(2) button:active,
+.ff-admin .admin-card-actions button:active {
+  transform: scale(.975);
+}
+.ff-admin .admin-card-actions button,
+.ff-admin [style*="gridTemplateColumns: \"1fr 1fr\""] button {
+  min-height: 42px;
+}
+.ff-admin input:focus, .ff-admin select:focus, .ff-admin textarea:focus,
+.ff-admin-wallet input:focus, .ff-admin-results input:focus,
+.ff-admin-notifications textarea:focus, .ff-admin-help-inbox textarea:focus {
+  border-color: rgba(255,157,55,.72) !important;
+  box-shadow: 0 0 0 3px rgba(255,138,36,.11) !important;
+  outline: none !important;
+}
+@media (max-width:520px) {
+  .ff-admin-wallet, .ff-admin-results, .ff-admin-notifications, .ff-admin-help-inbox {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .ff-admin-wallet .settingsRow { flex-wrap: wrap; }
+  .ff-admin-wallet .settingsRow input { flex-basis: 100%; }
+  .ff-admin-results .teamHeader { flex-wrap: wrap; }
+  .ff-admin-help-inbox .chatHead { align-items: flex-start; }
+}
