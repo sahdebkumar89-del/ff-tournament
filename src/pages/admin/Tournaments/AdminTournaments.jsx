@@ -4,6 +4,7 @@ import AdminResults from "../Results/AdminResults.jsx";
 import AdminNotifications from "../Notifications/AdminNotifications.jsx";
 import AdminHelpInbox from "../HelpInbox/AdminHelpInbox.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 
 const DHAKA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -24,6 +25,7 @@ export default function AdminTournaments({ onBack }) {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const [roomTournamentId, setRoomTournamentId] =
     useState(null);
@@ -274,12 +276,6 @@ export default function AdminTournaments({ onBack }) {
   }
 
   async function startTournament(tournament) {
-    const confirmed = window.confirm(
-      "Are you sure you want to start this tournament now?"
-    );
-
-    if (!confirmed) return;
-
     setBusyId(tournament.id);
     setMessage("");
 
@@ -372,12 +368,6 @@ export default function AdminTournaments({ onBack }) {
 
   async function releaseRoom() {
     if (!roomTournamentId) return;
-
-    const confirmed = window.confirm(
-      "Release the room credentials to joined players now?"
-    );
-
-    if (!confirmed) return;
 
     setRoomReleasing(true);
     setMessage("");
@@ -786,11 +776,7 @@ function scheduledStart(tournament) {
                     busyId === tournament.id ||
                     Date.now() < scheduledStart(tournament)
                   }
-                  onClick={() =>
-                    startTournament(
-                      tournament
-                    )
-                  }
+                  onClick={() => setConfirmAction({ type: "start", tournament })}
                   style={styles.startButton}
                 >
                   {busyId === tournament.id
@@ -923,9 +909,7 @@ function scheduledStart(tournament) {
                             !room ||
                             roomReleasing
                           }
-                          onClick={
-                            releaseRoom
-                          }
+                          onClick={() => setConfirmAction({ type: "release" })}
                           style={
                             styles.releaseButton
                           }
@@ -971,6 +955,24 @@ function scheduledStart(tournament) {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={confirmAction?.type === "release" ? "Release room credentials?" : "Start this tournament now?"}
+        description={confirmAction?.type === "release"
+          ? "The saved room ID and password will become available to joined players."
+          : "Starting the tournament changes its status and begins the match workflow."}
+        confirmLabel={confirmAction?.type === "release" ? "Release Room" : "Start Tournament"}
+        danger={confirmAction?.type === "release"}
+        busy={confirmAction?.type === "release" ? roomReleasing : Boolean(confirmAction?.tournament && busyId === confirmAction.tournament.id)}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          const action = confirmAction;
+          setConfirmAction(null);
+          if (action?.type === "release") releaseRoom();
+          else if (action?.tournament) startTournament(action.tournament);
+        }}
+      />
 
       {cancelTarget && (
         <div style={styles.modalBackdrop}>
