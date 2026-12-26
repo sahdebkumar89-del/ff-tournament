@@ -524,15 +524,25 @@ function scheduledStart(tournament) {
   }
 
   return (
-    <div className="ff-admin" style={styles.page}>
+    <div className={`ff-admin${showCreate ? " is-create-screen" : roomTournamentId !== null ? " is-room-screen" : ""}`} style={styles.page}>
       <div className="ff-admin-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>ADMIN PANEL</div>
-          <h1 style={styles.title}>Control Center</h1>
-          <div style={styles.subtitle}>সবকিছু কয়েক ক্লিকেই manage করুন</div>
+          <h1 style={styles.title}>{showCreate ? "Create Tournament" : roomTournamentId !== null ? "Room Credentials" : "Control Center"}</h1>
+          <div style={styles.subtitle}>{showCreate ? "Create a match using the approved tournament presets." : roomTournamentId !== null ? "Set and release room access for this tournament." : "সবকিছু কয়েক ক্লিকেই manage করুন"}</div>
         </div>
-        <button type="button" onClick={onBack} style={styles.backButton}>
-          User App
+        <button type="button" onClick={() => {
+          if (showCreate) {
+            setShowCreate(false);
+          } else if (roomTournamentId !== null) {
+            setRoomTournamentId(null);
+            setRoom(null);
+            setMessage("");
+          } else {
+            onBack?.();
+          }
+        }} style={styles.backButton}>
+          {showCreate || roomTournamentId !== null ? "Back" : "User App"}
         </button>
       </div>
 
@@ -554,7 +564,7 @@ function scheduledStart(tournament) {
       </div>
 
       {message && (
-        <div style={styles.message}>
+        <div className="ff-admin-feedback" style={styles.message} role="status" aria-live="polite">
           {message}
         </div>
       )}
@@ -706,7 +716,7 @@ function scheduledStart(tournament) {
           ).map((tournament) => (
             <article
               key={tournament.id}
-              className="ff-admin-tournament-card"
+              className={`ff-admin-tournament-card${roomTournamentId === tournament.id ? " is-room-active" : ""}`}
               style={styles.card}
             >
               <div style={styles.cardTop}>
