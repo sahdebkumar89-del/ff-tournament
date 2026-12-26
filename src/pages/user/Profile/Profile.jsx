@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useAuthContext } from "../../../app/providers/AuthProvider.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
+import AppPreferences from "../../../components/common/AppPreferences.jsx";
 
 export default function Profile() {
   const { user } = useAuthContext();
@@ -228,6 +229,8 @@ export default function Profile() {
             <div style={styles.row}><span>In-Game Name</span><strong>{profile?.free_fire_ign || "Not set"}</strong></div>
           </>}
         </section>
+
+        <AppPreferences />
 
         <section style={styles.card}>
           <h2 style={styles.sectionTitle}>Account</h2>
