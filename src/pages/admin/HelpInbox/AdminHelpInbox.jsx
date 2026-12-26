@@ -30,11 +30,15 @@ export default function AdminHelpInbox({ onBack }) {
   }, 100);
 
   async function loadTickets() {
-    const { data, error: loadError } = await supabase.from("support_tickets")
-      .select("*, profiles:user_id(full_name,free_fire_uid)")
-      .order("updated_at", { ascending: false });
-    if (loadError) setError(loadError.message);
-    else setTickets(data || []);
+    try {
+      const { data, error: loadError } = await supabase.from("support_tickets")
+        .select("*, profiles:user_id(full_name,free_fire_uid)")
+        .order("updated_at", { ascending: false });
+      if (loadError) throw loadError;
+      setTickets(data || []);
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load support requests.");
+    }
   }
 
   async function openTicket(ticket) {
@@ -56,27 +60,50 @@ export default function AdminHelpInbox({ onBack }) {
 
   async function sendReply(event) {
     event.preventDefault();
-    if (!selected || !reply.trim()) return;
-    setBusy(true); setError("");
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setError("Please sign in again."); setBusy(false); return; }
-    const { error: sendError } = await supabase.from("support_messages").insert({
-      ticket_id: selected.id, sender_user_id: user.id, sender_role: "ADMIN", message: reply.trim()
-    });
-    if (sendError) setError(sendError.message);
-    else { setReply(""); await openTicket(selected); }
-    setBusy(false);
+    if (!selected || !reply.trim() || busy) return;
+
+    setBusy(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const user = auth?.user;
+      if (!user) throw new Error("Please sign in again.");
+
+      const { error: sendError } = await supabase.from("support_messages").insert({
+        ticket_id: selected.id,
+        sender_user_id: user.id,
+        sender_role: "ADMIN",
+        message: reply.trim(),
+      });
+      if (sendError) throw sendError;
+
+      setReply("");
+      await openTicket(selected);
+    } catch (sendError) {
+      setError(sendError?.message || "Unable to send your reply.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function closeTicket() {
     if (!selected || closing) return;
     setClosing(true);
     setError("");
-    const { error: closeError } = await supabase.from("support_tickets")
-      .update({ status: "CLOSED" }).eq("id", selected.id);
-    if (closeError) setError(closeError.message);
-    else { setSelected({ ...selected, status: "CLOSED" }); setShowCloseConfirm(false); await loadTickets(); }
-    setClosing(false);
+    try {
+      const { error: closeError } = await supabase.from("support_tickets")
+        .update({ status: "CLOSED" }).eq("id", selected.id);
+      if (closeError) throw closeError;
+
+      setSelected({ ...selected, status: "CLOSED" });
+      setShowCloseConfirm(false);
+      await loadTickets();
+    } catch (closeError) {
+      setError(closeError?.message || "Unable to close this support request.");
+    } finally {
+      setClosing(false);
+    }
   }
 
   return (
