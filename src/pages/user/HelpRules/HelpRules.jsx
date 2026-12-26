@@ -64,7 +64,7 @@ const sections = [
 
 export default function HelpRules() {
   return (
-    <main style={styles.page}>
+    <main className="help-rules-page" style={styles.page}>
       <header style={styles.header}>
         <div>
           <div style={styles.kicker}>PLAYER GUIDE</div>
