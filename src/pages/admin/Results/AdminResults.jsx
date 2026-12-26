@@ -13,6 +13,8 @@ export default function AdminResults({ onBack }) {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const [actionDialog, setActionDialog] = useState(null);
+  const [actionNote, setActionNote] = useState("");
 
   useEffect(() => { loadTournaments(); }, []);
 
@@ -64,7 +66,7 @@ export default function AdminResults({ onBack }) {
   }
 
   async function completeTournament() {
-    if (!tournamentId || !window.confirm("Mark this tournament as completed?")) return;
+    if (!tournamentId) return;
     setBusy("complete");
     const { error } = await supabase.rpc("admin_complete_tournament", { p_tournament_id: Number(tournamentId) });
     setMessage(error?.message || "Tournament completed.");
@@ -128,18 +130,16 @@ export default function AdminResults({ onBack }) {
     setBusy("");
   }
 
-  async function verify(id, status) {
-    const note = status === "REJECTED" ? window.prompt("Reason for rejection?") : null;
-    if (status === "REJECTED" && !note?.trim()) return;
+  async function verify(id, status, note = null) {
     setBusy("verify" + id);
-    const { error } = await supabase.rpc("admin_set_result_verification", { p_result_id: id, p_status: status, p_note: note || null });
+    const { error } = await supabase.rpc("admin_set_result_verification", { p_result_id: id, p_status: status, p_note: note?.trim() || null });
     setMessage(error?.message || `Result marked ${status}.`);
     if (!error) await loadData();
     setBusy("");
   }
 
   async function publish(id) {
-    if (!window.confirm("Publish this verified result? Published results are locked.")) return;
+
     setBusy("publish" + id);
     const { error } = await supabase.rpc("publish_tournament_result", { p_result_id: id });
     setMessage(error?.message || "Result published and locked.");
@@ -148,7 +148,6 @@ export default function AdminResults({ onBack }) {
   }
 
   async function approvePayout(id) {
-    if (!window.confirm("Approve UID-wise wallet payout? Position prize goes to Captain; each player's kill reward goes to that UID account, or Captain if no account exists.")) return;
     setBusy("payout" + id);
     const { error } = await supabase.rpc("admin_approve_result_payout", { p_result_id: id });
     setMessage(error?.message || "UID-wise payout approved.");
@@ -159,7 +158,6 @@ export default function AdminResults({ onBack }) {
   async function verifyAll() {
     const pending = results.filter((r) => r.verification_status === "PENDING");
     if (!pending.length) return;
-    if (!window.confirm(`Verify all ${pending.length} results? Check the result sheet first.`)) return;
     setBusy("verifyAll");
     for (const r of pending) {
       const { error } = await supabase.rpc("admin_set_result_verification", { p_result_id: r.id, p_status: "VERIFIED", p_note: null });
@@ -173,7 +171,6 @@ export default function AdminResults({ onBack }) {
   async function publishAll() {
     const verified = results.filter((r) => r.verification_status === "VERIFIED" && !r.published_at);
     if (!verified.length) return;
-    if (!window.confirm(`Publish and lock all ${verified.length} verified results?`)) return;
     setBusy("publishAll");
     for (const r of verified) {
       const { error } = await supabase.rpc("publish_tournament_result", { p_result_id: r.id });
@@ -187,7 +184,6 @@ export default function AdminResults({ onBack }) {
   async function payoutAll() {
     const published = results.filter((r) => r.published_at);
     if (!published.length) return;
-    if (!window.confirm(`Approve wallet payout for all ${published.length} published results?`)) return;
     setBusy("payoutAll");
     for (const r of published) {
       const { error } = await supabase.rpc("admin_approve_result_payout", { p_result_id: r.id });
@@ -197,6 +193,38 @@ export default function AdminResults({ onBack }) {
     await loadData();
     setBusy("");
   }
+
+  function requestAction(action) {
+    setActionNote("");
+    setActionDialog(action);
+  }
+
+  async function confirmActionDialog() {
+    if (!actionDialog) return;
+    const action = actionDialog;
+    if (action.type === "reject" && !actionNote.trim()) return;
+    setActionDialog(null);
+    if (action.type === "complete") await completeTournament();
+    else if (action.type === "verify") await verify(action.id, "VERIFIED");
+    else if (action.type === "reject") await verify(action.id, "REJECTED", actionNote);
+    else if (action.type === "publish") await publish(action.id);
+    else if (action.type === "payout") await approvePayout(action.id);
+    else if (action.type === "verifyAll") await verifyAll();
+    else if (action.type === "publishAll") await publishAll();
+    else if (action.type === "payoutAll") await payoutAll();
+    setActionNote("");
+  }
+
+  const actionDialogCopy = {
+    complete: ["Mark tournament completed?", "This changes the tournament status to completed. Continue?"],
+    verify: ["Verify this result?", "The result will be marked verified and become eligible for publishing."],
+    reject: ["Reject this result?", "A reason is required and will be saved with the result."],
+    publish: ["Publish and lock this result?", "Published results are locked and shown as final to users."],
+    payout: ["Approve UID-wise wallet payout?", "Position prize goes to Captain; each player's kill reward goes to that UID account, or Captain if no account exists."],
+    verifyAll: ["Verify all pending results?", "Review the result sheet before verifying every pending result."],
+    publishAll: ["Publish and lock all verified results?", "All currently verified results will be published and locked."],
+    payoutAll: ["Approve all published payouts?", "Wallet payout will be approved for every published result in this tournament."]
+  };
 
   const selected = tournaments.find((t) => String(t.id) === String(tournamentId));
   const visibleTournaments = tournaments.filter((t) => {
@@ -232,6 +260,30 @@ export default function AdminResults({ onBack }) {
 
       {message && <div style={s.message}>{message}</div>}
 
+      {actionDialog && (
+        <div style={s.dialogBackdrop} onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !busy) setActionDialog(null);
+        }}>
+          <section style={s.dialog} role="dialog" aria-modal="true" aria-labelledby="ff-result-action-title" aria-describedby="ff-result-action-description">
+            <div style={s.dialogKicker}>RESULT WORKFLOW</div>
+            <h2 id="ff-result-action-title" style={s.dialogTitle}>{actionDialogCopy[actionDialog.type][0]}</h2>
+            <p id="ff-result-action-description" style={s.dialogDescription}>{actionDialogCopy[actionDialog.type][1]}</p>
+            {actionDialog.type === "reject" && (
+              <label style={s.label}>Rejection reason
+                <textarea value={actionNote} onChange={(event) => setActionNote(event.target.value)} maxLength={500} rows={3} placeholder="Explain why this result is rejected..." style={s.dialogTextarea} />
+                <span style={s.dialogCounter}>{actionNote.length}/500</span>
+              </label>
+            )}
+            <div style={s.dialogActions}>
+              <button type="button" onClick={() => setActionDialog(null)} disabled={Boolean(busy)} style={s.dialogCancel}>Cancel</button>
+              <button type="button" onClick={confirmActionDialog} disabled={Boolean(busy) || (actionDialog.type === "reject" && !actionNote.trim())} style={s.dialogConfirm}>
+                {busy ? "Processing..." : actionDialog.type === "reject" ? "Confirm Rejection" : "Confirm"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
       <section className="ff-admin-result-selector" style={s.card}>
         <div style={s.typeToggle}>
           <button type="button" onClick={() => { setResultType("REAL"); setTournamentId(""); setParticipants([]); setResults([]); setDrafts({}); }} style={{ ...s.typeButton, ...(resultType === "REAL" ? s.typeActive : {}) }}>
@@ -248,7 +300,7 @@ export default function AdminResults({ onBack }) {
             {visibleTournaments.map((t) => <option key={t.id} value={t.id}>#{t.id} • {t.mode} • {t.tournament_date} • {formatBangladeshTime(t.scheduled_start_time)} • {t.status}</option>)}
           </select>
         </label>
-        {selected?.status === "STARTED" && <button type="button" disabled={busy === "complete"} onClick={completeTournament} style={s.secondary}>{busy === "complete" ? "Completing..." : "Mark Tournament Completed"}</button>}
+        {selected?.status === "STARTED" && <button type="button" disabled={busy === "complete"} onClick={() => requestAction({ type: "complete" })} style={s.secondary}>{busy === "complete" ? "Completing..." : "Mark Tournament Completed"}</button>}
       </section>
 
       {tournamentId && !loading && !hasParticipants && !hasResults && (
@@ -317,9 +369,9 @@ export default function AdminResults({ onBack }) {
             <div style={s.progress}>{results.length}</div>
           </div>
           <div style={s.stageGrid}>
-            {pendingCount > 0 && <button type="button" disabled={busy === "verifyAll"} onClick={verifyAll} style={s.primarySmall}>{busy === "verifyAll" ? "Verifying..." : `✓ Verify All (${pendingCount})`}</button>}
-            {verifiedCount > 0 && <button type="button" disabled={busy === "publishAll"} onClick={publishAll} style={s.primarySmall}>{busy === "publishAll" ? "Publishing..." : `Publish & Lock All (${verifiedCount})`}</button>}
-            {publishedCount > 0 && <button type="button" disabled={busy === "payoutAll"} onClick={payoutAll} style={s.secondarySmall}>{busy === "payoutAll" ? "Processing..." : `Approve All Payouts (${publishedCount})`}</button>}
+            {pendingCount > 0 && <button type="button" disabled={busy === "verifyAll"} onClick={() => requestAction({ type: "verifyAll" })} style={s.primarySmall}>{busy === "verifyAll" ? "Verifying..." : `✓ Verify All (${pendingCount})`}</button>}
+            {verifiedCount > 0 && <button type="button" disabled={busy === "publishAll"} onClick={() => requestAction({ type: "publishAll" })} style={s.primarySmall}>{busy === "publishAll" ? "Publishing..." : `Publish & Lock All (${verifiedCount})`}</button>}
+            {publishedCount > 0 && <button type="button" disabled={busy === "payoutAll"} onClick={() => requestAction({ type: "payoutAll" })} style={s.secondarySmall}>{busy === "payoutAll" ? "Processing..." : `Approve All Payouts (${publishedCount})`}</button>}
           </div>
           <div style={s.stageNote}>প্রতিটি bulk button-এর আগে confirmation থাকবে। কোনো একটি step fail হলে সেখানেই থামবে এবং error দেখাবে।</div>
         </section>
@@ -335,9 +387,9 @@ export default function AdminResults({ onBack }) {
             <div style={s.total}>Total payout: ৳{Number(r.total_payout).toFixed(0)}</div>
             {r.proof_url && <a href={r.proof_url} target="_blank" rel="noreferrer" style={s.link}>Open Proof</a>}
             <div style={s.actions}>
-              {r.verification_status === "PENDING" && <><button type="button" disabled={busy === "verify" + r.id} onClick={() => verify(r.id, "VERIFIED")} style={s.primarySmall}>Verify</button><button type="button" disabled={busy === "verify" + r.id} onClick={() => verify(r.id, "REJECTED")} style={s.danger}>Reject</button></>}
-              {r.verification_status === "VERIFIED" && !r.published_at && <button type="button" disabled={busy === "publish" + r.id} onClick={() => publish(r.id)} style={s.primarySmall}>Publish & Lock</button>}
-              {r.published_at && <button type="button" disabled={busy === "payout" + r.id} onClick={() => approvePayout(r.id)} style={s.secondarySmall}>Approve UID-wise Wallet Payout</button>}
+              {r.verification_status === "PENDING" && <><button type="button" disabled={busy === "verify" + r.id} onClick={() => requestAction({ type: "verify", id: r.id })} style={s.primarySmall}>Verify</button><button type="button" disabled={busy === "verify" + r.id} onClick={() => requestAction({ type: "reject", id: r.id })} style={s.danger}>Reject</button></>}
+              {r.verification_status === "VERIFIED" && !r.published_at && <button type="button" disabled={busy === "publish" + r.id} onClick={() => requestAction({ type: "publish", id: r.id })} style={s.primarySmall}>Publish & Lock</button>}
+              {r.published_at && <button type="button" disabled={busy === "payout" + r.id} onClick={() => requestAction({ type: "payout", id: r.id })} style={s.secondarySmall}>Approve UID-wise Wallet Payout</button>}
             </div>
           </article>)}
       </section>
