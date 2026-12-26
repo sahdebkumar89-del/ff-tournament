@@ -495,7 +495,7 @@ function scheduledStart(tournament) {
 
   return (
     <div className="ff-admin" style={styles.page}>
-      <div style={styles.header}>
+      <div className="ff-admin-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>ADMIN PANEL</div>
           <h1 style={styles.title}>Control Center</h1>
@@ -587,7 +587,7 @@ function scheduledStart(tournament) {
       </div>
 
       {showCreate && (
-        <section style={styles.createPanel}>
+        <section className="ff-admin-create-panel" style={styles.createPanel}>
           <div style={styles.roomKicker}>CREATE TOURNAMENT</div>
           <h2 style={styles.createTitle}>New BR Tournament</h2>
 
@@ -676,6 +676,7 @@ function scheduledStart(tournament) {
           ).map((tournament) => (
             <article
               key={tournament.id}
+              className="ff-admin-tournament-card"
               style={styles.card}
             >
               <div style={styles.cardTop}>
@@ -814,6 +815,7 @@ function scheduledStart(tournament) {
               {roomTournamentId ===
                 tournament.id && (
                 <section
+                  className="ff-admin-room-panel"
                   style={styles.roomPanel}
                 >
                   <div
