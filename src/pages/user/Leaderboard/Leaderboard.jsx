@@ -40,7 +40,7 @@ export default function Leaderboard() {
   }, [period]);
 
   return (
-    <main style={styles.page}>
+    <main className="leaderboard-page" style={styles.page}>
       <header style={styles.header}>
         <div>
           <div style={styles.kicker}>COMPETITIVE RANKING</div>
