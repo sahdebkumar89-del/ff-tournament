@@ -74,18 +74,18 @@ export default function HelpRules() {
         <span style={styles.badge}>BR ONLY</span>
       </header>
 
-      <section style={styles.notice}>
+      <section className="ff-help-rules-notice" style={styles.notice}>
         <strong>📌 আগে এটা জানুন</strong>
         <p>Join করার আগে আপনার tournament mode, entry fee এবং scheduled time দেখে নিন।</p>
       </section>
 
-      <div style={styles.list}>
+      <div className="ff-help-rules-list" style={styles.list}>
         {sections.map((section) => (
-          <section key={section.title} style={styles.card}>
+          <section className="ff-help-rules-card" key={section.title} style={styles.card}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <div>
               {section.items.map(([label, text]) => (
-                <div key={label} style={styles.row}>
+                <div className="ff-help-rules-row" key={label} style={styles.row}>
                   <span style={styles.label}>{label}</span>
                   <span style={styles.text}>{text}</span>
                 </div>
@@ -95,7 +95,7 @@ export default function HelpRules() {
         ))}
       </div>
 
-      <div style={styles.footer}>Need help? Check Notifications for important tournament updates and room information.</div>
+      <div className="ff-help-rules-footer" style={styles.footer}>Need help? Check Notifications for important tournament updates and room information.</div>
     </main>
   );
 }
