@@ -185,6 +185,44 @@ export default function AdminTournaments({ onBack }) {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    function handleAdminBack() {
+      if (showWallet) return setShowWallet(false);
+      if (showResults) return setShowResults(false);
+      if (showHelpInbox) return setShowHelpInbox(false);
+      if (showNotifications) return setShowNotifications(false);
+      if (roomTournamentId !== null) {
+        setRoomTournamentId(null);
+        setRoom(null);
+        setMessage("");
+        return;
+      }
+      if (showCreate) return setShowCreate(false);
+      if (editTarget) return setEditTarget(null);
+      if (cancelTarget) {
+        setCancelTarget(null);
+        setCancelReason("");
+        return;
+      }
+      if (confirmAction) return setConfirmAction(null);
+      onBack?.();
+    }
+
+    window.addEventListener("ff-native-back", handleAdminBack);
+    return () => window.removeEventListener("ff-native-back", handleAdminBack);
+  }, [
+    showWallet,
+    showResults,
+    showHelpInbox,
+    showNotifications,
+    roomTournamentId,
+    showCreate,
+    editTarget,
+    cancelTarget,
+    confirmAction,
+    onBack,
+  ]);
+
   async function saveSchedule() {
     if (!editTarget || !editDate || !editTime) return;
     setBusyId(editTarget.id);
