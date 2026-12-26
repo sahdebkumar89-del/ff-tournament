@@ -10,8 +10,8 @@ const items = [
 
 function BottomNav({ activePage, onChange }) {
   return (
-    <nav style={styles.nav} aria-label="Primary navigation">
-      <div style={styles.inner}>
+    <nav className="ff-bottom-nav" style={styles.nav} aria-label="Primary navigation">
+      <div className="ff-bottom-nav-inner" style={styles.inner}>
         {items.map((item) => {
           const active = activePage === item.id;
 
@@ -23,10 +23,10 @@ function BottomNav({ activePage, onChange }) {
               aria-current={active ? "page" : undefined}
               style={{ ...styles.button, ...(active ? styles.activeButton : {}) }}
             >
-              <span style={{ ...styles.icon, ...(active ? styles.activeIcon : {}) }}>
+              <span className="ff-nav-icon" style={{ ...styles.icon, ...(active ? styles.activeIcon : {}) }}>
                 {item.icon}
               </span>
-              <span style={{ ...styles.label, ...(active ? styles.activeLabel : {}) }}>
+              <span className="ff-nav-label" style={{ ...styles.label, ...(active ? styles.activeLabel : {}) }}>
                 {item.label}
               </span>
             </button>
