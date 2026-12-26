@@ -196,6 +196,7 @@ export default function AdminTournaments({ onBack }) {
       if (showResults) return setShowResults(false);
       if (showHelpInbox) return setShowHelpInbox(false);
       if (showNotifications) return setShowNotifications(false);
+      if (confirmAction) return setConfirmAction(null);
       if (roomTournamentId !== null) {
         setRoomTournamentId(null);
         setRoom(null);
@@ -209,7 +210,6 @@ export default function AdminTournaments({ onBack }) {
         setCancelReason("");
         return;
       }
-      if (confirmAction) return setConfirmAction(null);
       onBack?.();
     }
 
