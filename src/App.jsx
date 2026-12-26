@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
 import "./styles/premiumDesign.css";
+import "./styles/walletProfilePolish.css";
 import Login from "./pages/user/Auth/Login.jsx";
 import AdminLogin from "./pages/admin/Auth/AdminLogin.jsx";
 import Signup from "./pages/user/Auth/Signup.jsx";
