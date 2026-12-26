@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
@@ -23,6 +23,7 @@ export default function HelpInbox() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
+  const ticketLoadInFlight = useRef(false);
 
   useNativeBack(() => {
     if (showNew) {
@@ -40,15 +41,30 @@ export default function HelpInbox() {
   }, 50);
 
   async function loadTickets() {
-    const { data, error: loadError } = await supabase
-      .from("support_tickets").select("*").order("updated_at", { ascending: false });
-    if (loadError) { setError(loadError.message); return; }
-    setTickets(data || []);
-    const ids = (data || []).map((item) => item.id);
-    if (!ids.length) { setUnread(0); return; }
-    const { data: unreadRows } = await supabase.from("support_messages")
-      .select("id").in("ticket_id", ids).eq("sender_role", "ADMIN").eq("read_by_user", false);
-    setUnread((unreadRows || []).length);
+    if (ticketLoadInFlight.current) return;
+    ticketLoadInFlight.current = true;
+    try {
+      const { data, error: loadError } = await supabase
+        .from("support_tickets").select("*").order("updated_at", { ascending: false });
+      if (loadError) throw loadError;
+
+      const rows = data || [];
+      setTickets(rows);
+      const ids = rows.map((item) => item.id);
+      if (!ids.length) {
+        setUnread(0);
+        return;
+      }
+
+      const { data: unreadRows, error: unreadError } = await supabase.from("support_messages")
+        .select("id").in("ticket_id", ids).eq("sender_role", "ADMIN").eq("read_by_user", false);
+      if (unreadError) throw unreadError;
+      setUnread((unreadRows || []).length);
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load support requests.");
+    } finally {
+      ticketLoadInFlight.current = false;
+    }
   }
 
   async function openTicket(item) {
