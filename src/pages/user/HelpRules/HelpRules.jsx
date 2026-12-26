@@ -64,7 +64,7 @@ const sections = [
 
 export default function HelpRules() {
   return (
-    <main style={styles.page}>
+    <main className="help-rules-page" style={styles.page}>
       <header style={styles.header}>
         <div>
           <div style={styles.kicker}>PLAYER GUIDE</div>
@@ -74,18 +74,18 @@ export default function HelpRules() {
         <span style={styles.badge}>BR ONLY</span>
       </header>
 
-      <section style={styles.notice}>
+      <section className="ff-help-rules-notice" style={styles.notice}>
         <strong>📌 আগে এটা জানুন</strong>
         <p>Join করার আগে আপনার tournament mode, entry fee এবং scheduled time দেখে নিন।</p>
       </section>
 
-      <div style={styles.list}>
+      <div className="ff-help-rules-list" style={styles.list}>
         {sections.map((section) => (
-          <section key={section.title} style={styles.card}>
+          <section className="ff-help-rules-card" key={section.title} style={styles.card}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <div>
               {section.items.map(([label, text]) => (
-                <div key={label} style={styles.row}>
+                <div className="ff-help-rules-row" key={label} style={styles.row}>
                   <span style={styles.label}>{label}</span>
                   <span style={styles.text}>{text}</span>
                 </div>
@@ -95,7 +95,7 @@ export default function HelpRules() {
         ))}
       </div>
 
-      <div style={styles.footer}>Need help? Check Notifications for important tournament updates and room information.</div>
+      <div className="ff-help-rules-footer" style={styles.footer}>Need help? Check Notifications for important tournament updates and room information.</div>
     </main>
   );
 }
@@ -107,10 +107,7 @@ const styles = {
   title: { margin: "5px 0 0", fontSize: "27px", letterSpacing: "-.6px" },
   subtitle: { margin: "6px 0 0", color: "#85828a", fontSize: "11px", lineHeight: 1.5 },
   badge: { padding: "7px 9px", borderRadius: "8px", background: "#241719", color: "#ff8964", fontSize: "9px", fontWeight: "900", whiteSpace: "nowrap" },
-  notice: { padding: "13px 14px", borderRadius: "15px", background: "linear-gradient(145deg, #211714, #141316)", border: "1px solid #4b2925", marginBottom: "12px" },
-  noticeStrong: { color: "#ff9b5a" },
   notice: { padding: "13px 14px", borderRadius: "15px", background: "linear-gradient(145deg, #211714, #141316)", border: "1px solid #4b2925", marginBottom: "12px", color: "#f4eff0" },
-  noticeP: { margin: "5px 0 0", color: "#9a9498", fontSize: "10px", lineHeight: 1.5 },
   list: { display: "grid", gap: "11px" },
   card: { padding: "14px", borderRadius: "17px", background: "#121216", border: "1px solid #2e2a2d" },
   sectionTitle: { margin: "0 0 10px", fontSize: "14px", color: "#ff9b5a" },

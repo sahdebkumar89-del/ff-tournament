@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const DEFAULT_BKASH_NUMBER = "+8801328594782";
 
@@ -15,6 +17,15 @@ export default function Wallet() {
   const [action, setAction] = useState(null);
   const [form, setForm] = useState({ amount: "", method: "", reference: "" });
   const [actionMessage, setActionMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useNativeBack(() => {
+    if (!action) return false;
+    setAction(null);
+    setActionMessage("");
+    setForm({ amount: "", method: "", reference: "" });
+    return true;
+  }, 50);
 
   async function loadWallet() {
     setLoading(true);
@@ -67,16 +78,8 @@ export default function Wallet() {
 
   useEffect(() => { loadWallet(); }, []);
 
-  async function copyPaymentNumber() {
-    try {
-      await navigator.clipboard.writeText(bkashNumber);
-      setActionMessage(form.method === "Nagad" ? "Payment number copied for Nagad." : "Payment number copied for bKash.");
-    } catch {
-      setActionMessage("Copy failed. Please copy the number manually.");
-    }
-  }
-
   async function submitWalletRequest() {
+    if (submitting) return;
     setActionMessage("");
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) return setActionMessage("Enter a valid amount.");
@@ -85,34 +88,34 @@ export default function Wallet() {
     if (action === "DEPOSIT" && !form.reference.trim()) return setActionMessage("bKash/Nagad TrxID is required.");
 
     const rpc = action === "DEPOSIT" ? "request_deposit" : "request_withdrawal";
-    const { error: rpcError } = await supabase.rpc(rpc, {
-      p_amount: amount,
-      p_payment_method: form.method.trim(),
-      p_payment_reference: form.reference.trim() || null,
-    });
-    if (rpcError) return setActionMessage(rpcError.message);
+    setSubmitting(true);
+    try {
+      const { error: rpcError } = await supabase.rpc(rpc, {
+        p_amount: amount,
+        p_payment_method: form.method.trim(),
+        p_payment_reference: form.reference.trim() || null,
+      });
+      if (rpcError) {
+        setActionMessage(rpcError.message);
+        return;
+      }
 
-    setActionMessage("Request submitted. Waiting for Admin approval.");
-    setForm({ amount: "", method: "", reference: "" });
-    await loadWallet();
+      setActionMessage("Request submitted. Waiting for Admin approval.");
+      setForm({ amount: "", method: "", reference: "" });
+      await loadWallet();
+    } catch (err) {
+      setActionMessage(err?.message || "Unable to submit your wallet request.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const totalEarnings = positionPrizes + killRewards;
 
   return (
     <main className="wallet-page" style={styles.page}>
-      <style>{`
-        .wallet-page .wallet-deposit-action {
-          background: linear-gradient(135deg,#1689ff,#075de8) !important;
-          border-color: #2188ff !important;
-        }
-        .wallet-page .wallet-withdraw-action {
-          background: linear-gradient(135deg,#65c92d,#1f9d2d) !important;
-          border-color: #62c52a !important;
-        }
-      `}</style>
-      <div style={styles.header}>
-        <div><div style={styles.smallText}>MONEY & EARNINGS</div><h1 style={styles.title}>My Wallet</h1></div>
+      <div className="ff-wallet-header" style={styles.header}>
+        <div>{action ? <button type="button" className="wallet-back-button" onClick={()=>{setAction(null);setActionMessage("");setForm({amount:"",method:"",reference:""});}}>← <span>Back</span></button> : <div style={styles.smallText}>MONEY & EARNINGS</div>}<h1 style={styles.title}>{action === "DEPOSIT" ? "Deposit" : action === "WITHDRAWAL" ? "Withdraw" : "My Wallet"}</h1></div>
         <span style={styles.badge}>৳</span>
       </div>
 
@@ -120,13 +123,13 @@ export default function Wallet() {
       {!loading && error && <section style={styles.errorCard}><strong>Unable to load wallet</strong><p>{error}</p></section>}
 
       {!loading && !error && <>
-        <section style={styles.balanceCard}>
+        {!action && <section className="ff-wallet-balance-card" style={styles.balanceCard}>
           <div style={styles.balanceLabel}>AVAILABLE BALANCE</div>
-          <div style={styles.balance}>৳{balance.toFixed(2)}</div>
+          <div className="ff-wallet-balance-amount" style={styles.balance}>৳{balance.toFixed(2)}</div>
           <p style={styles.balanceNote}>Current approved wallet balance.</p>
-        </section>
+        </section>}
 
-        {action && <section style={styles.requestCard}>
+        {action ? <section className="ff-wallet-request-card wallet-feature-screen" style={styles.requestCard}>
           <h2 style={styles.sectionTitle}>{action === "DEPOSIT" ? "Deposit via bKash / Nagad" : "Request Withdrawal"}</h2>
 
           {action === "DEPOSIT" && (
@@ -137,9 +140,9 @@ export default function Wallet() {
                 <option value="Nagad">Nagad</option>
               </select>
               <div style={{...styles.bkashLabel,marginTop:"12px"}}>SEND MONEY TO THIS NUMBER</div>
-              <div style={styles.bkashRow}>
+              <div className="wallet-payment-number-row" style={styles.bkashRow}>
                 <strong style={styles.bkashNumber}>{bkashNumber}</strong>
-                <button type="button" onClick={copyPaymentNumber} style={styles.copyButton}>Copy</button>
+                <CopyButton value={bkashNumber} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" onCopied={() => setActionMessage(form.method === "Nagad" ? "Payment number copied for Nagad." : "Payment number copied for bKash.")} />
               </div>
               <p style={styles.bkashNote}>Send the exact amount to this same number using bKash or Nagad, then enter the TrxID below.</p>
             </div>
@@ -157,14 +160,15 @@ export default function Wallet() {
             <input value={form.reference} onChange={e=>setForm({...form,reference:e.target.value})} placeholder="Payment account/reference (optional)" style={styles.formInput}/>
           )}
 
-          {actionMessage && <div style={styles.actionMessage}>{actionMessage}</div>}
+          {actionMessage && <div style={styles.actionMessage} role="status" aria-live="polite">{actionMessage}</div>}
           <div style={styles.formButtons}>
-            <button type="button" onClick={submitWalletRequest} style={styles.submitButton}>Submit for Approval</button>
-            <button type="button" onClick={()=>{setAction(null);setActionMessage("")}} style={styles.cancelButton}>Cancel</button>
+            <button type="button" onClick={submitWalletRequest} disabled={submitting} className="wallet-submit-button" style={{...styles.submitButton,...(submitting ? styles.disabledButton : null)}}>{submitting ? "Submitting..." : "Submit for Approval"}</button>
+            <button type="button" onClick={()=>{setAction(null);setActionMessage("");setForm({amount:"",method:"",reference:""});}} disabled={submitting} className="wallet-cancel-button" style={styles.cancelButton}>Cancel</button>
           </div>
-        </section>}
+        </section> : null}
 
-        <section style={styles.actions}>
+        {!action && <>
+        <section className="ff-wallet-actions" style={styles.actions}>
           <button type="button" onClick={()=>{setAction("DEPOSIT");setForm({...form,method:"bKash"});setActionMessage("")}} className="wallet-deposit-action" style={{...styles.actionButton,...styles.depositButton}}>
             <span style={{...styles.actionIcon,...styles.depositIcon}}>↓</span>
             <strong>Deposit</strong>
@@ -212,10 +216,11 @@ export default function Wallet() {
             </div>)}
         </section>
 
-        <section style={styles.infoCard}>
+        <section className="ff-wallet-security-card" style={styles.infoCard}>
           <strong>Wallet Security</strong>
           <p>Wallet balance changes use secure backend processing. Deposits and withdrawals require Admin review, and money movements keep transaction records.</p>
         </section>
+        </>}
       </>}
     </main>
   );
@@ -259,6 +264,7 @@ const styles = {
   sectionTitle:{margin:"0 0 12px",fontSize:"18px",color:"#fff"},
   formInput:{width:"100%",boxSizing:"border-box",marginTop:"9px",padding:"11px",borderRadius:"10px",border:"1px solid #3b2c2e",background:"#0f0e11",color:"#fff",outline:"none"},
   formButtons:{display:"flex",gap:"8px",marginTop:"12px"},
+  disabledButton:{opacity:0.55,cursor:"not-allowed"},
   submitButton:{flex:1,padding:"11px",border:0,borderRadius:"10px",background:"linear-gradient(135deg,#ff7a2f,#e94231)",color:"#fff",fontWeight:900},
   cancelButton:{padding:"11px 14px",border:"1px solid #493034",borderRadius:"10px",background:"#171417",color:"#aaa",fontWeight:800},
   actionMessage:{marginTop:"9px",padding:"9px",borderRadius:"9px",background:"#211a18",color:"#ffc064",fontSize:"10px"},

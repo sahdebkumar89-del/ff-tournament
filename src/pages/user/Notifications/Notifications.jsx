@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 
 const TYPE_META = {
@@ -18,45 +18,57 @@ export default function Notifications() {
   const [readIds, setReadIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const requestInFlight = useRef(false);
 
   const loadNotifications = useCallback(async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setLoading(true);
     setError("");
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setNotifications([]);
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+      if (authError) throw authError;
+
+      if (!user) {
+        setNotifications([]);
+        setReadIds(new Set());
+        return;
+      }
+
+      const { data, error: notificationError } = await supabase
+        .from("notifications")
+        .select("id,tournament_id,notification_type,title,body,deep_link,is_mandatory,created_at")
+        .eq("recipient_user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (notificationError) throw notificationError;
+
+      const ids = (data || []).map((item) => item.id);
+      let reads = [];
+      if (ids.length) {
+        const { data: readData, error: readError } = await supabase
+          .from("notification_reads")
+          .select("notification_id")
+          .eq("user_id", user.id)
+          .in("notification_id", ids);
+        if (readError) throw readError;
+        reads = readData || [];
+      }
+
+      setNotifications(data || []);
+      setReadIds(new Set(reads.map((item) => item.notification_id)));
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load notifications right now.");
+    } finally {
+      requestInFlight.current = false;
       setLoading(false);
-      return;
     }
 
-    const { data, error: notificationError } = await supabase
-      .from("notifications")
-      .select("id,tournament_id,notification_type,title,body,deep_link,is_mandatory,created_at")
-      .eq("recipient_user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (notificationError) {
-      setError("Unable to load notifications right now.");
-      setLoading(false);
-      return;
-    }
-
-    const ids = (data || []).map((item) => item.id);
-    let reads = [];
-    if (ids.length) {
-      const { data: readData } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-      reads = readData || [];
-    }
-
-    setNotifications(data || []);
-    setReadIds(new Set(reads.map((item) => item.notification_id)));
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -96,22 +108,22 @@ export default function Notifications() {
   }
 
   return (
-    <main style={styles.page}>
-      <div style={styles.header}>
+    <main className="notifications-page" style={styles.page}>
+      <div className="ff-notifications-header" style={styles.header}>
         <div>
           <div style={styles.smallText}>UPDATES</div>
           <h1 style={styles.title}>Notifications</h1>
         </div>
         <div style={styles.headerActions}>
           <span style={styles.badge}>{unreadCount}</span>
-          <button type="button" onClick={loadNotifications} style={styles.refreshButton} aria-label="Refresh notifications">
+          <button type="button" onClick={loadNotifications} style={styles.refreshButton} aria-label={loading ? "Refreshing notifications" : "Refresh notifications"} disabled={loading} aria-busy={loading}>
             ↻
           </button>
         </div>
       </div>
 
       {loading && <div style={styles.statusCard}>Loading notifications...</div>}
-      {error && <div style={styles.statusCard}>{error}</div>}
+      {error && <div style={styles.errorCard} role="alert"><span>{error}</span><button type="button" onClick={loadNotifications} disabled={loading} style={styles.retryButton}>Try again</button></div>}
 
       {!loading && !error && notifications.length === 0 && (
         <section style={styles.emptyCard}>
@@ -125,7 +137,7 @@ export default function Notifications() {
       )}
 
       {!loading && !error && notifications.length > 0 && (
-        <section style={styles.list}>
+        <section className="ff-notification-list" style={styles.list}>
           {notifications.map((notification) => {
             const unread = !readIds.has(notification.id);
             const meta = TYPE_META[notification.notification_type] || TYPE_META.ANNOUNCEMENT;
@@ -135,6 +147,7 @@ export default function Notifications() {
                 key={notification.id}
                 type="button"
                 onClick={() => openNotification(notification)}
+                className={unread ? "ff-notification-item is-unread" : "ff-notification-item"}
                 style={{ ...styles.item, ...(unread ? styles.unreadItem : {}) }}
               >
                 <div style={{ ...styles.itemIcon, ...(unread ? styles.unreadIcon : {}) }}>
@@ -189,6 +202,16 @@ const styles = {
   statusCard: {
     padding: "18px", borderRadius: "18px", background: "#131113",
     border: "1px solid #2f2527", color: "#aaa4a6", textAlign: "center", fontSize: "13px",
+  },
+  errorCard: {
+    display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px",
+    padding: "14px", borderRadius: "15px", background: "#281719",
+    border: "1px solid rgba(255,120,105,.24)", color: "#ffb1a4", fontSize: "12px", lineHeight: 1.5,
+  },
+  retryButton: {
+    flex: "0 0 auto", minHeight: "36px", padding: "0 12px", borderRadius: "10px",
+    border: "1px solid rgba(255,166,117,.28)", background: "rgba(255,138,36,.1)",
+    color: "#ffc08a", fontSize: "10px", fontWeight: "850",
   },
   emptyCard: {
     padding: "38px 20px", borderRadius: "20px", background: "#131113",

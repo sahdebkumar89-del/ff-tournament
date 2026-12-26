@@ -1,25 +1,66 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
+import "./styles/premiumDesign.css";
+import "./styles/walletProfilePolish.css";
 import Login from "./pages/user/Auth/Login.jsx";
 import AdminLogin from "./pages/admin/Auth/AdminLogin.jsx";
 import Signup from "./pages/user/Auth/Signup.jsx";
 import BottomNav from "./components/common/BottomNav.jsx";
-import Tournaments from "./pages/user/Tournaments/Tournaments.jsx";
-import HelpInbox from "./pages/user/HelpInbox/HelpInbox.jsx";
-import TournamentDetails from "./pages/user/Tournaments/TournamentDetails.jsx";
-import MyTournaments from "./pages/user/MyTournaments/MyTournaments.jsx";
-import Profile from "./pages/user/Profile/Profile.jsx";
-import Wallet from "./pages/user/Wallet/Wallet.jsx";
-import Notifications from "./pages/user/Notifications/Notifications.jsx";
-import Room from "./pages/user/Room/Room.jsx";
-import AdminTournaments from "./pages/admin/Tournaments/AdminTournaments.jsx";
+const Tournaments = lazy(() => import("./pages/user/Tournaments/Tournaments.jsx"));
+const HelpInbox = lazy(() => import("./pages/user/HelpInbox/HelpInbox.jsx"));
+const TournamentDetails = lazy(() => import("./pages/user/Tournaments/TournamentDetails.jsx"));
+const MyTournaments = lazy(() => import("./pages/user/MyTournaments/MyTournaments.jsx"));
+const Profile = lazy(() => import("./pages/user/Profile/Profile.jsx"));
+const Wallet = lazy(() => import("./pages/user/Wallet/Wallet.jsx"));
+const Notifications = lazy(() => import("./pages/user/Notifications/Notifications.jsx"));
+const Room = lazy(() => import("./pages/user/Room/Room.jsx"));
+const AdminTournaments = lazy(() => import("./pages/admin/Tournaments/AdminTournaments.jsx"));
 import UpdatePrompt from "./components/common/UpdatePrompt.jsx";
 import DownloadPage from "./components/common/DownloadPage.jsx";
 import { useAuthContext } from "./app/providers/AuthProvider.jsx";
 import { useTournaments } from "./hooks/useTournaments.js";
+import { useClock } from "./hooks/useClock.js";
 import { supabase } from "./lib/supabase/client.js";
+import { requestNativeBackChild } from "./hooks/useNativeBack.js";
+
+const unreadNotificationCounts = new Map();
+
+function PageLoading() {
+  return (
+    <div role="status" aria-live="polite" style={styles.loadingPage}>
+      Loading FF Tournament...
+    </div>
+  );
+}
+
+class PageErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main role="alert" aria-live="assertive" style={styles.pageError}>
+          <div style={styles.pageErrorKicker}>SCREEN ERROR</div>
+          <h2 style={styles.pageErrorTitle}>This screen could not be opened.</h2>
+          <p style={styles.pageErrorText}>
+            Reload the app to try opening this screen again. Your saved account and tournament data are not changed.
+          </p>
+          <button type="button" onClick={() => window.location.reload()} style={styles.pageErrorButton}>
+            Reload App
+          </button>
+        </main>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const { user, loading: authLoading } = useAuthContext();
@@ -150,35 +191,42 @@ function AuthenticatedApp({
 
   if (showAdmin && role === "ADMIN") {
     return (
-      <AdminTournaments
-        onBack={() => setShowAdmin(false)}
-      />
+      <PageErrorBoundary>
+        <Suspense fallback={<PageLoading />}>
+          <AdminTournaments
+            onBack={() => setShowAdmin(false)}
+          />
+        </Suspense>
+      </PageErrorBoundary>
     );
   }
 
   return (
-    <Home
-      isAdmin={role === "ADMIN"}
-      onOpenAdmin={() => setShowAdmin(true)}
-    />
+    <PageErrorBoundary>
+      <Home
+        userId={user.id}
+        isAdmin={role === "ADMIN"}
+        onOpenAdmin={() => setShowAdmin(true)}
+      />
+    </PageErrorBoundary>
   );
 }
 
-function Home({ isAdmin, onOpenAdmin }) {
-  const {
-    tournaments,
-    loading,
-    error,
-  } = useTournaments();
-
-  const [unreadNotifications, setUnreadNotifications] =
-    useState(0);
-
+function Home({ userId, isAdmin, onOpenAdmin }) {
   const [activePage, setActivePage] =
     useState("home");
 
   const [selectedTournament, setSelectedTournament] =
     useState(null);
+
+  const {
+    tournaments,
+    loading,
+    error,
+  } = useTournaments(
+    userId,
+    activePage === "home" && !selectedTournament
+  );
 
   const [balance, setBalance] = useState(0);
 
@@ -186,6 +234,13 @@ function Home({ isAdmin, onOpenAdmin }) {
 
   useEffect(() => {
     const handleBack = () => {
+      if (requestNativeBackChild()) return;
+
+      if (selectedTournament) {
+        setSelectedTournament(null);
+        return;
+      }
+
       setActivePage((current) => {
         if (current !== "home") return "home";
         CapacitorApp.exitApp();
@@ -195,78 +250,44 @@ function Home({ isAdmin, onOpenAdmin }) {
 
     window.addEventListener("ff-native-back", handleBack);
     return () => window.removeEventListener("ff-native-back", handleBack);
-  }, []);
+  }, [selectedTournament]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
-    return () => {
-      window.clearInterval(timer);
+    const pageByDeepLink = {
+      "/my-tournaments": "my-tournaments",
+      "/room": "room",
+      "/wallet": "wallet",
+      "/notifications": "notifications",
     };
-  }, []);
 
-  useEffect(() => {
-    let active = true;
+    function handleNotificationDeepLink(event) {
+      const page = pageByDeepLink[event.detail?.deepLink];
+      if (!page) return;
 
-    async function loadUnreadNotifications() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      const {
-        data: notificationRows,
-      } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("recipient_user_id", user.id)
-        .limit(100);
-
-      const ids = (notificationRows || []).map(
-        (item) => item.id
-      );
-
-      if (!ids.length) {
-        if (active) {
-          setUnreadNotifications(0);
-        }
-        return;
-      }
-
-      const { data: readRows } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-
-      if (!active) return;
-
-      const readIds = new Set(
-        (readRows || []).map(
-          (item) => item.notification_id
-        )
-      );
-
-      setUnreadNotifications(
-        ids.filter((id) => !readIds.has(id)).length
-      );
+      setSelectedTournament(null);
+      setActivePage(page);
     }
 
-    loadUnreadNotifications();
+    window.addEventListener("ff-notification-deeplink", handleNotificationDeepLink);
+    return () => window.removeEventListener("ff-notification-deeplink", handleNotificationDeepLink);
+  }, []);
 
-    const timer = window.setInterval(
-      loadUnreadNotifications,
-      15000
-    );
+  useEffect(() => {
+    if (activePage !== "home" || selectedTournament) return undefined;
+
+    const nextBoundary = getNextRegistrationBoundary(tournaments, now);
+
+    if (!Number.isFinite(nextBoundary)) return undefined;
+
+    const delay = Math.max(0, nextBoundary - Date.now() + 25);
+    const timer = window.setTimeout(() => {
+      setNow(Date.now());
+    }, delay);
 
     return () => {
-      active = false;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [activePage, selectedTournament, tournaments, now]);
 
   useEffect(() => {
     let active = true;
@@ -296,10 +317,22 @@ function Home({ isAdmin, onOpenAdmin }) {
     };
   }, []);
 
-  function handlePageChange(page) {
+  const handlePageChange = useCallback((page) => {
     setSelectedTournament(null);
     setActivePage(page);
-  }
+  }, []);
+
+  const registrationTournaments = useMemo(
+    () =>
+      (tournaments || [])
+        .filter((tournament) => tournament.status === "REGISTRATION")
+        .sort(
+          (a, b) =>
+            tournamentStartTimestamp(a) -
+            tournamentStartTimestamp(b)
+        ),
+    [tournaments]
+  );
 
   const nextByMode = useMemo(() => {
     const result = {
@@ -308,35 +341,37 @@ function Home({ isAdmin, onOpenAdmin }) {
       SQUAD: null,
     };
 
-    (tournaments || [])
-      .filter((tournament) =>
+    for (const tournament of registrationTournaments) {
+      if (
+        !result[tournament.mode] &&
         isRegistrationOpen(tournament, now)
-      )
-      .sort(
-        (a, b) =>
-          tournamentStartTimestamp(a) -
-          tournamentStartTimestamp(b)
-      )
-      .forEach((tournament) => {
-        if (!result[tournament.mode]) {
-          result[tournament.mode] = tournament;
-        }
-      });
+      ) {
+        result[tournament.mode] = tournament;
+      }
+
+      if (result.SOLO && result.DUO && result.SQUAD) break;
+    }
 
     return result;
-  }, [tournaments, now]);
+  }, [registrationTournaments, now]);
 
-  const liveTournament = (tournaments || []).find(
-    (tournament) => tournament.status === "STARTED"
+  const liveTournament = useMemo(
+    () =>
+      (tournaments || []).find(
+        (tournament) => tournament.status === "STARTED"
+      ),
+    [tournaments]
   );
 
   if (selectedTournament) {
     return (
-      <div className="ff-app" style={styles.app}>
-        <TournamentDetails
-          tournament={selectedTournament}
-          onBack={() => setSelectedTournament(null)}
-        />
+      <div className="ff-app ff-user-shell" style={styles.app}>
+        <Suspense fallback={<PageLoading />}>
+          <TournamentDetails
+            tournament={selectedTournament}
+            onBack={() => setSelectedTournament(null)}
+          />
+        </Suspense>
 
         <BottomNav
           activePage={activePage}
@@ -347,9 +382,9 @@ function Home({ isAdmin, onOpenAdmin }) {
   }
 
   return (
-    <div style={styles.app}>
+    <div className="ff-user-shell" style={styles.app}>
       {activePage === "home" && (
-        <header style={styles.header}>
+        <header className="ff-user-header" style={styles.header}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <img src={logo} alt="FF Tournament" style={styles.headerLogo} />
             <div>
@@ -390,26 +425,22 @@ function Home({ isAdmin, onOpenAdmin }) {
             >
               <span style={styles.bell}>♢</span>
 
-              <span style={styles.notificationDot}>
-                {unreadNotifications > 99
-                  ? "99+"
-                  : unreadNotifications}
-              </span>
+              <UnreadNotificationBadge key={userId} userId={userId} />
             </button>
           </div>
         </header>
       )}
 
-      <main style={styles.main}>
+      <main className={activePage === "home" ? "ff-user-main ff-home-dashboard" : "ff-user-main"} style={styles.main}>
         {activePage === "home" && (
           <>
-            <section style={styles.walletCard}>
+            <section className="ff-home-wallet-card" style={styles.walletCard}>
               <div>
-                <div style={styles.cardKicker}>
+                <div className="ff-home-wallet-kicker" style={styles.cardKicker}>
                   WALLET BALANCE
                 </div>
 
-                <div style={styles.balance}>
+                <div className="ff-home-balance" style={styles.balance}>
                   ৳{balance.toFixed(2)}
                 </div>
               </div>
@@ -423,10 +454,10 @@ function Home({ isAdmin, onOpenAdmin }) {
               </button>
             </section>
 
-            <section style={styles.section}>
+            <section className="ff-home-section ff-home-upcoming" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
-                  <div style={styles.sectionKicker}>
+                  <div className="ff-home-section-kicker" style={styles.sectionKicker}>
                     UP NEXT
                   </div>
 
@@ -453,13 +484,14 @@ function Home({ isAdmin, onOpenAdmin }) {
               )}
 
               {!loading && !error && (
-                <div style={styles.modeGrid}>
+                <div className="ff-home-mode-grid" style={styles.modeGrid}>
                   {["SOLO", "DUO", "SQUAD"].map((mode) => {
                     const tournament = nextByMode[mode];
 
                     return (
                       <article
                         key={mode}
+                        className={`ff-home-match-card ff-home-match-${mode.toLowerCase()}`}
                         style={styles.matchCard}
                       >
                         <div style={styles.matchTop}>
@@ -478,7 +510,7 @@ function Home({ isAdmin, onOpenAdmin }) {
 
                         {tournament ? (
                           <>
-                            <div
+                            <div className="ff-home-match-time"
                               style={styles.matchTime}
                             >
                               {formatTime(
@@ -486,7 +518,7 @@ function Home({ isAdmin, onOpenAdmin }) {
                               )}
                             </div>
 
-                            <div
+                            <div className="ff-home-match-meta"
                               style={styles.matchMeta}
                             >
                               Entry{" "}
@@ -498,7 +530,7 @@ function Home({ isAdmin, onOpenAdmin }) {
                               </strong>
                             </div>
 
-                            <div
+                            <div className="ff-home-match-meta"
                               style={styles.matchMeta}
                             >
                               Prize{" "}
@@ -510,13 +542,10 @@ function Home({ isAdmin, onOpenAdmin }) {
                               </strong>
                             </div>
 
-                            <div
+                            <div className="ff-home-countdown"
                               style={styles.countdown}
                             >
-                              {registrationCountdown(
-                                tournament,
-                                now
-                              )}
+                              <RegistrationCountdown tournament={tournament} />
                             </div>
 
                             <button
@@ -570,10 +599,10 @@ function Home({ isAdmin, onOpenAdmin }) {
             </button>
             </section>
 
-            <section style={styles.section}>
+            <section className="ff-home-section ff-home-live-section" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
-                  <div style={styles.sectionKicker}>
+                  <div className="ff-home-section-kicker" style={styles.sectionKicker}>
                     LIVE NOW
                   </div>
 
@@ -631,23 +660,23 @@ function Home({ isAdmin, onOpenAdmin }) {
         )}
 
         {activePage === "tournaments" && (
-          <Tournaments />
+          <Suspense fallback={<PageLoading />}><Tournaments userId={userId} /></Suspense>
         )}
 
-        {activePage === "help-inbox" && <HelpInbox />}
+        {activePage === "help-inbox" && <Suspense fallback={<PageLoading />}><HelpInbox /></Suspense>}
 
         {activePage === "my-tournaments" && (
-          <MyTournaments />
+          <Suspense fallback={<PageLoading />}><MyTournaments /></Suspense>
         )}
 
-        {activePage === "room" && <Room />}
+        {activePage === "room" && <Suspense fallback={<PageLoading />}><Room /></Suspense>}
 
-        {activePage === "wallet" && <Wallet />}
+        {activePage === "wallet" && <Suspense fallback={<PageLoading />}><Wallet /></Suspense>}
 
-        {activePage === "profile" && <Profile />}
+        {activePage === "profile" && <Suspense fallback={<PageLoading />}><Profile /></Suspense>}
 
         {activePage === "notifications" && (
-          <Notifications />
+          <Suspense fallback={<PageLoading />}><Notifications /></Suspense>
         )}
       </main>
 
@@ -659,6 +688,119 @@ function Home({ isAdmin, onOpenAdmin }) {
       />
     </div>
   );
+}
+
+const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge({ userId }) {
+  const [unreadNotifications, setUnreadNotifications] = useState(
+    () => unreadNotificationCounts.get(userId) ?? 0
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    function updateUnreadCount(value) {
+      unreadNotificationCounts.set(userId, value);
+      setUnreadNotifications(value);
+    }
+
+    let requestActive = false;
+
+    async function loadUnreadNotifications() {
+      if (requestActive) return;
+      requestActive = true;
+
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!user) return;
+
+        const { data: notificationRows } = await supabase
+          .from("notifications")
+          .select("id")
+          .eq("recipient_user_id", user.id)
+          .limit(100);
+
+        const ids = (notificationRows || []).map((item) => item.id);
+
+        if (!ids.length) {
+          if (active) updateUnreadCount(0);
+          return;
+        }
+
+        const { data: readRows } = await supabase
+          .from("notification_reads")
+          .select("notification_id")
+          .eq("user_id", user.id)
+          .in("notification_id", ids);
+
+        if (!active) return;
+
+        const readIds = new Set(
+          (readRows || []).map((item) => item.notification_id)
+        );
+
+        updateUnreadCount(
+          ids.filter((id) => !readIds.has(id)).length
+        );
+      } catch {
+        // Keep the last known count when a refresh temporarily fails.
+      } finally {
+        requestActive = false;
+      }
+    }
+
+    loadUnreadNotifications();
+
+    const timer = window.setInterval(loadUnreadNotifications, 15000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [userId]);
+
+  return (
+    <span style={styles.notificationDot}>
+      {unreadNotifications > 99 ? "99+" : unreadNotifications}
+    </span>
+  );
+});
+
+const RegistrationCountdown = React.memo(function RegistrationCountdown({ tournament }) {
+  const now = useClock();
+  return registrationCountdown(tournament, now);
+});
+
+function getNextRegistrationBoundary(tournaments, now) {
+  let nextBoundary = Number.POSITIVE_INFINITY;
+
+  for (const tournament of tournaments || []) {
+    if (tournament?.status !== "REGISTRATION") continue;
+
+    const start = tournamentStartTimestamp(tournament);
+    if (!Number.isFinite(start)) continue;
+
+    const registrationOpen = tournament.registration_opens_at
+      ? new Date(tournament.registration_opens_at).getTime()
+      : Number.NEGATIVE_INFINITY;
+    const registrationClose = start - 30 * 60 * 1000;
+
+    if (
+      Number.isFinite(registrationOpen) &&
+      registrationOpen > now &&
+      registrationOpen < registrationClose
+    ) {
+      nextBoundary = Math.min(nextBoundary, registrationOpen);
+    }
+
+    if (registrationClose > now) {
+      nextBoundary = Math.min(nextBoundary, registrationClose);
+    }
+  }
+
+  return nextBoundary;
 }
 
 function formatTime(value) {
@@ -754,6 +896,21 @@ function formatCountdown(ms) {
 }
 
 const styles = {
+  pageError: {
+    minHeight: "100svh",
+    display: "grid",
+    alignContent: "center",
+    justifyItems: "center",
+    gap: "10px",
+    padding: "28px",
+    textAlign: "center",
+    color: "#f7f7f8",
+    background: "#0d0c10",
+  },
+  pageErrorKicker: { color: "#ff8a4d", fontSize: "10px", fontWeight: "900", letterSpacing: "2px" },
+  pageErrorTitle: { margin: 0, fontSize: "21px" },
+  pageErrorText: { maxWidth: "360px", margin: 0, color: "#aaa4a8", fontSize: "13px", lineHeight: 1.6 },
+  pageErrorButton: { marginTop: "8px", padding: "12px 18px", border: 0, borderRadius: "12px", background: "linear-gradient(135deg,#ff7a2f,#e84231)", color: "#fff", fontWeight: "900" },
   loadingPage: {
     minHeight: "100vh",
     display: "grid",

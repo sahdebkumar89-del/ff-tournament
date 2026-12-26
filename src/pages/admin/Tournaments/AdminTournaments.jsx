@@ -1,27 +1,34 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import AdminWallet from "../Wallet/AdminWallet.jsx";
 import AdminResults from "../Results/AdminResults.jsx";
 import AdminNotifications from "../Notifications/AdminNotifications.jsx";
 import AdminHelpInbox from "../HelpInbox/AdminHelpInbox.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { requestNativeBackChild } from "../../../hooks/useNativeBack.js";
+
+const DHAKA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 function dhakaDate(offsetDays = 0) {
   const date = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = DHAKA_DATE_PARTS_FORMATTER.formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
 
 export default function AdminTournaments({ onBack }) {
   const [tournaments, setTournaments] = useState([]);
+  const hasLoadedRef = useRef(false);
+  const loadingRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const [roomTournamentId, setRoomTournamentId] =
     useState(null);
@@ -59,39 +66,76 @@ export default function AdminTournaments({ onBack }) {
     tournamentDate: "",
     startTime: "09:00",
   });
+  const todayDate = dhakaDate(0);
+  const tomorrowDate = dhakaDate(1);
+  const currentMinute = Math.floor(Date.now() / 60000);
+  const roomTournament = roomTournamentId === null
+    ? null
+    : tournaments.find((tournament) => tournament.id === roomTournamentId) || null;
+
+  const tournamentCounts = useMemo(() => {
+    let today = 0;
+    let tomorrow = 0;
+    let testing = 0;
+    let live = 0;
+    let rollover = 0;
+
+    for (const tournament of tournaments) {
+      const isTesting = isTestingTournament(tournament);
+
+      if (isTesting) {
+        testing += 1;
+      } else {
+        if (tournament.tournament_date === todayDate) today += 1;
+        if (tournament.tournament_date === tomorrowDate) tomorrow += 1;
+        if (tournament.status === "STARTED") live += 1;
+      }
+
+      if (isRolloverEligible(tournament)) rollover += 1;
+    }
+
+    return { today, tomorrow, testing, live, rollover };
+  }, [tournaments, todayDate, tomorrowDate, currentMinute]);
+
 
   async function loadTournaments() {
-    setLoading(true);
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    if (!hasLoadedRef.current) setLoading(true);
     setMessage("");
 
-    const today = dhakaDate(0);
-    const horizon = dhakaDate(7);
+    try {
+      const today = dhakaDate(0);
+      const horizon = dhakaDate(7);
 
-    const { data: realData, error: realError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("tournament_date", today)
-      .lte("tournament_date", horizon)
-      .not("slot_id", "gte", 31)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+      const [realResult, testingResult] = await Promise.all([
+        supabase
+          .from("tournaments")
+          .select("*")
+          .gte("tournament_date", today)
+          .lte("tournament_date", horizon)
+          .not("slot_id", "gte", 31)
+          .order("tournament_date", { ascending: true })
+          .order("scheduled_start_time", { ascending: true }),
+        supabase
+          .from("tournaments")
+          .select("*")
+          .gte("slot_id", 31)
+          .lte("slot_id", 33)
+          .order("tournament_date", { ascending: true })
+          .order("scheduled_start_time", { ascending: true }),
+      ]);
 
-    const { data: testingData, error: testingError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("slot_id", 31)
-      .lte("slot_id", 33)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+      const { data: realData, error: realError } = realResult;
+      const { data: testingData, error: testingError } = testingResult;
+      const error = realError || testingError;
 
-    const error = realError || testingError;
-    const data = [...(realData || []), ...(testingData || [])];
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
 
-    if (error) {
-      setMessage(error.message);
-      setTournaments([]);
-    } else {
-      const rows = [...(data || [])];
+      const rows = [...(realData || []), ...(testingData || [])];
 
       if (rows.length > 0) {
         const { data: counts, error: countError } = await supabase.rpc(
@@ -101,8 +145,6 @@ export default function AdminTournaments({ onBack }) {
 
         if (countError) {
           setMessage(countError.message);
-          setTournaments([]);
-          setLoading(false);
           return;
         }
 
@@ -124,16 +166,23 @@ export default function AdminTournaments({ onBack }) {
       }
 
       rows.sort((a, b) => {
-        const done = new Set(["COMPLETED", "CANCELLED"]);
-        const ad = done.has(a.status) ? 1 : 0;
-        const bd = done.has(b.status) ? 1 : 0;
-        if (ad !== bd) return ad - bd;
-        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(`${b.tournament_date}T${b.scheduled_start_time}`);
+        const aDone = a.status === "COMPLETED" || a.status === "CANCELLED";
+        const bDone = b.status === "COMPLETED" || b.status === "CANCELLED";
+
+        if (aDone !== bDone) return Number(aDone) - Number(bDone);
+
+        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(
+          `${b.tournament_date}T${b.scheduled_start_time}`
+        );
       });
       setTournaments(rows);
+    } catch (error) {
+      setMessage(error?.message || "Unable to load tournaments.");
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+      hasLoadedRef.current = true;
     }
-
-    setLoading(false);
   }
 
   useEffect(() => {
@@ -145,6 +194,45 @@ export default function AdminTournaments({ onBack }) {
 
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    function handleAdminBack() {
+      if (requestNativeBackChild()) return;
+      if (showWallet) return setShowWallet(false);
+      if (showResults) return setShowResults(false);
+      if (showHelpInbox) return setShowHelpInbox(false);
+      if (showNotifications) return setShowNotifications(false);
+      if (confirmAction) return setConfirmAction(null);
+      if (roomTournamentId !== null) {
+        setRoomTournamentId(null);
+        setRoom(null);
+        setMessage("");
+        return;
+      }
+      if (showCreate) return setShowCreate(false);
+      if (editTarget) return setEditTarget(null);
+      if (cancelTarget) {
+        setCancelTarget(null);
+        setCancelReason("");
+        return;
+      }
+      onBack?.();
+    }
+
+    window.addEventListener("ff-native-back", handleAdminBack);
+    return () => window.removeEventListener("ff-native-back", handleAdminBack);
+  }, [
+    showWallet,
+    showResults,
+    showHelpInbox,
+    showNotifications,
+    roomTournamentId,
+    showCreate,
+    editTarget,
+    cancelTarget,
+    confirmAction,
+    onBack,
+  ]);
 
   async function saveSchedule() {
     if (!editTarget || !editDate || !editTime) return;
@@ -237,12 +325,6 @@ export default function AdminTournaments({ onBack }) {
   }
 
   async function startTournament(tournament) {
-    const confirmed = window.confirm(
-      "Are you sure you want to start this tournament now?"
-    );
-
-    if (!confirmed) return;
-
     setBusyId(tournament.id);
     setMessage("");
 
@@ -335,12 +417,6 @@ export default function AdminTournaments({ onBack }) {
 
   async function releaseRoom() {
     if (!roomTournamentId) return;
-
-    const confirmed = window.confirm(
-      "Release the room credentials to joined players now?"
-    );
-
-    if (!confirmed) return;
 
     setRoomReleasing(true);
     setMessage("");
@@ -457,19 +533,29 @@ function scheduledStart(tournament) {
   }
 
   return (
-    <div className="ff-admin" style={styles.page}>
-      <div style={styles.header}>
+    <div className={`ff-admin${showCreate ? " is-create-screen" : roomTournamentId !== null ? " is-room-screen" : ""}`} style={styles.page}>
+      <div className="ff-admin-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>ADMIN PANEL</div>
-          <h1 style={styles.title}>Control Center</h1>
-          <div style={styles.subtitle}>সবকিছু কয়েক ক্লিকেই manage করুন</div>
+          <h1 style={styles.title}>{showCreate ? "Create Tournament" : roomTournamentId !== null ? "Room Credentials" : "Control Center"}</h1>
+          <div style={styles.subtitle}>{showCreate ? "Create a match using the approved tournament presets." : roomTournamentId !== null ? (roomTournament ? `${roomTournament.mode} • ${roomTournament.tournament_date} • ${(roomTournament.scheduled_start_time || "").slice(0, 5)}` : "Set and release room access for this tournament.") : "সবকিছু কয়েক ক্লিকেই manage করুন"}</div>
         </div>
-        <button type="button" onClick={onBack} style={styles.backButton}>
-          User App
+        <button type="button" onClick={() => {
+          if (showCreate) {
+            setShowCreate(false);
+          } else if (roomTournamentId !== null) {
+            setRoomTournamentId(null);
+            setRoom(null);
+            setMessage("");
+          } else {
+            onBack?.();
+          }
+        }} style={styles.backButton}>
+          {showCreate || roomTournamentId !== null ? "Back" : "User App"}
         </button>
       </div>
 
-      <div style={styles.adminNav}>
+      <div className="ff-admin-nav" style={styles.adminNav}>
         <button type="button" onClick={() => setShowCreate((value) => !value)} style={styles.navPrimary}>
           {showCreate ? "Close" : "+ Create"}
         </button>
@@ -479,27 +565,27 @@ function scheduledStart(tournament) {
         <button type="button" onClick={() => setShowHelpInbox(true)} style={styles.navButton}>Help</button>
       </div>
 
-      <div style={styles.summaryGrid}>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournaments.filter(isTestingTournament).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.status === "STARTED").length}</strong></div>
+      <div className="ff-admin-summary-grid" style={styles.summaryGrid}>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournamentCounts.today}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournamentCounts.tomorrow}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournamentCounts.testing}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournamentCounts.live}</strong></div>
       </div>
 
       {message && (
-        <div style={styles.message}>
+        <div className="ff-admin-feedback" style={styles.message} role="status" aria-live="polite">
           {message}
         </div>
       )}
 
-      <div style={styles.daySwitcher}>
+      <div className="ff-admin-day-switcher" style={styles.daySwitcher}>
         <button
           type="button"
           onClick={() => setDayView("today")}
           style={dayView === "today" ? styles.dayButtonActive : styles.dayButton}
         >
           Today&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.today}</span>
         </button>
         <button
           type="button"
@@ -507,7 +593,7 @@ function scheduledStart(tournament) {
           style={dayView === "tomorrow" ? styles.dayButtonActive : styles.dayButton}
         >
           Tomorrow&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.tomorrow}</span>
         </button>
         <button
           type="button"
@@ -515,7 +601,7 @@ function scheduledStart(tournament) {
           style={dayView === "testing" ? styles.dayButtonActive : styles.dayButton}
         >
           Testing
-          <span style={styles.dayCount}>{tournaments.filter(isTestingTournament).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.testing}</span>
         </button>
         <button
           type="button"
@@ -523,11 +609,11 @@ function scheduledStart(tournament) {
           style={dayView === "pending" ? styles.dayButtonActive : styles.dayButton}
         >
           Rollover / Pending
-          <span style={styles.dayCount}>{tournaments.filter(isRolloverEligible).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.rollover}</span>
         </button>
       </div>
 
-      <div style={styles.dayHeading}>
+      <div className="ff-admin-day-heading" style={styles.dayHeading}>
         <strong>
           {dayView === "today"
             ? "Today’s Real Matches"
@@ -550,7 +636,7 @@ function scheduledStart(tournament) {
       </div>
 
       {showCreate && (
-        <section style={styles.createPanel}>
+        <section className="ff-admin-create-panel" style={styles.createPanel}>
           <div style={styles.roomKicker}>CREATE TOURNAMENT</div>
           <h2 style={styles.createTitle}>New BR Tournament</h2>
 
@@ -627,7 +713,7 @@ function scheduledStart(tournament) {
           No tournaments available.
         </div>
       ) : (
-        <div style={styles.list}>
+        <div className="ff-admin-tournament-list" style={styles.list}>
           {tournaments.filter((tournament) =>
             dayView === "today"
               ? !isTestingTournament(tournament) && tournament.tournament_date === dhakaDate(0)
@@ -639,6 +725,7 @@ function scheduledStart(tournament) {
           ).map((tournament) => (
             <article
               key={tournament.id}
+              className={`ff-admin-tournament-card${roomTournamentId === tournament.id ? " is-room-active" : ""}`}
               style={styles.card}
             >
               <div style={styles.cardTop}>
@@ -748,11 +835,7 @@ function scheduledStart(tournament) {
                     busyId === tournament.id ||
                     Date.now() < scheduledStart(tournament)
                   }
-                  onClick={() =>
-                    startTournament(
-                      tournament
-                    )
-                  }
+                  onClick={() => setConfirmAction({ type: "start", tournament })}
                   style={styles.startButton}
                 >
                   {busyId === tournament.id
@@ -777,6 +860,7 @@ function scheduledStart(tournament) {
               {roomTournamentId ===
                 tournament.id && (
                 <section
+                  className="ff-admin-room-panel"
                   style={styles.roomPanel}
                 >
                   <div
@@ -884,9 +968,7 @@ function scheduledStart(tournament) {
                             !room ||
                             roomReleasing
                           }
-                          onClick={
-                            releaseRoom
-                          }
+                          onClick={() => setConfirmAction({ type: "release" })}
                           style={
                             styles.releaseButton
                           }
@@ -932,6 +1014,24 @@ function scheduledStart(tournament) {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={confirmAction?.type === "release" ? "Release room credentials?" : "Start this tournament now?"}
+        description={confirmAction?.type === "release"
+          ? "The saved room ID and password will become available to joined players."
+          : "Starting the tournament changes its status and begins the match workflow."}
+        confirmLabel={confirmAction?.type === "release" ? "Release Room" : "Start Tournament"}
+        danger={confirmAction?.type === "release"}
+        busy={confirmAction?.type === "release" ? roomReleasing : Boolean(confirmAction?.tournament && busyId === confirmAction.tournament.id)}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          const action = confirmAction;
+          setConfirmAction(null);
+          if (action?.type === "release") releaseRoom();
+          else if (action?.tournament) startTournament(action.tournament);
+        }}
+      />
 
       {cancelTarget && (
         <div style={styles.modalBackdrop}>

@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 export default function AdminHelpInbox({ onBack }) {
   const [tickets, setTickets] = useState([]);
@@ -8,13 +10,40 @@ export default function AdminHelpInbox({ onBack }) {
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const ticketsLoadInFlight = useRef(false);
+
+  useNativeBack(() => {
+    if (showCloseConfirm) {
+      if (closing) return true;
+      setShowCloseConfirm(false);
+      return true;
+    }
+    if (selected) {
+      if (busy) return true;
+      setSelected(null);
+      setMessages([]);
+      setReply("");
+      return true;
+    }
+    return false;
+  }, 100);
 
   async function loadTickets() {
-    const { data, error: loadError } = await supabase.from("support_tickets")
-      .select("*, profiles:user_id(full_name,free_fire_uid)")
-      .order("updated_at", { ascending: false });
-    if (loadError) setError(loadError.message);
-    else setTickets(data || []);
+    if (ticketsLoadInFlight.current) return;
+    ticketsLoadInFlight.current = true;
+    try {
+      const { data, error: loadError } = await supabase.from("support_tickets")
+        .select("*, profiles:user_id(full_name,free_fire_uid)")
+        .order("updated_at", { ascending: false });
+      if (loadError) throw loadError;
+      setTickets(data || []);
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load support requests.");
+    } finally {
+      ticketsLoadInFlight.current = false;
+    }
   }
 
   async function openTicket(ticket) {
@@ -36,29 +65,55 @@ export default function AdminHelpInbox({ onBack }) {
 
   async function sendReply(event) {
     event.preventDefault();
-    if (!selected || !reply.trim()) return;
-    setBusy(true); setError("");
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setError("Please sign in again."); setBusy(false); return; }
-    const { error: sendError } = await supabase.from("support_messages").insert({
-      ticket_id: selected.id, sender_user_id: user.id, sender_role: "ADMIN", message: reply.trim()
-    });
-    if (sendError) setError(sendError.message);
-    else { setReply(""); await openTicket(selected); }
-    setBusy(false);
+    if (!selected || !reply.trim() || busy) return;
+
+    setBusy(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const user = auth?.user;
+      if (!user) throw new Error("Please sign in again.");
+
+      const { error: sendError } = await supabase.from("support_messages").insert({
+        ticket_id: selected.id,
+        sender_user_id: user.id,
+        sender_role: "ADMIN",
+        message: reply.trim(),
+      });
+      if (sendError) throw sendError;
+
+      setReply("");
+      await openTicket(selected);
+    } catch (sendError) {
+      setError(sendError?.message || "Unable to send your reply.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function closeTicket() {
-    if (!selected) return;
-    const { error: closeError } = await supabase.from("support_tickets")
-      .update({ status: "CLOSED" }).eq("id", selected.id);
-    if (closeError) setError(closeError.message);
-    else { setSelected({ ...selected, status: "CLOSED" }); await loadTickets(); }
+    if (!selected || closing) return;
+    setClosing(true);
+    setError("");
+    try {
+      const { error: closeError } = await supabase.from("support_tickets")
+        .update({ status: "CLOSED" }).eq("id", selected.id);
+      if (closeError) throw closeError;
+
+      setSelected({ ...selected, status: "CLOSED" });
+      setShowCloseConfirm(false);
+      await loadTickets();
+    } catch (closeError) {
+      setError(closeError?.message || "Unable to close this support request.");
+    } finally {
+      setClosing(false);
+    }
   }
 
   return (
-    <main style={styles.page}>
-      <header style={styles.header}>
+    <main className="ff-admin-help-inbox" style={styles.page}>
+      <header className="ff-admin-screen-header" style={styles.header}>
         <div><div style={styles.kicker}>ADMIN SUPPORT</div>
           <h1 style={styles.title}>📩 Help Inbox</h1>
           <p style={styles.sub}>User support requests manage করুন এবং reply দিন।</p>
@@ -69,7 +124,7 @@ export default function AdminHelpInbox({ onBack }) {
       {error && <div style={styles.notice}>{error}</div>}
 
       {!selected ? (
-        <section style={styles.list}>
+        <section className="ff-admin-ticket-list" style={styles.list}>
           {!tickets.length && <div style={styles.empty}>No Help Inbox requests yet.</div>}
           {tickets.map((ticket) => (
             <button key={ticket.id} onClick={() => openTicket(ticket)} style={styles.ticket}>
@@ -83,7 +138,7 @@ export default function AdminHelpInbox({ onBack }) {
           ))}
         </section>
       ) : (
-        <section style={styles.chat}>
+        <section className="ff-admin-ticket-chat" style={styles.chat}>
           <div style={styles.chatHead}>
             <div>
               <div style={styles.kicker}>{selected.category}</div>
@@ -107,13 +162,23 @@ export default function AdminHelpInbox({ onBack }) {
             <form onSubmit={sendReply}>
               <textarea value={reply} onChange={(e)=>setReply(e.target.value)} style={styles.textarea} maxLength={2000} placeholder="Reply to user..." />
               <div style={styles.actions}>
-                <button type="button" onClick={closeTicket} style={styles.close}>Close Ticket</button>
+                <button type="button" onClick={() => setShowCloseConfirm(true)} style={styles.close}>Close Ticket</button>
                 <button type="submit" disabled={busy || !reply.trim()} style={styles.primary}>{busy ? "Sending..." : "Send Reply"}</button>
               </div>
             </form>
           )}
         </section>
       )}
+    <ConfirmDialog
+      open={showCloseConfirm}
+      title="Close this support ticket?"
+      description="The conversation will remain available, but the user will no longer be able to reply to this ticket."
+      confirmLabel="Close Ticket"
+      danger
+      busy={closing}
+      onCancel={() => setShowCloseConfirm(false)}
+      onConfirm={closeTicket}
+    />
     </main>
   );
 }

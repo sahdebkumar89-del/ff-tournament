@@ -1,18 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import { useClock } from "../../../hooks/useClock.js";
+
+const EMPTY_RESULTS = [];
+const DHAKA_MATCH_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
 
 export default function MyTournaments() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [now, setNow] = useState(Date.now());
   const [publishedResults, setPublishedResults] = useState({});
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -90,7 +94,7 @@ export default function MyTournaments() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const visibleTournaments = useMemo(() => {
     if (filter === "ALL") return tournaments;
@@ -98,8 +102,8 @@ export default function MyTournaments() {
   }, [tournaments, filter]);
 
   return (
-    <main style={styles.page}>
-      <header style={styles.header}>
+    <main className="my-tournaments-page" style={styles.page}>
+      <header className="ff-my-tournaments-header" style={styles.header}>
         <div>
           <div style={styles.kicker}>YOUR MATCH CENTER</div>
           <h1 style={styles.title}>My Tournaments</h1>
@@ -109,7 +113,7 @@ export default function MyTournaments() {
       </header>
 
       {!loading && !error && tournaments.length > 0 && (
-        <div style={styles.filterBar}>
+        <div className="ff-my-tournaments-filters" style={styles.filterBar}>
           {["ALL", "SOLO", "DUO", "SQUAD"].map((item) => (
             <button
               key={item}
@@ -139,6 +143,9 @@ export default function MyTournaments() {
           <div style={styles.errorIcon}>!</div>
           <h2 style={styles.stateTitle}>Unable to load tournaments</h2>
           <p style={styles.errorText}>{error}</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={styles.retryButton}>
+            Try again
+          </button>
         </section>
       )}
 
@@ -161,7 +168,7 @@ export default function MyTournaments() {
       )}
 
       {!loading && !error && visibleTournaments.length > 0 && (
-        <section style={styles.list}>
+        <section className="ff-my-tournaments-list" style={styles.list}>
           {visibleTournaments.map((item) => {
             const tournament = item.tournaments;
             if (!tournament) return null;
@@ -171,8 +178,7 @@ export default function MyTournaments() {
                 key={item.id}
                 item={item}
                 tournament={tournament}
-                now={now}
-                results={publishedResults[item.tournament_id] || []}
+                results={publishedResults[item.tournament_id] || EMPTY_RESULTS}
               />
             );
           })}
@@ -182,13 +188,13 @@ export default function MyTournaments() {
   );
 }
 
-function TournamentCard({ item, tournament, now, results = [] }) {
+const TournamentCard = React.memo(function TournamentCard({ item, tournament, results = [] }) {
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
   const isCompleted = tournament.status === "COMPLETED";
   const isStarted = tournament.status === "STARTED";
 
   return (
-    <article style={{
+    <article className="ff-my-tournament-card" style={{
       ...styles.card,
       ...(isCancelled ? styles.cancelledCard : {}),
       ...(isStarted ? styles.liveCard : {}),
@@ -206,7 +212,7 @@ function TournamentCard({ item, tournament, now, results = [] }) {
         </span>
       </div>
 
-      <div style={styles.matchHero}>
+      <div className="ff-my-match-hero" style={styles.matchHero}>
         <div>
           <span style={styles.heroLabel}>MATCH TIME</span>
           <strong style={styles.heroTime}>{formatTime(tournament.scheduled_start_time)}</strong>
@@ -215,12 +221,12 @@ function TournamentCard({ item, tournament, now, results = [] }) {
         <div style={styles.countdownBox}>
           <span style={styles.heroLabel}>STATUS</span>
           <strong style={styles.countdownText}>
-            {getMatchTiming(tournament, now)}
+            <MatchTiming tournament={tournament} />
           </strong>
         </div>
       </div>
 
-      <div style={styles.stats}>
+      <div className="ff-my-match-stats" style={styles.stats}>
         <Stat label="ENTRY" value={`৳${Number(item.entry_fee).toFixed(0)}`} />
         <Stat label="1ST PRIZE" value={`৳${Number(item.first_prize).toFixed(0)}`} />
         <Stat label="KILL" value={`৳${Number(item.kill_reward).toFixed(0)}`} />
@@ -269,16 +275,21 @@ function TournamentCard({ item, tournament, now, results = [] }) {
       </div>
     </article>
   );
-}
+});
 
-function Stat({ label, value }) {
+const MatchTiming = React.memo(function MatchTiming({ tournament }) {
+  const now = useClock();
+  return getMatchTiming(tournament, now);
+});
+
+const Stat = React.memo(function Stat({ label, value }) {
   return (
-    <div style={styles.stat}>
+    <div className="ff-my-match-stat" style={styles.stat}>
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
   );
-}
+});
 
 function formatMode(mode) {
   return mode ? mode.charAt(0) + mode.slice(1).toLowerCase() : "Battle Royale";
@@ -347,12 +358,7 @@ function formatTime(value) {
 function formatDate(value) {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00+06:00`);
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 function formatJoinedDate(value) {
@@ -360,12 +366,7 @@ function formatJoinedDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 const styles = {
@@ -396,7 +397,6 @@ const styles = {
   countdownText: { display: "block", marginTop: "5px", color: "#ff9f62", fontSize: "10px", lineHeight: 1.35 },
   stats: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginTop: "11px" },
   stat: { padding: "10px", borderRadius: "11px", background: "#19181c", border: "1px solid #27262a", display: "grid", gap: "4px" },
-  stat: { padding: "10px", borderRadius: "11px", background: "#19181c", border: "1px solid #27262a", display: "grid", gap: "4px" },
   metaList: { marginTop: "11px", borderTop: "1px solid #29272b" },
   metaRow: { display: "flex", justifyContent: "space-between", gap: "12px", padding: "9px 0", borderBottom: "1px solid #29272b", color: "#77747d", fontSize: "10px" },
   resultBox: { marginTop: "12px", padding: "12px", borderRadius: "12px", background: "#1b1715", border: "1px solid #5a3224" },
@@ -410,5 +410,6 @@ const styles = {
   errorIcon: { width: "42px", height: "42px", margin: "0 auto 12px", borderRadius: "50%", background: "#713039", color: "#fecaca", display: "grid", placeItems: "center", fontWeight: "900" },
   stateTitle: { margin: "0 0 7px", fontSize: "19px" },
   stateText: { maxWidth: "430px", margin: "0 auto", color: "#87848b", fontSize: "12px", lineHeight: 1.55 },
+  retryButton: { justifySelf: "center", marginTop: "8px", border: "1px solid #82402f", borderRadius: "9px", padding: "10px 16px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   errorText: { maxWidth: "500px", margin: "0 auto", color: "#fca5a5", fontSize: "12px", lineHeight: 1.55 },
 };

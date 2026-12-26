@@ -1,5 +1,12 @@
 import { supabase } from "../../lib/supabase/client.js";
 
+const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 const TOURNAMENT_SELECT = [
   "id","template_id","slot_id","tournament_date","mode",
   "scheduled_start_time","scheduled_end_time","entry_fee",
@@ -11,10 +18,7 @@ const TOURNAMENT_SELECT = [
 function getDhakaDate(offsetDays = 0) {
   const base = new Date();
   base.setDate(base.getDate() + offsetDays);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(base);
+  return DHAKA_DATE_FORMATTER.format(base);
 }
 
 export async function getTournaments() {

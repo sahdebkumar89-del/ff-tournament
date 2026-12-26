@@ -1,41 +1,73 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useTournaments } from "../../../hooks/useTournaments.js";
+import { refreshTournaments, useTournaments } from "../../../hooks/useTournaments.js";
 import TournamentDetails from "./TournamentDetails.jsx";
+import { useClock } from "../../../hooks/useClock.js";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
+import "./tournamentShowcase.css";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
+const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
-export default function Tournaments() {
-  const { tournaments, loading, error } = useTournaments();
+export default function Tournaments({ userId }) {
   const [selectedTournament, setSelectedTournament] = useState(null);
+  const { tournaments, loading, error } = useTournaments(userId, !selectedTournament);
   const [filter, setFilter] = useState("ALL");
+  const [retryCount, setRetryCount] = useState(0);
   const [now, setNow] = useState(Date.now());
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  useNativeBack(() => {
+    if (!selectedTournament) return false;
+    setSelectedTournament(null);
+    return true;
+  }, 50);
 
-  const filtered = useMemo(() => {
+  useEffect(() => {
+    refreshTournaments(userId);
+  }, [userId, retryCount]);
+
+  useEffect(() => {
+    if (selectedTournament) return undefined;
+
+    const nextBoundary = getNextTournamentBoundary(tournaments, now);
+    if (!Number.isFinite(nextBoundary)) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setNow(Date.now());
+    }, Math.max(0, nextBoundary - Date.now() + 25));
+
+    return () => window.clearTimeout(timer);
+  }, [tournaments, now, selectedTournament]);
+
+  const dateSortedTournaments = useMemo(() => {
     const byMode = filter === "ALL"
       ? tournaments
       : tournaments.filter((tournament) => tournament.mode === filter);
 
     return [...byMode].sort((a, b) => {
-      const aFinished = isFinishedForDisplay(a, now);
-      const bFinished = isFinishedForDisplay(b, now);
-      if (aFinished !== bFinished) return aFinished ? 1 : -1;
-
       const dateCompare = String(a.tournament_date).localeCompare(String(b.tournament_date));
       if (dateCompare !== 0) return dateCompare;
 
       return Number(a.slot_id) - Number(b.slot_id);
     });
-  }, [tournaments, filter, now]);
+  }, [tournaments, filter]);
 
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date());
+  const filtered = useMemo(() => {
+    const active = [];
+    const finished = [];
+
+    for (const tournament of dateSortedTournaments) {
+      (isFinishedForDisplay(tournament, now) ? finished : active).push(tournament);
+    }
+
+    return active.concat(finished);
+  }, [dateSortedTournaments, now]);
+
+  const today = DHAKA_DATE_FORMATTER.format(new Date(now));
 
   const testingTournaments = filtered
     .filter((tournament) => isTestingTournament(tournament))
@@ -65,8 +97,109 @@ export default function Tournaments() {
   }
 
   const renderCard = (tournament) => (
-    <article key={tournament.id} className="tournament-card" style={styles.card}>
-      <div style={styles.cardTop}>
+    <TournamentCard
+      key={tournament.id}
+      tournament={tournament}
+      onSelect={setSelectedTournament}
+      now={now}
+    />
+  );
+
+  return (
+    <main className="tournaments-page ff-tournament-discovery" style={styles.page}>
+      <div style={styles.header}>
+        <div>
+          <div style={styles.kicker}>FREE FIRE • BATTLE ROYALE</div>
+          <h1 style={styles.title}>Tournaments</h1>
+        </div>
+        <span className="ff-showcase-brand">FREE F<span>!</span>RE</span>
+      </div>
+
+      <div className="ff-tournament-filters" style={styles.filters}>
+        {FILTERS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={`tournament-filter ${filter === item ? "is-active" : ""}`}
+            onClick={() => setFilter(item)}
+            style={{ ...styles.filterButton, ...(filter === item ? styles.filterActive : null) }}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {loading && <div style={styles.statusCard}>Loading tournaments...</div>}
+      {error && (
+        <div style={styles.errorCard} role="alert">
+          <p style={{ margin: "0 0 10px" }}>Unable to load tournaments right now. {error?.message || "Please try again."}</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={styles.retryButton}>Try again</button>
+        </div>
+      )}
+
+      {!loading && !error && filtered.length === 0 && (
+        <div style={styles.emptyCard}>
+          <div style={styles.emptyIcon}>◈</div>
+          <h2 style={styles.emptyTitle}>No upcoming tournaments</h2>
+          <p style={styles.emptyText}>New daily Battle Royale slots are generated automatically.</p>
+        </div>
+      )}
+
+      {!loading && !error && filtered.length > 0 && (
+        <>
+          {testingTournaments.length > 0 && (
+            <>
+              <section className="ff-tournament-banner ff-banner-testing" aria-label="Testing tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">⚗</span>
+                <div><h2>TESTING TOURNAMENTS</h2><p>Practice matches • Free entry • No prize</p></div>
+                <span className="ff-banner-accent" aria-hidden="true">FREE</span>
+              </section>
+              <div className="ff-testing-grid" style={styles.testingGrid}>
+                {testingTournaments.map((tournament) => (
+                  <TestingTournamentCard
+                    key={tournament.id}
+                    tournament={tournament}
+                    onSelect={setSelectedTournament}
+                    now={now}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+
+          {upcoming.length > 0 && (
+            <>
+              <section className="ff-tournament-banner ff-banner-real" aria-label="Real tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">🏆</span>
+                <div><h2>REAL TOURNAMENTS</h2><p>Compete for prizes • Prove your skills</p></div>
+                <span className="ff-banner-accent" aria-hidden="true">PRIZE</span>
+              </section>
+              <div className="ff-tournament-list" style={styles.list}>{upcoming.map(renderCard)}</div>
+            </>
+          )}
+
+          {lowerSection.length > 0 && (
+            <>
+              <section className="ff-tournament-banner ff-banner-archive" aria-label="Completed tournaments">
+                <span className="ff-tournament-banner-icon" aria-hidden="true">◈</span>
+                <div><h2>TOURNAMENT ARCHIVE</h2><p>Completed matches • Upcoming registration</p></div>
+              </section>
+              <div className="ff-tournament-list" style={styles.list}>{lowerSection.map(renderCard)}</div>
+            </>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+
+const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect, now }) {
+  const finished = isFinishedForDisplay(tournament, now);
+
+  return (
+    <article className={`tournament-card ff-tournament-card ff-real-card ff-real-${String(tournament.mode || "solo").toLowerCase()}`} style={styles.card}>
+      <TournamentArtwork mode={tournament.mode} variant="real" />
+      <div className="ff-real-card-content" style={styles.cardTop}>
         <div>
           <span style={styles.modeBadge}>{tournament.mode}</span>
           <h2 style={styles.time}>{formatTime(tournament.scheduled_start_time)}</h2>
@@ -90,110 +223,106 @@ export default function Tournaments() {
         </div>
       </div>
 
-      <div style={styles.stats}>
+      <div className="ff-tournament-card-stats" style={styles.stats}>
         <Stat label="ENTRY" value={`৳${Number(tournament.entry_fee).toFixed(0)}`} />
         <Stat label="1ST PRIZE" value={`৳${Number(tournament.first_prize).toFixed(0)}`} />
         <Stat label="KILL" value={`৳${Number(tournament.kill_reward).toFixed(0)}`} />
       </div>
 
-      <div style={styles.countdownRow}>
-        {isFinishedForDisplay(tournament, now) &&
-        Number.isFinite(nextRegistrationOpenTimestamp(tournament)) &&
-        now < nextRegistrationOpenTimestamp(tournament) &&
-        tournament.nextRegistrationTournament?.tournament_date ? (
-          <div style={styles.reRegistrationInfo}>
-            <span style={styles.nextRegistrationDate}>
-              Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
-            </span>
-            <span style={styles.openAgain}>
-              Open Again in {formatCountdown(nextRegistrationOpenTimestamp(tournament) - now)}
-            </span>
-          </div>
-        ) : (
-          <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
-        )}
-      </div>
+      <TournamentCountdown tournament={tournament} />
 
       <button
         type="button"
-        onClick={() => setSelectedTournament(tournament)}
+        onClick={() => onSelect(tournament)}
         style={styles.joinButton}
       >
-        {tournament.status === "REGISTRATION" && !isFinishedForDisplay(tournament, now)
+        {tournament.status === "REGISTRATION" && !finished
           ? "View & Join"
           : "View Tournament"}
       </button>
     </article>
   );
+});
+
+function TournamentArtwork({ mode, variant }) {
+  const artworkId = React.useId().replace(/:/g, "");
+  const palette = mode === "SQUAD"
+    ? { glow: "#4b9cff", deep: "#14294c", accent: "#8dc7ff" }
+    : mode === "DUO"
+      ? { glow: "#ff7a42", deep: "#4b1b25", accent: "#ffc078" }
+      : { glow: "#ffad32", deep: "#54200f", accent: "#ffe0a0" };
 
   return (
-    <main className="tournaments-page" style={styles.page}>
-      <div style={styles.header}>
-        <div>
-          <div style={styles.kicker}>FREE FIRE • BATTLE ROYALE</div>
-          <h1 style={styles.title}>Tournaments</h1>
-        </div>
-        <span style={styles.brBadge}>BR ONLY</span>
-      </div>
-
-      <div style={styles.filters}>
-        {FILTERS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={`tournament-filter ${filter === item ? "is-active" : ""}`}
-            onClick={() => setFilter(item)}
-            style={{ ...styles.filterButton, ...(filter === item ? styles.filterActive : null) }}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      {loading && <div style={styles.statusCard}>Loading tournaments...</div>}
-      {error && <div style={styles.errorCard}>Unable to load tournaments right now. Please refresh once.</div>}
-
-      {!loading && !error && filtered.length === 0 && (
-        <div style={styles.emptyCard}>
-          <div style={styles.emptyIcon}>◈</div>
-          <h2 style={styles.emptyTitle}>No upcoming tournaments</h2>
-          <p style={styles.emptyText}>New daily Battle Royale slots are generated automatically.</p>
-        </div>
-      )}
-
-      {!loading && !error && filtered.length > 0 && (
-        <>
-          {testingTournaments.length > 0 && (
-            <>
-              <h2 style={styles.sectionTitle}>Testing Tournaments</h2>
-              <div style={styles.testingGrid}>
-                {testingTournaments.map((tournament) => renderTestingCard(tournament, now, setSelectedTournament))}
-              </div>
-            </>
-          )}
-
-          {upcoming.length > 0 && (
-            <>
-              <h2 style={styles.sectionTitle}>Upcoming Tournaments</h2>
-              <div style={styles.list}>{upcoming.map(renderCard)}</div>
-            </>
-          )}
-
-          {lowerSection.length > 0 && (
-            <>
-              <h2 style={{ ...styles.sectionTitle, marginTop: "26px" }}>
-                Completed & Next Registration
-              </h2>
-              <div style={styles.list}>{lowerSection.map(renderCard)}</div>
-            </>
-          )}
-        </>
-      )}
-    </main>
+    <div className={`ff-tournament-art ff-art-${variant}`} aria-hidden="true">
+      <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id={`ff-art-bg-${artworkId}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={palette.deep} />
+            <stop offset=".58" stopColor="#17151b" />
+            <stop offset="1" stopColor="#08090d" />
+          </linearGradient>
+          <radialGradient id={`ff-art-glow-${artworkId}`}>
+            <stop offset="0" stopColor={palette.glow} stopOpacity=".72" />
+            <stop offset="1" stopColor={palette.glow} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={`ff-art-metal-${artworkId}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f3d4a2" />
+            <stop offset=".45" stopColor="#8c776c" />
+            <stop offset="1" stopColor="#24232a" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="170" fill={`url(#ff-art-bg-${artworkId})`} />
+        <circle cx="238" cy="54" r="112" fill={`url(#ff-art-glow-${artworkId})`} />
+        <path d="M0 145 75 92l42 30 61-63 55 46 87-52v117H0Z" fill="#080a10" opacity=".72" />
+        <path d="M0 156 91 119l43 24 77-56 46 40 63-31v74H0Z" fill="#11131b" />
+        <path d="M16 20h78M16 27h48M246 18h58M266 25h38" stroke={palette.accent} strokeOpacity=".55" strokeWidth="2" />
+        <g transform="translate(185 5)">
+          <path d="M35 28 58 9l26 9 9 24-14 16-35-2-18-13Z" fill={`url(#ff-art-metal-${artworkId})`} />
+          <path d="m31 24 27-17 31 9-4 10-27-6-20 17Z" fill="#17181f" stroke={palette.accent} strokeWidth="2" />
+          <path d="M43 49 78 48l25 24 12 54-26 14-25-38-17 39-31-7 14-58Z" fill="#262832" stroke="#77717a" strokeWidth="2" />
+          <path d="m50 57 24 1 14 36-22 17-25-22Z" fill="#11141c" />
+          <path d="m31 71-18 37 9 8 27-29M91 72l22 29-8 10-25-23" fill="#34333b" stroke="#8a817a" strokeWidth="4" />
+          <path d="m45 131-9 31h21l16-30m10-1 10 31h21l-17-36" fill="#171921" />
+          <path d="m58 35 24 2-5 9-22-2Z" fill={palette.accent} />
+          <path d="M17 117h88" stroke={palette.glow} strokeWidth="3" strokeOpacity=".8" />
+        </g>
+        <path d="M0 160h320" stroke={palette.accent} strokeOpacity=".4" />
+        <text x="16" y="112" fill="#fff" fontSize="12" fontWeight="900" letterSpacing="2">BATTLE</text>
+        <text x="16" y="129" fill={palette.accent} fontSize="12" fontWeight="900" letterSpacing="2">ARENA</text>
+      </svg>
+    </div>
   );
 }
 
-function renderTestingCard(tournament, now, onSelect) {
+const TournamentCountdown = React.memo(function TournamentCountdown({ tournament }) {
+  const now = useClock();
+  const nextOpen = nextRegistrationOpenTimestamp(tournament);
+  const finished = isFinishedForDisplay(tournament, now);
+  const showNextRegistration =
+    finished &&
+    Number.isFinite(nextOpen) &&
+    now < nextOpen &&
+    tournament.nextRegistrationTournament?.tournament_date;
+
+  return (
+    <div style={styles.countdownRow}>
+      {showNextRegistration ? (
+        <div style={styles.reRegistrationInfo}>
+          <span style={styles.nextRegistrationDate}>
+            Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
+          </span>
+          <span style={styles.openAgain}>
+            Open Again in {formatCountdown(nextOpen - now)}
+          </span>
+        </div>
+      ) : (
+        <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
+      )}
+    </div>
+  );
+});
+
+const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect, now }) {
   const finished = isFinishedForDisplay(tournament, now);
   const playerCount = Number(tournament.playerCount ?? 0);
   const teamCount = Number(tournament.teamCount ?? 0);
@@ -205,16 +334,17 @@ function renderTestingCard(tournament, now, onSelect) {
   const isFull = maxCount > 0 && currentCount >= maxCount;
 
   return (
-    <article key={tournament.id} style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
-      <span style={styles.testingBadge}>TEST</span>
-      <span style={styles.testingMode}>{tournament.mode}</span>
-      <strong style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
-      <span style={styles.testingDate}>{formatDateDDMMYYYY(tournament.tournament_date)}</span>
-      <span style={styles.testingFree}>FREE ENTRY</span>
-      <span style={styles.testingNoPrize}>NO PRIZE</span>
-      <span style={styles.testingStatus}>{displayStatus(tournament, now)}</span>
+    <article className={`ff-testing-card ff-testing-${String(tournament.mode || "solo").toLowerCase()}`} style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
+      <TournamentArtwork mode={tournament.mode} variant="testing" />
+      <span className="ff-testing-badge" style={styles.testingBadge}>TEST</span>
+      <span className="ff-testing-mode" style={styles.testingMode}>{tournament.mode}</span>
+      <strong className="ff-testing-time" style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
+      <span className="ff-testing-date" style={styles.testingDate}>{formatDateDDMMYYYY(tournament.tournament_date)}</span>
+      <span className="ff-testing-free" style={styles.testingFree}>FREE ENTRY</span>
+      <span className="ff-testing-no-prize" style={styles.testingNoPrize}>NO PRIZE</span>
+      <span className="ff-testing-status" style={styles.testingStatus}>{displayStatus(tournament, now)}</span>
 
-      <div style={styles.testingCapacity}>
+      <div className="ff-testing-capacity" style={styles.testingCapacity}>
         <strong>{currentCount} / {maxCount}</strong>
         <span>{isTeamMode ? "Teams" : "Players"}</span>
       </div>
@@ -233,6 +363,31 @@ function renderTestingCard(tournament, now, onSelect) {
       </button>
     </article>
   );
+});
+function getNextTournamentBoundary(tournaments, now) {
+  let nextBoundary = Number.POSITIVE_INFINITY;
+
+  for (const tournament of tournaments || []) {
+    const end = tournamentEndTimestamp(tournament);
+    if (Number.isFinite(end) && end > now) {
+      nextBoundary = Math.min(nextBoundary, end);
+    }
+
+    const nextOpen = nextRegistrationOpenTimestamp(tournament);
+    if (Number.isFinite(nextOpen) && nextOpen > now) {
+      nextBoundary = Math.min(nextBoundary, nextOpen);
+    }
+  }
+
+  const dhakaToday = DHAKA_DATE_FORMATTER.format(new Date(now));
+  const nextDhakaMidnight =
+    new Date(`${dhakaToday}T00:00:00+06:00`).getTime() + 24 * 60 * 60 * 1000;
+
+  if (nextDhakaMidnight > now) {
+    nextBoundary = Math.min(nextBoundary, nextDhakaMidnight);
+  }
+
+  return nextBoundary;
 }
 
 function isTestingTournament(tournament) {
@@ -240,9 +395,9 @@ function isTestingTournament(tournament) {
   return slotId >= 31 && slotId <= 33;
 }
 
-function Stat({ label, value }) {
-  return <div style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
-}
+const Stat = React.memo(function Stat({ label, value }) {
+  return <div className="ff-tournament-stat" style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
+});
 
 function tournamentStartTimestamp(tournament) {
   if (!tournament?.tournament_date || !tournament?.scheduled_start_time) return Number.POSITIVE_INFINITY;
@@ -429,6 +584,7 @@ const styles = {
   openAgain: { color: "#ffad68", fontWeight: "800", textAlign: "right" },
   joinButton: { width: "100%", marginTop: "13px", padding: "12px", border: "none", borderRadius: "11px", background: "linear-gradient(135deg, #ff9a3d 0%, #ff7130 48%, #d83d31 100%)", color: "#fff", fontWeight: "900", boxShadow: "0 8px 22px rgba(235,72,42,.20)" },
   statusCard: { padding: "16px", borderRadius: "15px", background: "#121216", border: "1px solid #29272b", color: "#8f8c93", fontSize: "12px" },
+  retryButton: { border: "1px solid #82402f", borderRadius: "9px", padding: "9px 14px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   errorCard: { padding: "16px", borderRadius: "15px", background: "#2b1518", border: "1px solid #713038", color: "#ffaaa8", fontSize: "12px" },
   emptyCard: { padding: "35px 20px", borderRadius: "19px", background: "#121216", border: "1px solid #29272b", textAlign: "center" },
   emptyIcon: { color: "#ff7130", fontSize: "31px", marginBottom: "9px" },

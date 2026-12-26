@@ -1,26 +1,31 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
+import { useClock } from "../../../hooks/useClock.js";
 
 export default function Room() {
   const [matches, setMatches] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const now = useClock();
+  const requestInFlight = useRef(false);
 
-  async function loadRoomData() {
-    const { data: authData } = await supabase.auth.getUser();
+  async function loadRoomData(showLoading = false) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    if (showLoading) setLoading(true);
+    setMessage("");
+    try {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
     const userId = authData?.user?.id;
 
     if (!userId) {
       setMatches([]);
       setRooms([]);
-      setLoading(false);
       return;
     }
-
-    setLoading(true);
-    setMessage("");
 
     const { data: joined, error: joinedError } = await supabase
       .from("tournament_participants")
@@ -41,9 +46,6 @@ export default function Room() {
 
     if (joinedError) {
       setMessage(joinedError.message);
-      setMatches([]);
-      setRooms([]);
-      setLoading(false);
       return;
     }
 
@@ -75,24 +77,26 @@ export default function Room() {
 
       if (roomError) {
         setMessage(roomError.message);
-      } else {
-        roomRows = roomData || [];
+        return;
       }
+      roomRows = roomData || [];
     }
 
     setMatches(joinedMatches);
     setRooms(roomRows);
-    setLoading(false);
+    } catch (err) {
+      setMessage(err?.message || "Unable to load room information. Please try again.");
+    } finally {
+      requestInFlight.current = false;
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    loadRoomData();
+    loadRoomData(true);
     const interval = window.setInterval(loadRoomData, 15000);
-    const clock = window.setInterval(() => setNow(Date.now()), 1000);
-
     return () => {
       window.clearInterval(interval);
-      window.clearInterval(clock);
     };
   }, []);
 
@@ -117,7 +121,12 @@ export default function Room() {
         <span style={styles.headerBadge}>🔒</span>
       </div>
 
-      {message && <div style={styles.message}>{message}</div>}
+      {message && (
+        <div style={styles.message} role="alert" aria-live="polite">
+          <span>{message}</span>
+          <button type="button" onClick={() => loadRoomData(true)} style={styles.retryButton}>Retry</button>
+        </div>
+      )}
 
       {loading ? (
         <div style={styles.empty}>Loading your match rooms...</div>
@@ -140,7 +149,7 @@ export default function Room() {
             const releaseRemaining = releaseAt - now;
 
             return (
-              <article key={tournament.id} style={styles.card}>
+              <article key={tournament.id} className="room-match-card" style={styles.card}>
                 <div style={styles.cardTop}>
                   <div>
                     <span style={styles.mode}>{tournament.mode}</span>
@@ -153,13 +162,13 @@ export default function Room() {
                   </span>
                 </div>
 
-                <div style={styles.meta}>
+                <div className="room-match-meta" style={styles.meta}>
                   <span>Match {formatTime(tournament.scheduled_start_time)}</span>
                   <span>Release 10 min before</span>
                 </div>
 
                 {released ? (
-                  <div style={styles.credentials}>
+                  <div className="room-credentials" style={styles.credentials}>
                     <Credential label="ROOM ID" value={room.room_id} />
                     <Credential label="PASSWORD" value={room.room_password} />
                     <div style={styles.releasedNote}>
@@ -167,7 +176,7 @@ export default function Room() {
                     </div>
                   </div>
                 ) : room ? (
-                  <div style={styles.locked}>
+                  <div className="room-locked" style={styles.locked}>
                     <div style={styles.lockedIcon}>🔐</div>
                     <div>
                       <strong style={styles.lockedTitle}>Room locked</strong>
@@ -197,7 +206,7 @@ export default function Room() {
         </div>
       )}
 
-      <section style={styles.securityCard}>
+      <section className="room-security-card" style={styles.securityCard}>
         <div style={styles.securityTitle}>SECURITY</div>
         <p style={styles.securityText}>
           Room ID and password are returned only when the database confirms
@@ -215,13 +224,7 @@ function Credential({ label, value }) {
         <div style={styles.credentialLabel}>{label}</div>
         <strong style={styles.credentialValue}>{value}</strong>
       </div>
-      <button
-        type="button"
-        style={styles.copyButton}
-        onClick={() => navigator.clipboard?.writeText(value)}
-      >
-        Copy
-      </button>
+      <CopyButton value={value} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" />
     </div>
   );
 }
@@ -318,6 +321,7 @@ const styles = {
     border: "1px solid #5a2a20",
     fontSize: "18px",
   },
+  retryButton: { marginTop: "9px", border: "1px solid #82402f", borderRadius: "8px", padding: "8px 12px", background: "#3a201b", color: "#ffb17b", fontSize: "10px", fontWeight: "900", cursor: "pointer" },
   message: {
     padding: "12px",
     marginBottom: "14px",

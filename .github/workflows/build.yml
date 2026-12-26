@@ -2,7 +2,9 @@ name: Build FF Tournament
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - premium-ui-redesign
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,10 +19,10 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Production build
         run: npm run build

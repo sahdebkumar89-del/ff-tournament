@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useAuthContext } from "../../../app/providers/AuthProvider.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
+import AppPreferences from "../../../components/common/AppPreferences.jsx";
+import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 export default function Profile() {
   const { user } = useAuthContext();
@@ -15,6 +19,27 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useNativeBack(() => {
+    if (showSignOutConfirm) {
+      if (signingOut) return true;
+      setShowSignOutConfirm(false);
+      return true;
+    }
+    if (editingPersonal) {
+      cancelPersonalEdit();
+      clearStatus();
+      return true;
+    }
+    if (editingGameIdentity) {
+      cancelGameIdentityEdit();
+      clearStatus();
+      return true;
+    }
+    return false;
+  }, 50);
 
   useEffect(() => {
     let active = true;
@@ -150,9 +175,14 @@ export default function Profile() {
     setSaving(false);
   }
 
+  const closeSignOutConfirm = useCallback(() => setShowSignOutConfirm(false), []);
+
   async function signOut() {
+    setSigningOut(true);
     const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+    setSigningOut(false);
     if (signOutError) setError(signOutError.message);
+    else setShowSignOutConfirm(false);
   }
 
   const displayName = profile?.full_name || (user?.email ? user.email.split("@")[0] : "Player");
@@ -160,26 +190,35 @@ export default function Profile() {
   return (
     <main className="profile-page" style={styles.page}>
       <div style={styles.header}>
-        <div><div style={styles.smallText}>ACCOUNT</div><h1 style={styles.title}>My Profile</h1></div>
-        <span style={styles.badge}>BR ONLY</span>
+        <div>
+          {(editingPersonal || editingGameIdentity) && (
+            <button type="button" className="profile-subpage-back" onClick={() => { cancelPersonalEdit(); cancelGameIdentityEdit(); clearStatus(); }}>← Back to Profile</button>
+          )}
+          <div style={styles.smallText}>ACCOUNT</div>
+          <h1 style={styles.title}>{editingPersonal ? "Personal Information" : editingGameIdentity ? "Free Fire Identity" : "My Profile"}</h1>
+        </div>
+        {!editingPersonal && !editingGameIdentity && <span style={styles.badge}>BR ONLY</span>}
       </div>
 
-      {loading ? <section style={styles.card}><p style={styles.muted}>Loading profile...</p></section> : <>
-        <section style={styles.profileCard}>
+      {loading ? <section className="ff-profile-settings-card" style={styles.card}><p style={styles.muted}>Loading profile...</p></section> : <>
+        {!editingPersonal && !editingGameIdentity && <section className="ff-profile-identity-card" style={styles.profileCard}>
           <div style={styles.avatar}>{displayName.slice(0,1).toUpperCase()}</div>
           <h2 style={styles.name}>{displayName}</h2>
           <p style={styles.email}>{user?.email || "No email available"}</p>
           {profile?.free_fire_uid && <p style={styles.gameIdentity}>{profile.free_fire_ign || "Free Fire Player"} · UID {profile.free_fire_uid}</p>}
-        </section>
+        </section>}
 
         {message && <div style={styles.success}>{message}</div>}
         {error && <div style={styles.error}>{error}</div>}
 
-        <section style={styles.card}>
+        {(editingPersonal || !editingGameIdentity) && <section className={editingPersonal ? "ff-profile-personal-card profile-feature-screen" : "ff-profile-personal-card"} style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Personal Information</h2>
             {!editingPersonal && (
-              <button type="button" onClick={startPersonalEdit} style={styles.editButton}>Edit</button>
+              <button type="button" onClick={startPersonalEdit} className="profile-edit-control" aria-label="Edit personal information">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.12 2.12 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>
+                  <span>Edit</span>
+                </button>
             )}
           </div>
 
@@ -194,19 +233,22 @@ export default function Profile() {
             </label>
             <div style={styles.buttonRow}>
               <button type="button" disabled={saving} onClick={savePersonalProfile} style={styles.primaryButton}>{saving ? "Saving..." : "Save Changes"}</button>
-              <button type="button" disabled={saving} onClick={cancelPersonalEdit} style={styles.secondaryButton}>Cancel</button>
+              <button type="button" disabled={saving} onClick={() => { cancelPersonalEdit(); clearStatus(); }} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
             </div>
           </> : <>
             <div style={styles.row}><span>Full Name</span><strong>{profile?.full_name || "Not set"}</strong></div>
             <div style={styles.row}><span>Phone</span><strong>{profile?.phone || "Not set"}</strong></div>
           </>}
-        </section>
+        </section>}
 
-        <section style={styles.card}>
+        {(editingGameIdentity || !editingPersonal) && <section className={editingGameIdentity ? "ff-profile-game-card profile-feature-screen" : "ff-profile-game-card"} style={styles.card}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Free Fire Identity</h2>
             {!editingGameIdentity && (
-              <button type="button" onClick={startGameIdentityEdit} style={styles.editButton}>Edit</button>
+              <button type="button" onClick={startGameIdentityEdit} className="profile-edit-control" aria-label="Edit Free Fire identity">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.12 2.12 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>
+                  <span>Edit</span>
+                </button>
             )}
           </div>
 
@@ -220,22 +262,34 @@ export default function Profile() {
             <p style={styles.hint}>Use the UID and IGN of the Free Fire account you actually play with. The UID is unique and is used to identify your tournament player identity.</p>
             <div style={styles.buttonRow}>
               <button type="button" disabled={saving} onClick={saveGameIdentity} style={styles.primaryButton}>{saving ? "Saving..." : "Save Game Identity"}</button>
-              <button type="button" disabled={saving} onClick={cancelGameIdentityEdit} style={styles.secondaryButton}>Cancel</button>
+              <button type="button" disabled={saving} onClick={() => { cancelGameIdentityEdit(); clearStatus(); }} className="profile-secondary-action" style={styles.secondaryButton}>Cancel</button>
             </div>
           </> : <>
-            <div style={styles.row}><span>Free Fire UID</span><strong>{profile?.free_fire_uid || "Not set"}</strong></div>
+            <div style={styles.row}><span>Free Fire UID</span><span className="ff-profile-value-action"><strong>{profile?.free_fire_uid || "Not set"}</strong>{profile?.free_fire_uid && <CopyButton value={profile.free_fire_uid} label="Copy UID" copiedLabel="Copied" className="ff-copy-button-compact" />}</span></div>
             <div style={styles.row}><span>In-Game Name</span><strong>{profile?.free_fire_ign || "Not set"}</strong></div>
           </>}
-        </section>
+        </section>}
 
-        <section style={styles.card}>
+        {!editingPersonal && !editingGameIdentity && <AppPreferences />}
+
+        {!editingPersonal && !editingGameIdentity && <section style={styles.card}>
           <h2 style={styles.sectionTitle}>Account</h2>
           <div style={styles.row}><span>Game Mode</span><strong>Battle Royale</strong></div>
           <div style={styles.row}><span>Role</span><strong>{profile?.role || "USER"}</strong></div>
           <div style={styles.row}><span>Account Status</span><strong style={styles.active}>Active</strong></div>
-          <button type="button" className="profile-signout" onClick={signOut} style={styles.logoutButton}>Sign Out</button>
-        </section>
+          <button type="button" className="profile-signout" onClick={() => setShowSignOutConfirm(true)} style={styles.logoutButton}>Sign Out</button>
+        </section>}
       </>}
+      <ConfirmDialog
+        open={showSignOutConfirm}
+        title="Sign out of FF Tournament?"
+        description="You can sign back in at any time. Your tournament entries and wallet records will remain unchanged."
+        confirmLabel="Sign Out"
+        onConfirm={signOut}
+        onCancel={closeSignOutConfirm}
+        busy={signingOut}
+        danger
+      />
     </main>
   );
 }

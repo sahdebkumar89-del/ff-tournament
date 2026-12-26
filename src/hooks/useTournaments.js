@@ -1,52 +1,112 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { getTournaments } from "../services/tournaments/tournamentService.js";
 
-export function useTournaments() {
-  const [tournaments, setTournaments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+// Each account gets one shared fetch stream across its active screens.
+const stores = new Map();
+const noopSubscribe = () => () => {};
 
-  useEffect(() => {
-    let active = true;
+function createTournamentStore() {
+  let snapshot = {
+    tournaments: [],
+    loading: true,
+    error: null,
+  };
 
-    async function loadTournaments() {
-      try {
-        setLoading(true);
-        setError(null);
+  let inFlightRequest = null;
+  let refreshTimer = null;
+  const subscribers = new Set();
 
-        const data = await getTournaments();
+  function publish(nextState) {
+    snapshot = { ...snapshot, ...nextState };
+    subscribers.forEach((subscriber) => subscriber());
+  }
 
-        if (active) {
-          setTournaments(data);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+  function loadTournaments() {
+    if (inFlightRequest) return inFlightRequest;
+
+    if (snapshot.tournaments.length === 0 || snapshot.error) {
+      publish({
+        loading: snapshot.tournaments.length === 0,
+        error: null,
+      });
+    }
+
+    const request = Promise.resolve()
+      .then(() => getTournaments())
+      .then((tournaments) => {
+        publish({
+          tournaments,
+          loading: false,
+          error: null,
+        });
+      })
+      .catch((error) => {
+        publish({
+          loading: false,
+          error,
+        });
+      })
+      .finally(() => {
+        inFlightRequest = null;
+      });
+
+    inFlightRequest = request;
+    return request;
+  }
+
+  function subscribe(subscriber) {
+    subscribers.add(subscriber);
+
+    if (subscribers.size === 1) {
+      loadTournaments();
+
+      if (typeof window !== "undefined") {
+        refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
+        window.addEventListener("tournament:joined", loadTournaments);
       }
     }
 
-    loadTournaments();
-
-    const refreshTimer = window.setInterval(loadTournaments, 60 * 1000);
-    const handleTournamentJoined = () => loadTournaments();
-
-    window.addEventListener("tournament:joined", handleTournamentJoined);
-
     return () => {
-      active = false;
-      window.clearInterval(refreshTimer);
-      window.removeEventListener("tournament:joined", handleTournamentJoined);
-    };
-  }, []);
+      subscribers.delete(subscriber);
 
-  return {
-    tournaments,
-    loading,
-    error,
-  };
+      if (subscribers.size === 0 && typeof window !== "undefined") {
+        if (refreshTimer !== null) {
+          window.clearInterval(refreshTimer);
+          refreshTimer = null;
+        }
+
+        window.removeEventListener("tournament:joined", loadTournaments);
+      }
+    };
+  }
+
+  function getSnapshot() {
+    return snapshot;
+  }
+
+  return { subscribe, getSnapshot, loadTournaments };
+}
+
+function getTournamentStore(userId) {
+  const key = userId ?? "__anonymous__";
+
+  if (!stores.has(key)) {
+    stores.set(key, createTournamentStore());
+  }
+
+  return stores.get(key);
+}
+
+export function useTournaments(userId, enabled = true) {
+  const store = getTournamentStore(userId);
+
+  return useSyncExternalStore(
+    enabled ? store.subscribe : noopSubscribe,
+    store.getSnapshot,
+    store.getSnapshot
+  );
+}
+
+export function refreshTournaments(userId) {
+  return getTournamentStore(userId).loadTournaments();
 }
