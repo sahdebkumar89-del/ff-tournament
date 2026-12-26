@@ -2316,8 +2316,14 @@ input, select, textarea { color-scheme: dark; }
 .ff-help-message-list{gap:10px!important;overscroll-behavior:contain}
 .ff-help-ticket-list>button{border:1px solid rgba(255,255,255,.085)!important;border-radius:15px!important;background:linear-gradient(120deg,#1d202b,#12151d)!important}
 .ff-wallet-balance-card{position:relative;overflow:hidden;padding:22px!important;border:1px solid rgba(255,166,79,.25)!important;border-radius:21px!important;background:radial-gradient(circle at 90% 0,rgba(255,177,80,.2),transparent 42%),linear-gradient(125deg,#302018,#1b1720 52%,#11141d)!important;box-shadow:0 18px 40px rgba(0,0,0,.25)}
-.ff-wallet-balance-card [style*="balance"]{color:#fff!important;font-size:clamp(28px,7vw,36px)!important;font-weight:1000!important}
+.ff-wallet-balance-amount{color:#fff!important;font-size:clamp(28px,7vw,36px)!important;font-weight:1000!important;letter-spacing:-1px!important}
 .ff-wallet-request-card,.ff-wallet-security-card,.ff-profile-identity-card,.ff-profile-settings-card{padding:16px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:18px!important;background:linear-gradient(145deg,#1d202b,#11141c)!important}
 .ff-wallet-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
 .ff-admin-saved-results>article{padding:14px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:15px!important;background:linear-gradient(135deg,#1c202b,#12151d)!important}
 @media(max-width:520px){.ff-my-tournament-card{padding:13px!important}.ff-wallet-balance-card{padding:18px!important}.ff-wallet-request-card,.ff-wallet-security-card,.ff-profile-identity-card,.ff-profile-settings-card{padding:13px!important}.ff-my-match-stats{gap:6px!important}.ff-my-tournaments-filters button{min-height:36px!important}}
+
+.ff-profile-personal-card,.ff-profile-game-card{padding:16px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:18px!important;background:linear-gradient(145deg,#1d202b,#11141c)!important}
+.ff-my-match-stat{min-width:0;padding:10px 8px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important}
+.ff-my-match-stat strong{color:#ffd18a!important;font-weight:950!important}
+.ff-notification-item.is-unread{border-color:rgba(255,160,76,.28)!important;background:linear-gradient(135deg,#241b1a,#12151d)!important}
+@media(max-width:520px){.ff-profile-personal-card,.ff-profile-game-card{padding:13px!important}.ff-my-match-stat{padding:8px 6px!important}}
