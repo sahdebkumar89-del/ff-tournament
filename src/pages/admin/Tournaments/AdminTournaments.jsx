@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import AdminWallet from "../Wallet/AdminWallet.jsx";
 import AdminResults from "../Results/AdminResults.jsx";
 import AdminNotifications from "../Notifications/AdminNotifications.jsx";
@@ -23,6 +23,7 @@ function dhakaDate(offsetDays = 0) {
 
 export default function AdminTournaments({ onBack }) {
   const [tournaments, setTournaments] = useState([]);
+  const hasLoadedRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
@@ -97,7 +98,7 @@ export default function AdminTournaments({ onBack }) {
 
 
   async function loadTournaments() {
-    setLoading(true);
+    if (!hasLoadedRef.current) setLoading(true);
     setMessage("");
 
     const today = dhakaDate(0);
@@ -143,6 +144,7 @@ export default function AdminTournaments({ onBack }) {
           setMessage(countError.message);
           setTournaments([]);
           setLoading(false);
+          hasLoadedRef.current = true;
           return;
         }
 
@@ -177,6 +179,7 @@ export default function AdminTournaments({ onBack }) {
     }
 
     setLoading(false);
+    hasLoadedRef.current = true;
   }
 
   useEffect(() => {
