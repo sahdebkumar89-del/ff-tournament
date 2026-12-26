@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuthContext } from "../../../app/providers/AuthProvider.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
 
 export default function Profile() {
   const { user } = useAuthContext();
@@ -223,7 +224,7 @@ export default function Profile() {
               <button type="button" disabled={saving} onClick={cancelGameIdentityEdit} style={styles.secondaryButton}>Cancel</button>
             </div>
           </> : <>
-            <div style={styles.row}><span>Free Fire UID</span><strong>{profile?.free_fire_uid || "Not set"}</strong></div>
+            <div style={styles.row}><span>Free Fire UID</span><span className="ff-profile-value-action"><strong>{profile?.free_fire_uid || "Not set"}</strong>{profile?.free_fire_uid && <CopyButton value={profile.free_fire_uid} label="Copy UID" copiedLabel="Copied" className="ff-copy-button-compact" />}</span></div>
             <div style={styles.row}><span>In-Game Name</span><strong>{profile?.free_fire_ign || "Not set"}</strong></div>
           </>}
         </section>
