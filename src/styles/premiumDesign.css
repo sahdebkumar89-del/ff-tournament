@@ -2380,3 +2380,17 @@ input, select, textarea { color-scheme: dark; }
   .ff-bottom-nav .ff-nav-label { font-size: 9px !important; }
   .ff-profile-value-action { gap: 5px; }
 }
+
+
+/* Shared tactile controls and admin data utilities. */
+.ff-admin-copy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ff-admin-copy-row > span { min-width: 0; overflow-wrap: anywhere; }
+button:not(:disabled) { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed !important; opacity: .56; filter: saturate(.65); }
+input, select, textarea { transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: rgba(255, 160, 92, .34) !important; }
+input:focus, select:focus, textarea:focus { border-color: rgba(255, 153, 75, .72) !important; box-shadow: 0 0 0 3px rgba(255, 138, 36, .11) !important; outline: none; }
+button { transition: filter .16s ease, transform .16s ease, border-color .16s ease, background .16s ease; }
+button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+button:focus-visible { outline: 2px solid var(--ff-gold) !important; outline-offset: 3px; }
+::placeholder { color: #777985; opacity: 1; }
