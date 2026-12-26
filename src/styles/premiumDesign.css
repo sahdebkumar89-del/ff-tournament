@@ -2216,8 +2216,8 @@ input, select, textarea { color-scheme: dark; }
 /* Premium home dashboard and tournament discovery */
 .ff-home-dashboard{display:grid;gap:18px}
 .ff-home-dashboard>.ff-home-wallet-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:116px;padding:22px!important;border:1px solid rgba(255,166,79,.3)!important;border-radius:22px!important;background:radial-gradient(circle at 90% 10%,rgba(255,177,80,.2),transparent 38%),linear-gradient(120deg,#302018,#1b1720 48%,#11141d)!important;box-shadow:0 20px 44px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.07)}
-.ff-home-wallet-card [style*="WALLET BALANCE"]{color:#ffc47c!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.6px!important}
-.ff-home-wallet-card [style*="balance"]{color:#fff!important;font-size:clamp(27px,7vw,36px)!important;font-weight:1000!important;letter-spacing:-1.1px;text-shadow:0 5px 24px rgba(255,161,77,.18)}
+.ff-home-wallet-kicker{color:#ffc47c!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.6px!important}
+.ff-home-balance{color:#fff!important;font-size:clamp(27px,7vw,36px)!important;font-weight:1000!important;letter-spacing:-1.1px;text-shadow:0 5px 24px rgba(255,161,77,.18)}
 .ff-home-wallet-card button{min-width:88px;min-height:42px!important;border:1px solid rgba(255,192,125,.28)!important;border-radius:12px!important;background:linear-gradient(135deg,#ffb34d,#ff7a32)!important;color:#241207!important;font-size:11px!important;font-weight:950!important}
 .ff-home-section{min-width:0;padding:18px!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:21px!important;background:linear-gradient(145deg,rgba(27,30,42,.96),rgba(14,16,24,.98))!important;box-shadow:0 15px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)}
 .ff-home-section .ff-home-mode-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;margin-top:14px}
@@ -2226,11 +2226,13 @@ input, select, textarea { color-scheme: dark; }
 .ff-home-match-duo:before{background:linear-gradient(90deg,#a78bfa,transparent)}
 .ff-home-match-squad:before{background:linear-gradient(90deg,#38bdf8,transparent)}
 .ff-home-match-card>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.ff-home-match-card [style*="Entry"],.ff-home-match-card [style*="Prize"]{margin-top:8px;color:#a6a9b6!important;font-size:10px!important}
-.ff-home-match-card [style*="Entry"] strong,.ff-home-match-card [style*="Prize"] strong{color:#ffd18a!important;font-weight:950!important}
+.ff-home-match-meta{margin-top:8px;color:#a6a9b6!important;font-size:10px!important}
+.ff-home-match-meta strong{color:#ffd18a!important;font-weight:950!important}
+.ff-home-match-time{margin-top:12px;color:#fff!important;font-size:clamp(22px,5vw,27px)!important;font-weight:1000!important;letter-spacing:-.6px}
+.ff-home-countdown{margin-top:10px;color:#ffc16a!important;font-size:10px!important;font-weight:900!important}
 .ff-home-match-card button{width:100%;min-height:39px!important;margin-top:auto;padding:9px 6px!important;border-radius:10px!important;background:linear-gradient(110deg,#ffad4d,#ff7130)!important;color:#201006!important;font-size:10px!important;font-weight:950!important}
 .ff-home-section h2{color:#f7f7fb!important;font-size:clamp(17px,4vw,21px)!important;line-height:1.25}
-.ff-home-section [style*="UP NEXT"],.ff-home-section [style*="LIVE NOW"]{color:#ffb56b!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.5px!important}
+.ff-home-section-kicker{color:#ffb56b!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.5px!important}
 .ff-home-live-section{border-color:rgba(52,211,153,.18)!important}
 .ff-home-live-section article{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px!important;border:1px solid rgba(52,211,153,.2)!important;border-radius:16px!important;background:linear-gradient(120deg,rgba(19,63,49,.42),rgba(17,22,30,.95))!important}
 .ff-home-live-section article h3{color:#fff!important;font-size:16px!important}
@@ -2292,3 +2294,9 @@ input, select, textarea { color-scheme: dark; }
 .ff-help-rules-row>span:last-child{color:#d6d5dc!important;font-size:10px!important;line-height:1.65!important}
 .ff-help-rules-footer{margin-top:14px!important;padding:13px!important;border:1px solid rgba(255,255,255,.07);border-radius:13px!important;background:rgba(255,255,255,.025)!important;color:#9b9daa!important;font-size:9px!important;line-height:1.65!important}
 @media(max-width:520px){.ff-leaderboard-card{padding:14px!important}.ff-leaderboard-row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px!important;padding:11px 9px!important}.ff-help-rules-card{padding:14px!important}.ff-help-rules-row{grid-template-columns:82px minmax(0,1fr)!important;gap:9px!important}}
+
+/* Explicit tournament statistic hooks; avoid depending on inline style serialization. */
+.ff-tournament-stat{min-width:0;padding:11px 9px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important}
+.ff-tournament-stat span{color:#9295a4!important;font-size:8px!important;font-weight:850!important;letter-spacing:.6px!important}
+.ff-tournament-stat strong{color:#ffd18a!important;font-size:14px!important;font-weight:950!important}
+@media(max-width:380px){.ff-tournament-stat{padding:9px 6px!important}.ff-tournament-stat strong{font-size:12px!important}}
