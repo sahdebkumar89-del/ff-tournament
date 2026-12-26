@@ -2268,3 +2268,27 @@ input, select, textarea { color-scheme: dark; }
 .ff-admin .ff-admin-room-panel{margin-top:12px!important;padding:15px!important;border:1px solid rgba(255,171,83,.2)!important;border-radius:15px!important;background:linear-gradient(145deg,#2a211e,#141720)!important}
 @media(max-width:620px){.ff-home-dashboard{gap:13px}.ff-home-dashboard>.ff-home-wallet-card{min-height:102px;padding:17px!important}.ff-home-section{padding:14px!important;border-radius:17px!important}.ff-home-section .ff-home-mode-grid{gap:7px!important}.ff-home-match-card{min-height:190px;padding:10px 8px!important;border-radius:14px!important}.ff-home-live-section article{align-items:stretch;flex-direction:column}.ff-home-live-section article button{width:100%}.ff-tournament-card{padding:14px!important}.ff-testing-grid{gap:7px!important}.ff-testing-card{padding:11px 7px!important}}
 @media(max-width:380px){.ff-home-section .ff-home-mode-grid{grid-template-columns:1fr}.ff-home-match-card{min-height:0;padding:13px!important}.ff-home-match-card button{margin-top:12px}.ff-testing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ff-tournament-card .ff-tournament-card-stats>div{padding:9px 6px!important}.ff-tournament-card .ff-tournament-card-stats>div strong{font-size:12px!important}}
+
+/* Explicit premium selectors for leaderboard and player guide */
+.ff-leaderboard-periods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;padding:5px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:15px!important;background:#11141d!important}
+.ff-leaderboard-periods button{min-height:42px;border:1px solid transparent!important;border-radius:11px!important;color:#a8abb8!important;font-size:10px!important;font-weight:950!important}
+.ff-leaderboard-periods button[style*="#351b18"]{border-color:rgba(255,169,87,.24)!important;background:linear-gradient(130deg,#482a1d,#2a1a1a)!important;color:#ffd08c!important}
+.ff-leaderboard-card{padding:18px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:21px!important;background:linear-gradient(145deg,#1b1e29,#10121a)!important;box-shadow:0 16px 38px rgba(0,0,0,.24)}
+.ff-leaderboard-list{display:grid!important;gap:8px!important}
+.ff-leaderboard-row{min-width:0;padding:13px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:14px!important;background:linear-gradient(120deg,rgba(255,255,255,.045),rgba(255,255,255,.018))!important}
+.ff-leaderboard-row:first-child{border-color:rgba(255,190,85,.28)!important;background:linear-gradient(110deg,rgba(255,174,67,.11),rgba(255,255,255,.025))!important}
+.ff-leaderboard-row>div:first-child{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,170,74,.16);border-radius:11px;background:rgba(255,145,52,.09);color:#ffd17a!important;font-weight:950}
+.ff-leaderboard-row>div:nth-child(2) strong{color:#f7f7fb!important;font-size:12px!important}
+.ff-leaderboard-row>div:nth-child(2) span{color:#9295a4!important;font-size:9px!important;line-height:1.5}
+.ff-leaderboard-row>div:last-child strong{color:#ffd17a!important;font-size:12px!important}
+.ff-help-rules-notice{padding:16px!important;border:1px solid rgba(255,164,68,.22)!important;border-radius:17px!important;background:radial-gradient(circle at 100% 0,rgba(255,145,52,.12),transparent 48%),linear-gradient(145deg,#241b19,#15151d)!important}
+.ff-help-rules-notice strong{color:#ffc16a!important;font-size:12px!important;font-weight:950!important}
+.ff-help-rules-notice p{margin:6px 0 0!important;color:#c4c1c6!important;font-size:10px!important;line-height:1.6!important}
+.ff-help-rules-list{display:grid!important;gap:12px!important}
+.ff-help-rules-card{overflow:hidden;padding:16px!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:18px!important;background:linear-gradient(145deg,#1b1e29,#11131b)!important;box-shadow:0 12px 30px rgba(0,0,0,.17)}
+.ff-help-rules-card h2{margin-bottom:11px!important;color:#ffc16a!important;font-size:14px!important;font-weight:950!important}
+.ff-help-rules-row{grid-template-columns:minmax(82px,104px) minmax(0,1fr)!important;gap:12px!important;padding:11px 0!important;border-top:1px solid rgba(255,255,255,.075)}
+.ff-help-rules-row>span:first-child{color:#a0a1ad!important;font-size:9px!important;font-weight:900!important;letter-spacing:.35px}
+.ff-help-rules-row>span:last-child{color:#d6d5dc!important;font-size:10px!important;line-height:1.65!important}
+.ff-help-rules-footer{margin-top:14px!important;padding:13px!important;border:1px solid rgba(255,255,255,.07);border-radius:13px!important;background:rgba(255,255,255,.025)!important;color:#9b9daa!important;font-size:9px!important;line-height:1.65!important}
+@media(max-width:520px){.ff-leaderboard-card{padding:14px!important}.ff-leaderboard-row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px!important;padding:11px 9px!important}.ff-help-rules-card{padding:14px!important}.ff-help-rules-row{grid-template-columns:82px minmax(0,1fr)!important;gap:9px!important}}
