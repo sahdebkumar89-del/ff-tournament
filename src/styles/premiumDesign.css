@@ -1176,3 +1176,198 @@ input, select, textarea { color-scheme: dark; }
   .tournament-details-page > section:first-of-type { padding: 17px !important; }
   .tournament-details-page > section:not(:first-of-type) { padding: 14px !important; }
 }
+
+
+/* Wallet: balance, actions, requests and ledger */
+.wallet-page {
+  width: min(100%, 820px) !important;
+  padding: 18px 16px calc(40px + env(safe-area-inset-bottom)) !important;
+}
+.wallet-page > div:first-of-type {
+  align-items: center;
+  margin-bottom: 18px;
+}
+.wallet-page > div:first-of-type h1 {
+  color: #fff;
+  font-size: clamp(27px,6vw,35px) !important;
+  font-weight: 1000;
+  letter-spacing: -1px;
+}
+.wallet-page > section {
+  overflow: hidden;
+  margin-bottom: 13px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg,#1b1e29,#11131b) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.18);
+}
+.wallet-page > section[style*="linear-gradient"] {
+  border-color: rgba(255,164,68,.25) !important;
+}
+.wallet-page .wallet-deposit-action,
+.wallet-page .wallet-withdraw-action {
+  min-height: 62px !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  font-weight: 950 !important;
+}
+.wallet-page input, .wallet-page select {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 12px !important;
+  background: #0b0d14 !important;
+  color: #fff !important;
+}
+.wallet-page button { transition: transform .16s ease, filter .16s ease; }
+.wallet-page button:active { transform: scale(.975); }
+.wallet-page .payment {
+  gap: 12px;
+  padding: 13px 0 !important;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.wallet-page .payment:last-child { border-bottom: 0; }
+
+/* Profile: player identity and account controls */
+.profile-page {
+  width: min(100%, 820px) !important;
+  padding: 18px 16px calc(40px + env(safe-area-inset-bottom)) !important;
+}
+.profile-page > div:first-of-type {
+  align-items: center;
+  margin-bottom: 18px;
+}
+.profile-page > div:first-of-type h1 {
+  color: #fff;
+  font-size: clamp(27px,6vw,35px) !important;
+  font-weight: 1000;
+  letter-spacing: -1px;
+}
+.profile-page > section {
+  overflow: hidden;
+  margin-bottom: 13px !important;
+  padding: 17px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg,#1b1e29,#11131b) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.18);
+}
+.profile-page > section:first-of-type {
+  border-color: rgba(255,164,68,.23) !important;
+  background: radial-gradient(circle at 50% 0,rgba(255,146,54,.15),transparent 60%),linear-gradient(145deg,#20212d,#12141d) !important;
+}
+.profile-page input {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 12px !important;
+  background: #0b0d14 !important;
+  color: #fff !important;
+}
+.profile-page button { min-height: 40px; border-radius: 11px !important; font-weight: 850 !important; }
+.profile-page .profile-signout {
+  width: 100%;
+  margin-top: 14px;
+  border: 1px solid rgba(255,94,94,.24) !important;
+  background: rgba(255,73,73,.08) !important;
+  color: #ff9b9b !important;
+}
+.profile-page button:active { transform: scale(.98); }
+
+/* Admin wallet, result publishing and notification composer */
+.ff-admin-wallet, .ff-admin-results, .ff-admin-notifications, .ff-admin-help-inbox {
+  min-height: 100vh;
+  background: transparent;
+}
+.ff-admin-wallet .settingsCard,
+.ff-admin-wallet .settings-card,
+.ff-admin-wallet section:first-of-type {
+  border-color: rgba(255,164,68,.2) !important;
+}
+.ff-admin-wallet > section,
+.ff-admin-results > section,
+.ff-admin-notifications > section,
+.ff-admin-help-inbox > section {
+  margin-top: 13px;
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg,#1a1d27,#11131b) !important;
+}
+.ff-admin-wallet > section article,
+.ff-admin-results article {
+  margin-top: 10px;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg,#20222e,#141620) !important;
+}
+.ff-admin-wallet button, .ff-admin-results button,
+.ff-admin-notifications button, .ff-admin-help-inbox button {
+  min-height: 40px;
+  border-radius: 11px !important;
+  font-weight: 850 !important;
+}
+.ff-admin-results input, .ff-admin-results select, .ff-admin-results textarea,
+.ff-admin-notifications input, .ff-admin-notifications select, .ff-admin-notifications textarea,
+.ff-admin-help-inbox textarea {
+  min-height: 44px;
+  padding: 11px 12px !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 11px !important;
+  background: #0b0d14 !important;
+  color: #f7f7fb !important;
+}
+.ff-admin-results label, .ff-admin-notifications label {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  color: #c8cad5;
+  font-size: 11px;
+  font-weight: 850;
+}
+.ff-admin-results > section:first-of-type {
+  border-color: rgba(255,164,68,.2) !important;
+}
+.ff-admin-results > section article {
+  padding: 13px !important;
+}
+.ff-admin-results button:disabled,
+.ff-admin-wallet button:disabled,
+.ff-admin-notifications button:disabled { opacity: .55; }
+.ff-admin-notifications > section {
+  padding: 18px !important;
+  border-color: rgba(255,164,68,.18) !important;
+}
+.ff-admin-notifications > section button:last-child {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  border: 0 !important;
+  background: linear-gradient(105deg,#ffb13b,#f36a27) !important;
+  color: #1b1008 !important;
+}
+.ff-admin-help-inbox .ticket {
+  width: 100%;
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#20222e,#141620) !important;
+}
+.ff-admin-help-inbox .chat {
+  padding: 15px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 18px !important;
+  background: #11131b !important;
+}
+.ff-admin-help-inbox .messages {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+@media (max-width: 520px) {
+  .wallet-page, .profile-page { padding-left: 13px !important; padding-right: 13px !important; }
+  .wallet-page > section, .profile-page > section { padding: 14px !important; }
+  .wallet-page .formButtons, .profile-page .buttonRow { display: grid !important; grid-template-columns: 1fr 1fr; }
+  .ff-admin-wallet, .ff-admin-results, .ff-admin-notifications, .ff-admin-help-inbox {
+    padding-left: 13px !important;
+    padding-right: 13px !important;
+  }
+}
