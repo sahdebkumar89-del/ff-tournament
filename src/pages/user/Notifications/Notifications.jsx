@@ -135,6 +135,7 @@ export default function Notifications() {
                 key={notification.id}
                 type="button"
                 onClick={() => openNotification(notification)}
+                className={unread ? "ff-notification-item is-unread" : "ff-notification-item"}
                 style={{ ...styles.item, ...(unread ? styles.unreadItem : {}) }}
               >
                 <div style={{ ...styles.itemIcon, ...(unread ? styles.unreadIcon : {}) }}>
