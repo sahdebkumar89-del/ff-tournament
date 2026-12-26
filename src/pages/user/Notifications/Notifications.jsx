@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 
 const TYPE_META = {
@@ -18,45 +18,57 @@ export default function Notifications() {
   const [readIds, setReadIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const requestInFlight = useRef(false);
 
   const loadNotifications = useCallback(async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setLoading(true);
     setError("");
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setNotifications([]);
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+      if (authError) throw authError;
+
+      if (!user) {
+        setNotifications([]);
+        setReadIds(new Set());
+        return;
+      }
+
+      const { data, error: notificationError } = await supabase
+        .from("notifications")
+        .select("id,tournament_id,notification_type,title,body,deep_link,is_mandatory,created_at")
+        .eq("recipient_user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (notificationError) throw notificationError;
+
+      const ids = (data || []).map((item) => item.id);
+      let reads = [];
+      if (ids.length) {
+        const { data: readData, error: readError } = await supabase
+          .from("notification_reads")
+          .select("notification_id")
+          .eq("user_id", user.id)
+          .in("notification_id", ids);
+        if (readError) throw readError;
+        reads = readData || [];
+      }
+
+      setNotifications(data || []);
+      setReadIds(new Set(reads.map((item) => item.notification_id)));
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load notifications right now.");
+    } finally {
+      requestInFlight.current = false;
       setLoading(false);
-      return;
     }
 
-    const { data, error: notificationError } = await supabase
-      .from("notifications")
-      .select("id,tournament_id,notification_type,title,body,deep_link,is_mandatory,created_at")
-      .eq("recipient_user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (notificationError) {
-      setError("Unable to load notifications right now.");
-      setLoading(false);
-      return;
-    }
-
-    const ids = (data || []).map((item) => item.id);
-    let reads = [];
-    if (ids.length) {
-      const { data: readData } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-      reads = readData || [];
-    }
-
-    setNotifications(data || []);
-    setReadIds(new Set(reads.map((item) => item.notification_id)));
-    setLoading(false);
   }, []);
 
   useEffect(() => {
