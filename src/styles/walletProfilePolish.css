@@ -173,7 +173,7 @@
 }
 @media (max-width: 420px) {
   .wallet-page, .profile-page { padding-left: 14px !important; padding-right: 14px !important; }
-  .wallet-page .ff-wallet-actions .actionButton { padding-left: 18px !important; gap: 16px !important; }
+  .wallet-page .ff-wallet-actions button { padding-left: 18px !important; gap: 16px !important; }
   .profile-page .ff-profile-personal-card .row,
   .profile-page .ff-profile-game-card .row { gap: 10px !important; }
 }
@@ -193,6 +193,12 @@
   background: linear-gradient(110deg,#ff922b 0%,#f15a32 58%,#d83d31 100%) !important;
   border: 1px solid rgba(255,157,76,.76) !important;
   color: #fff !important;
+}
+.profile-page .ff-copy-button-compact {
+  background: #15151b !important;
+  border: 1px solid rgba(255,125,57,.42) !important;
+  color: #ffad78 !important;
+  box-shadow: none !important;
 }
 .profile-page .profile-secondary-action {
   background: #15151b !important;
