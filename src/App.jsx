@@ -23,6 +23,7 @@ import { useAuthContext } from "./app/providers/AuthProvider.jsx";
 import { useTournaments } from "./hooks/useTournaments.js";
 import { useClock } from "./hooks/useClock.js";
 import { supabase } from "./lib/supabase/client.js";
+import { requestNativeBackChild } from "./hooks/useNativeBack.js";
 
 const unreadNotificationCounts = new Map();
 
@@ -202,6 +203,8 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
   useEffect(() => {
     const handleBack = () => {
+      if (requestNativeBackChild()) return;
+
       if (selectedTournament) {
         setSelectedTournament(null);
         return;
