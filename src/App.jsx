@@ -364,11 +364,11 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
           <>
             <section className="ff-home-wallet-card" style={styles.walletCard}>
               <div>
-                <div style={styles.cardKicker}>
+                <div className="ff-home-wallet-kicker" style={styles.cardKicker}>
                   WALLET BALANCE
                 </div>
 
-                <div style={styles.balance}>
+                <div className="ff-home-balance" style={styles.balance}>
                   ৳{balance.toFixed(2)}
                 </div>
               </div>
@@ -385,7 +385,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             <section className="ff-home-section ff-home-upcoming" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
-                  <div style={styles.sectionKicker}>
+                  <div className="ff-home-section-kicker" style={styles.sectionKicker}>
                     UP NEXT
                   </div>
 
@@ -438,7 +438,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
                         {tournament ? (
                           <>
-                            <div
+                            <div className="ff-home-match-time"
                               style={styles.matchTime}
                             >
                               {formatTime(
@@ -446,7 +446,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
                               )}
                             </div>
 
-                            <div
+                            <div className="ff-home-match-meta"
                               style={styles.matchMeta}
                             >
                               Entry{" "}
@@ -458,7 +458,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
                               </strong>
                             </div>
 
-                            <div
+                            <div className="ff-home-match-meta"
                               style={styles.matchMeta}
                             >
                               Prize{" "}
@@ -470,7 +470,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
                               </strong>
                             </div>
 
-                            <div
+                            <div className="ff-home-countdown"
                               style={styles.countdown}
                             >
                               <RegistrationCountdown tournament={tournament} />
@@ -530,7 +530,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
             <section className="ff-home-section ff-home-live-section" style={styles.section}>
               <div style={styles.sectionHeader}>
                 <div>
-                  <div style={styles.sectionKicker}>
+                  <div className="ff-home-section-kicker" style={styles.sectionKicker}>
                     LIVE NOW
                   </div>
 
