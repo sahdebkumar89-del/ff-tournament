@@ -544,3 +544,28 @@
   border:1px solid rgba(255,143,72,.38) !important;
   color:#ffb078 !important;
 }
+
+
+/* Profile edit flows are focused subpages; keep the account overview out of edit mode. */
+.profile-page .profile-subpage-back {
+  display:inline-flex; align-items:center; min-height:34px; margin:0 0 8px; padding:0;
+  border:0; background:transparent; color:#ffad78; font-size:13px; font-weight:850;
+}
+.profile-page .profile-feature-screen {
+  min-height:calc(100svh - 145px); margin-top:4px; padding:22px !important;
+  border-color:rgba(255,143,72,.20) !important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(255,112,48,.10),transparent 48%),linear-gradient(145deg,#19181e,#101116) !important;
+}
+.profile-page .profile-feature-screen input {
+  min-height:50px !important; margin-top:7px;
+  border:1px solid rgba(255,255,255,.12) !important; border-radius:12px !important;
+  background:#0d0e13 !important; color:#f5f3f5 !important;
+}
+.profile-page .profile-feature-screen input:focus-visible,
+.profile-page .profile-subpage-back:focus-visible {
+  outline:2px solid #ff9a5c; outline-offset:2px;
+}
+.profile-page .profile-feature-screen .profile-edit-control {display:none !important;}
+.profile-page .profile-feature-screen .profile-secondary-action {
+  border:1px solid rgba(255,255,255,.13) !important; background:#17171d !important;
+}
