@@ -106,7 +106,7 @@ export default function Wallet() {
   return (
     <main className="wallet-page" style={styles.page}>
       <div className="ff-wallet-header" style={styles.header}>
-        <div><div style={styles.smallText}>MONEY & EARNINGS</div><h1 style={styles.title}>My Wallet</h1></div>
+        <div>{action ? <button type="button" className="wallet-back-button" onClick={()=>{setAction(null);setActionMessage("");setForm({amount:"",method:"",reference:""});}}>← <span>Back</span></button> : <div style={styles.smallText}>MONEY & EARNINGS</div>}<h1 style={styles.title}>{action === "DEPOSIT" ? "Deposit" : action === "WITHDRAWAL" ? "Withdraw" : "My Wallet"}</h1></div>
         <span style={styles.badge}>৳</span>
       </div>
 
@@ -120,7 +120,7 @@ export default function Wallet() {
           <p style={styles.balanceNote}>Current approved wallet balance.</p>
         </section>
 
-        {action && <section className="ff-wallet-request-card" style={styles.requestCard}>
+        {action ? <section className="ff-wallet-request-card wallet-feature-screen" style={styles.requestCard}>
           <h2 style={styles.sectionTitle}>{action === "DEPOSIT" ? "Deposit via bKash / Nagad" : "Request Withdrawal"}</h2>
 
           {action === "DEPOSIT" && (
@@ -131,7 +131,7 @@ export default function Wallet() {
                 <option value="Nagad">Nagad</option>
               </select>
               <div style={{...styles.bkashLabel,marginTop:"12px"}}>SEND MONEY TO THIS NUMBER</div>
-              <div style={styles.bkashRow}>
+              <div className="wallet-payment-number-row" style={styles.bkashRow}>
                 <strong style={styles.bkashNumber}>{bkashNumber}</strong>
                 <CopyButton value={bkashNumber} label="Copy" copiedLabel="Copied" className="ff-copy-button-compact" onCopied={() => setActionMessage(form.method === "Nagad" ? "Payment number copied for Nagad." : "Payment number copied for bKash.")} />
               </div>
@@ -156,8 +156,9 @@ export default function Wallet() {
             <button type="button" onClick={submitWalletRequest} disabled={submitting} className="wallet-submit-button" style={{...styles.submitButton,...(submitting ? styles.disabledButton : null)}}>{submitting ? "Submitting..." : "Submit for Approval"}</button>
             <button type="button" onClick={()=>{setAction(null);setActionMessage("")}} className="wallet-cancel-button" style={styles.cancelButton}>Cancel</button>
           </div>
-        </section>}
+        </section> : null}
 
+        {!action && <>
         <section className="ff-wallet-actions" style={styles.actions}>
           <button type="button" onClick={()=>{setAction("DEPOSIT");setForm({...form,method:"bKash"});setActionMessage("")}} className="wallet-deposit-action" style={{...styles.actionButton,...styles.depositButton}}>
             <span style={{...styles.actionIcon,...styles.depositIcon}}>↓</span>
@@ -210,6 +211,7 @@ export default function Wallet() {
           <strong>Wallet Security</strong>
           <p>Wallet balance changes use secure backend processing. Deposits and withdrawals require Admin review, and money movements keep transaction records.</p>
         </section>
+        </>}
       </>}
     </main>
   );
