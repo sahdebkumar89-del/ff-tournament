@@ -25,7 +25,15 @@ import { supabase } from "./lib/supabase/client.js";
 
 const unreadNotificationCounts = new Map();
 
-function PageLoading() {\n  return (\n    <div role="status" aria-live="polite" style={styles.loadingPage}>\n      Loading FF Tournament...\n    </div>\n  );\n}\n\nexport default function App() {
+function PageLoading() {
+  return (
+    <div role="status" aria-live="polite" style={styles.loadingPage}>
+      Loading FF Tournament...
+    </div>
+  );
+}
+
+export default function App() {
   const { user, loading: authLoading } = useAuthContext();
   const isAdminLoginPath = window.location.pathname === "/admin-login";
   const isAdminPath = window.location.pathname === "/admin";
