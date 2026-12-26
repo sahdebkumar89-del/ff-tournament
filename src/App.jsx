@@ -609,7 +609,7 @@ function Home({ userId, isAdmin, onOpenAdmin }) {
 
         {activePage === "wallet" && <Suspense fallback={<PageLoading />}><Wallet /></Suspense>}
 
-        {activePage === "profile" && <Suspense fallback={<PageLoading />}><Profile /></Suspense>}}
+        {activePage === "profile" && <Suspense fallback={<PageLoading />}><Profile /></Suspense>}
 
         {activePage === "notifications" && (
           <Suspense fallback={<PageLoading />}><Notifications /></Suspense>
