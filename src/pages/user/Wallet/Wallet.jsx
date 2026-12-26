@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
+import { useNativeBack } from "../../../hooks/useNativeBack.js";
 
 const DEFAULT_BKASH_NUMBER = "+8801328594782";
 
@@ -17,6 +18,14 @@ export default function Wallet() {
   const [form, setForm] = useState({ amount: "", method: "", reference: "" });
   const [actionMessage, setActionMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useNativeBack(() => {
+    if (!action) return false;
+    setAction(null);
+    setActionMessage("");
+    setForm({ amount: "", method: "", reference: "" });
+    return true;
+  }, 50);
 
   async function loadWallet() {
     setLoading(true);
