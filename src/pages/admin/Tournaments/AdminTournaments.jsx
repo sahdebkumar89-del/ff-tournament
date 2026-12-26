@@ -1,18 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import AdminWallet from "../Wallet/AdminWallet.jsx";
 import AdminResults from "../Results/AdminResults.jsx";
 import AdminNotifications from "../Notifications/AdminNotifications.jsx";
 import AdminHelpInbox from "../HelpInbox/AdminHelpInbox.jsx";
 import { supabase } from "../../../lib/supabase/client.js";
 
+const DHAKA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 function dhakaDate(offsetDays = 0) {
   const date = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = DHAKA_DATE_PARTS_FORMATTER.formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
@@ -59,6 +61,34 @@ export default function AdminTournaments({ onBack }) {
     tournamentDate: "",
     startTime: "09:00",
   });
+  const todayDate = dhakaDate(0);
+  const tomorrowDate = dhakaDate(1);
+  const currentMinute = Math.floor(Date.now() / 60000);
+
+  const tournamentCounts = useMemo(() => {
+    let today = 0;
+    let tomorrow = 0;
+    let testing = 0;
+    let live = 0;
+    let rollover = 0;
+
+    for (const tournament of tournaments) {
+      const isTesting = isTestingTournament(tournament);
+
+      if (isTesting) {
+        testing += 1;
+      } else {
+        if (tournament.tournament_date === todayDate) today += 1;
+        if (tournament.tournament_date === tomorrowDate) tomorrow += 1;
+        if (tournament.status === "STARTED") live += 1;
+      }
+
+      if (isRolloverEligible(tournament)) rollover += 1;
+    }
+
+    return { today, tomorrow, testing, live, rollover };
+  }, [tournaments, todayDate, tomorrowDate, currentMinute]);
+
 
   async function loadTournaments() {
     setLoading(true);
@@ -67,22 +97,26 @@ export default function AdminTournaments({ onBack }) {
     const today = dhakaDate(0);
     const horizon = dhakaDate(7);
 
-    const { data: realData, error: realError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("tournament_date", today)
-      .lte("tournament_date", horizon)
-      .not("slot_id", "gte", 31)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+    const [realResult, testingResult] = await Promise.all([
+      supabase
+        .from("tournaments")
+        .select("*")
+        .gte("tournament_date", today)
+        .lte("tournament_date", horizon)
+        .not("slot_id", "gte", 31)
+        .order("tournament_date", { ascending: true })
+        .order("scheduled_start_time", { ascending: true }),
+      supabase
+        .from("tournaments")
+        .select("*")
+        .gte("slot_id", 31)
+        .lte("slot_id", 33)
+        .order("tournament_date", { ascending: true })
+        .order("scheduled_start_time", { ascending: true }),
+    ]);
 
-    const { data: testingData, error: testingError } = await supabase
-      .from("tournaments")
-      .select("*")
-      .gte("slot_id", 31)
-      .lte("slot_id", 33)
-      .order("tournament_date", { ascending: true })
-      .order("scheduled_start_time", { ascending: true });
+    const { data: realData, error: realError } = realResult;
+    const { data: testingData, error: testingError } = testingResult;
 
     const error = realError || testingError;
     const data = [...(realData || []), ...(testingData || [])];
@@ -124,11 +158,14 @@ export default function AdminTournaments({ onBack }) {
       }
 
       rows.sort((a, b) => {
-        const done = new Set(["COMPLETED", "CANCELLED"]);
-        const ad = done.has(a.status) ? 1 : 0;
-        const bd = done.has(b.status) ? 1 : 0;
-        if (ad !== bd) return ad - bd;
-        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(`${b.tournament_date}T${b.scheduled_start_time}`);
+        const aDone = a.status === "COMPLETED" || a.status === "CANCELLED";
+        const bDone = b.status === "COMPLETED" || b.status === "CANCELLED";
+
+        if (aDone !== bDone) return Number(aDone) - Number(bDone);
+
+        return `${a.tournament_date}T${a.scheduled_start_time}`.localeCompare(
+          `${b.tournament_date}T${b.scheduled_start_time}`
+        );
       });
       setTournaments(rows);
     }
@@ -480,10 +517,10 @@ function scheduledStart(tournament) {
       </div>
 
       <div style={styles.summaryGrid}>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournaments.filter(isTestingTournament).length}</strong></div>
-        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournaments.filter((t) => !isTestingTournament(t) && t.status === "STARTED").length}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Today</span><strong style={styles.summaryCardValue}>{tournamentCounts.today}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Tomorrow</span><strong style={styles.summaryCardValue}>{tournamentCounts.tomorrow}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Testing</span><strong style={styles.summaryCardValue}>{tournamentCounts.testing}</strong></div>
+        <div style={styles.summaryCard}><span style={styles.summaryCardLabel}>Live</span><strong style={styles.summaryCardValue}>{tournamentCounts.live}</strong></div>
       </div>
 
       {message && (
@@ -499,7 +536,7 @@ function scheduledStart(tournament) {
           style={dayView === "today" ? styles.dayButtonActive : styles.dayButton}
         >
           Today&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(0)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.today}</span>
         </button>
         <button
           type="button"
@@ -507,7 +544,7 @@ function scheduledStart(tournament) {
           style={dayView === "tomorrow" ? styles.dayButtonActive : styles.dayButton}
         >
           Tomorrow&apos;s Matches
-          <span style={styles.dayCount}>{tournaments.filter((t) => !isTestingTournament(t) && t.tournament_date === dhakaDate(1)).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.tomorrow}</span>
         </button>
         <button
           type="button"
@@ -515,7 +552,7 @@ function scheduledStart(tournament) {
           style={dayView === "testing" ? styles.dayButtonActive : styles.dayButton}
         >
           Testing
-          <span style={styles.dayCount}>{tournaments.filter(isTestingTournament).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.testing}</span>
         </button>
         <button
           type="button"
@@ -523,7 +560,7 @@ function scheduledStart(tournament) {
           style={dayView === "pending" ? styles.dayButtonActive : styles.dayButton}
         >
           Rollover / Pending
-          <span style={styles.dayCount}>{tournaments.filter(isRolloverEligible).length}</span>
+          <span style={styles.dayCount}>{tournamentCounts.rollover}</span>
         </button>
       </div>
 

@@ -8,7 +8,7 @@ const items = [
   { id: "profile", label: "Profile", icon: "●" },
 ];
 
-export default function BottomNav({ activePage, onChange }) {
+function BottomNav({ activePage, onChange }) {
   return (
     <nav style={styles.nav} aria-label="Primary navigation">
       <div style={styles.inner}>
@@ -36,6 +36,8 @@ export default function BottomNav({ activePage, onChange }) {
     </nav>
   );
 }
+
+export default React.memo(BottomNav);
 
 const styles = {
   nav: {

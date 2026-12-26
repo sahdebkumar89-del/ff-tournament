@@ -1,18 +1,21 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
+import { useClock } from "../../../hooks/useClock.js";
+
+const EMPTY_RESULTS = [];
+const DHAKA_MATCH_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
 
 export default function MyTournaments() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [now, setNow] = useState(Date.now());
   const [publishedResults, setPublishedResults] = useState({});
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -171,8 +174,7 @@ export default function MyTournaments() {
                 key={item.id}
                 item={item}
                 tournament={tournament}
-                now={now}
-                results={publishedResults[item.tournament_id] || []}
+                results={publishedResults[item.tournament_id] || EMPTY_RESULTS}
               />
             );
           })}
@@ -182,7 +184,7 @@ export default function MyTournaments() {
   );
 }
 
-function TournamentCard({ item, tournament, now, results = [] }) {
+const TournamentCard = React.memo(function TournamentCard({ item, tournament, results = [] }) {
   const isCancelled = tournament.status === "CANCELLED" || item.status === "CANCELLED";
   const isCompleted = tournament.status === "COMPLETED";
   const isStarted = tournament.status === "STARTED";
@@ -215,7 +217,7 @@ function TournamentCard({ item, tournament, now, results = [] }) {
         <div style={styles.countdownBox}>
           <span style={styles.heroLabel}>STATUS</span>
           <strong style={styles.countdownText}>
-            {getMatchTiming(tournament, now)}
+            <MatchTiming tournament={tournament} />
           </strong>
         </div>
       </div>
@@ -269,16 +271,21 @@ function TournamentCard({ item, tournament, now, results = [] }) {
       </div>
     </article>
   );
-}
+});
 
-function Stat({ label, value }) {
+const MatchTiming = React.memo(function MatchTiming({ tournament }) {
+  const now = useClock();
+  return getMatchTiming(tournament, now);
+});
+
+const Stat = React.memo(function Stat({ label, value }) {
   return (
     <div style={styles.stat}>
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
   );
-}
+});
 
 function formatMode(mode) {
   return mode ? mode.charAt(0) + mode.slice(1).toLowerCase() : "Battle Royale";
@@ -347,12 +354,7 @@ function formatTime(value) {
 function formatDate(value) {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00+06:00`);
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 function formatJoinedDate(value) {
@@ -360,12 +362,7 @@ function formatJoinedDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(date);
+  return DHAKA_MATCH_DATE_FORMATTER.format(date);
 }
 
 const styles = {

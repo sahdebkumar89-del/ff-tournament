@@ -1,5 +1,5 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import logo from "./logo.png.png";
 import "./styles/visualPolish.css";
 import Login from "./pages/user/Auth/Login.jsx";
@@ -19,7 +19,10 @@ import UpdatePrompt from "./components/common/UpdatePrompt.jsx";
 import DownloadPage from "./components/common/DownloadPage.jsx";
 import { useAuthContext } from "./app/providers/AuthProvider.jsx";
 import { useTournaments } from "./hooks/useTournaments.js";
+import { useClock } from "./hooks/useClock.js";
 import { supabase } from "./lib/supabase/client.js";
+
+const unreadNotificationCounts = new Map();
 
 export default function App() {
   const { user, loading: authLoading } = useAuthContext();
@@ -158,27 +161,28 @@ function AuthenticatedApp({
 
   return (
     <Home
+      userId={user.id}
       isAdmin={role === "ADMIN"}
       onOpenAdmin={() => setShowAdmin(true)}
     />
   );
 }
 
-function Home({ isAdmin, onOpenAdmin }) {
-  const {
-    tournaments,
-    loading,
-    error,
-  } = useTournaments();
-
-  const [unreadNotifications, setUnreadNotifications] =
-    useState(0);
-
+function Home({ userId, isAdmin, onOpenAdmin }) {
   const [activePage, setActivePage] =
     useState("home");
 
   const [selectedTournament, setSelectedTournament] =
     useState(null);
+
+  const {
+    tournaments,
+    loading,
+    error,
+  } = useTournaments(
+    userId,
+    activePage === "home" && !selectedTournament
+  );
 
   const [balance, setBalance] = useState(0);
 
@@ -198,75 +202,21 @@ function Home({ isAdmin, onOpenAdmin }) {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    if (activePage !== "home" || selectedTournament) return undefined;
+
+    const nextBoundary = getNextRegistrationBoundary(tournaments, now);
+
+    if (!Number.isFinite(nextBoundary)) return undefined;
+
+    const delay = Math.max(0, nextBoundary - Date.now() + 25);
+    const timer = window.setTimeout(() => {
       setNow(Date.now());
-    }, 1000);
+    }, delay);
 
     return () => {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadUnreadNotifications() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      const {
-        data: notificationRows,
-      } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("recipient_user_id", user.id)
-        .limit(100);
-
-      const ids = (notificationRows || []).map(
-        (item) => item.id
-      );
-
-      if (!ids.length) {
-        if (active) {
-          setUnreadNotifications(0);
-        }
-        return;
-      }
-
-      const { data: readRows } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id)
-        .in("notification_id", ids);
-
-      if (!active) return;
-
-      const readIds = new Set(
-        (readRows || []).map(
-          (item) => item.notification_id
-        )
-      );
-
-      setUnreadNotifications(
-        ids.filter((id) => !readIds.has(id)).length
-      );
-    }
-
-    loadUnreadNotifications();
-
-    const timer = window.setInterval(
-      loadUnreadNotifications,
-      15000
-    );
-
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
+  }, [activePage, selectedTournament, tournaments, now]);
 
   useEffect(() => {
     let active = true;
@@ -296,10 +246,22 @@ function Home({ isAdmin, onOpenAdmin }) {
     };
   }, []);
 
-  function handlePageChange(page) {
+  const handlePageChange = useCallback((page) => {
     setSelectedTournament(null);
     setActivePage(page);
-  }
+  }, []);
+
+  const registrationTournaments = useMemo(
+    () =>
+      (tournaments || [])
+        .filter((tournament) => tournament.status === "REGISTRATION")
+        .sort(
+          (a, b) =>
+            tournamentStartTimestamp(a) -
+            tournamentStartTimestamp(b)
+        ),
+    [tournaments]
+  );
 
   const nextByMode = useMemo(() => {
     const result = {
@@ -308,26 +270,26 @@ function Home({ isAdmin, onOpenAdmin }) {
       SQUAD: null,
     };
 
-    (tournaments || [])
-      .filter((tournament) =>
+    for (const tournament of registrationTournaments) {
+      if (
+        !result[tournament.mode] &&
         isRegistrationOpen(tournament, now)
-      )
-      .sort(
-        (a, b) =>
-          tournamentStartTimestamp(a) -
-          tournamentStartTimestamp(b)
-      )
-      .forEach((tournament) => {
-        if (!result[tournament.mode]) {
-          result[tournament.mode] = tournament;
-        }
-      });
+      ) {
+        result[tournament.mode] = tournament;
+      }
+
+      if (result.SOLO && result.DUO && result.SQUAD) break;
+    }
 
     return result;
-  }, [tournaments, now]);
+  }, [registrationTournaments, now]);
 
-  const liveTournament = (tournaments || []).find(
-    (tournament) => tournament.status === "STARTED"
+  const liveTournament = useMemo(
+    () =>
+      (tournaments || []).find(
+        (tournament) => tournament.status === "STARTED"
+      ),
+    [tournaments]
   );
 
   if (selectedTournament) {
@@ -390,11 +352,7 @@ function Home({ isAdmin, onOpenAdmin }) {
             >
               <span style={styles.bell}>♢</span>
 
-              <span style={styles.notificationDot}>
-                {unreadNotifications > 99
-                  ? "99+"
-                  : unreadNotifications}
-              </span>
+              <UnreadNotificationBadge key={userId} userId={userId} />
             </button>
           </div>
         </header>
@@ -513,10 +471,7 @@ function Home({ isAdmin, onOpenAdmin }) {
                             <div
                               style={styles.countdown}
                             >
-                              {registrationCountdown(
-                                tournament,
-                                now
-                              )}
+                              <RegistrationCountdown tournament={tournament} />
                             </div>
 
                             <button
@@ -631,7 +586,7 @@ function Home({ isAdmin, onOpenAdmin }) {
         )}
 
         {activePage === "tournaments" && (
-          <Tournaments />
+          <Tournaments userId={userId} />
         )}
 
         {activePage === "help-inbox" && <HelpInbox />}
@@ -659,6 +614,119 @@ function Home({ isAdmin, onOpenAdmin }) {
       />
     </div>
   );
+}
+
+const UnreadNotificationBadge = React.memo(function UnreadNotificationBadge({ userId }) {
+  const [unreadNotifications, setUnreadNotifications] = useState(
+    () => unreadNotificationCounts.get(userId) ?? 0
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    function updateUnreadCount(value) {
+      unreadNotificationCounts.set(userId, value);
+      setUnreadNotifications(value);
+    }
+
+    let requestActive = false;
+
+    async function loadUnreadNotifications() {
+      if (requestActive) return;
+      requestActive = true;
+
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!user) return;
+
+        const { data: notificationRows } = await supabase
+          .from("notifications")
+          .select("id")
+          .eq("recipient_user_id", user.id)
+          .limit(100);
+
+        const ids = (notificationRows || []).map((item) => item.id);
+
+        if (!ids.length) {
+          if (active) updateUnreadCount(0);
+          return;
+        }
+
+        const { data: readRows } = await supabase
+          .from("notification_reads")
+          .select("notification_id")
+          .eq("user_id", user.id)
+          .in("notification_id", ids);
+
+        if (!active) return;
+
+        const readIds = new Set(
+          (readRows || []).map((item) => item.notification_id)
+        );
+
+        updateUnreadCount(
+          ids.filter((id) => !readIds.has(id)).length
+        );
+      } catch {
+        // Keep the last known count when a refresh temporarily fails.
+      } finally {
+        requestActive = false;
+      }
+    }
+
+    loadUnreadNotifications();
+
+    const timer = window.setInterval(loadUnreadNotifications, 15000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [userId]);
+
+  return (
+    <span style={styles.notificationDot}>
+      {unreadNotifications > 99 ? "99+" : unreadNotifications}
+    </span>
+  );
+});
+
+const RegistrationCountdown = React.memo(function RegistrationCountdown({ tournament }) {
+  const now = useClock();
+  return registrationCountdown(tournament, now);
+});
+
+function getNextRegistrationBoundary(tournaments, now) {
+  let nextBoundary = Number.POSITIVE_INFINITY;
+
+  for (const tournament of tournaments || []) {
+    if (tournament?.status !== "REGISTRATION") continue;
+
+    const start = tournamentStartTimestamp(tournament);
+    if (!Number.isFinite(start)) continue;
+
+    const registrationOpen = tournament.registration_opens_at
+      ? new Date(tournament.registration_opens_at).getTime()
+      : Number.NEGATIVE_INFINITY;
+    const registrationClose = start - 30 * 60 * 1000;
+
+    if (
+      Number.isFinite(registrationOpen) &&
+      registrationOpen > now &&
+      registrationOpen < registrationClose
+    ) {
+      nextBoundary = Math.min(nextBoundary, registrationOpen);
+    }
+
+    if (registrationClose > now) {
+      nextBoundary = Math.min(nextBoundary, registrationClose);
+    }
+  }
+
+  return nextBoundary;
 }
 
 function formatTime(value) {

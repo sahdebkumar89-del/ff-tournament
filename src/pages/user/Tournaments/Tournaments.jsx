@@ -1,41 +1,64 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useTournaments } from "../../../hooks/useTournaments.js";
+import { refreshTournaments, useTournaments } from "../../../hooks/useTournaments.js";
 import TournamentDetails from "./TournamentDetails.jsx";
+import { useClock } from "../../../hooks/useClock.js";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
+const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
-export default function Tournaments() {
-  const { tournaments, loading, error } = useTournaments();
+export default function Tournaments({ userId }) {
   const [selectedTournament, setSelectedTournament] = useState(null);
+  const { tournaments, loading, error } = useTournaments(userId, !selectedTournament);
   const [filter, setFilter] = useState("ALL");
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+    refreshTournaments(userId);
+  }, [userId]);
 
-  const filtered = useMemo(() => {
+  useEffect(() => {
+    if (selectedTournament) return undefined;
+
+    const nextBoundary = getNextTournamentBoundary(tournaments, now);
+    if (!Number.isFinite(nextBoundary)) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setNow(Date.now());
+    }, Math.max(0, nextBoundary - Date.now() + 25));
+
+    return () => window.clearTimeout(timer);
+  }, [tournaments, now, selectedTournament]);
+
+  const dateSortedTournaments = useMemo(() => {
     const byMode = filter === "ALL"
       ? tournaments
       : tournaments.filter((tournament) => tournament.mode === filter);
 
     return [...byMode].sort((a, b) => {
-      const aFinished = isFinishedForDisplay(a, now);
-      const bFinished = isFinishedForDisplay(b, now);
-      if (aFinished !== bFinished) return aFinished ? 1 : -1;
-
       const dateCompare = String(a.tournament_date).localeCompare(String(b.tournament_date));
       if (dateCompare !== 0) return dateCompare;
 
       return Number(a.slot_id) - Number(b.slot_id);
     });
-  }, [tournaments, filter, now]);
+  }, [tournaments, filter]);
 
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date());
+  const filtered = useMemo(() => {
+    const active = [];
+    const finished = [];
+
+    for (const tournament of dateSortedTournaments) {
+      (isFinishedForDisplay(tournament, now) ? finished : active).push(tournament);
+    }
+
+    return active.concat(finished);
+  }, [dateSortedTournaments, now]);
+
+  const today = DHAKA_DATE_FORMATTER.format(new Date(now));
 
   const testingTournaments = filtered
     .filter((tournament) => isTestingTournament(tournament))
@@ -65,65 +88,12 @@ export default function Tournaments() {
   }
 
   const renderCard = (tournament) => (
-    <article key={tournament.id} className="tournament-card" style={styles.card}>
-      <div style={styles.cardTop}>
-        <div>
-          <span style={styles.modeBadge}>{tournament.mode}</span>
-          <h2 style={styles.time}>{formatTime(tournament.scheduled_start_time)}</h2>
-          <span style={styles.date}>{tournament.tournament_date}</span>
-        </div>
-        <div style={styles.headerStatus}>
-          <span style={statusStyle(tournament.status)}>
-            {displayStatus(tournament, now)}
-          </span>
-          <span style={styles.capacityMini}>
-            {tournament.playerCount ?? 0}/{tournament.max_players} Players
-          </span>
-          <span style={styles.neededMini}>
-            {Math.max(0, Number(tournament.max_players) - Number(tournament.playerCount ?? 0))} needed
-          </span>
-          {tournament.mode !== "SOLO" && (
-            <span style={styles.teamMini}>
-              {tournament.teamCount ?? 0}/{tournament.max_teams} Teams
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div style={styles.stats}>
-        <Stat label="ENTRY" value={`৳${Number(tournament.entry_fee).toFixed(0)}`} />
-        <Stat label="1ST PRIZE" value={`৳${Number(tournament.first_prize).toFixed(0)}`} />
-        <Stat label="KILL" value={`৳${Number(tournament.kill_reward).toFixed(0)}`} />
-      </div>
-
-      <div style={styles.countdownRow}>
-        {isFinishedForDisplay(tournament, now) &&
-        Number.isFinite(nextRegistrationOpenTimestamp(tournament)) &&
-        now < nextRegistrationOpenTimestamp(tournament) &&
-        tournament.nextRegistrationTournament?.tournament_date ? (
-          <div style={styles.reRegistrationInfo}>
-            <span style={styles.nextRegistrationDate}>
-              Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
-            </span>
-            <span style={styles.openAgain}>
-              Open Again in {formatCountdown(nextRegistrationOpenTimestamp(tournament) - now)}
-            </span>
-          </div>
-        ) : (
-          <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setSelectedTournament(tournament)}
-        style={styles.joinButton}
-      >
-        {tournament.status === "REGISTRATION" && !isFinishedForDisplay(tournament, now)
-          ? "View & Join"
-          : "View Tournament"}
-      </button>
-    </article>
+    <TournamentCard
+      key={tournament.id}
+      tournament={tournament}
+      onSelect={setSelectedTournament}
+      now={now}
+    />
   );
 
   return (
@@ -167,7 +137,14 @@ export default function Tournaments() {
             <>
               <h2 style={styles.sectionTitle}>Testing Tournaments</h2>
               <div style={styles.testingGrid}>
-                {testingTournaments.map((tournament) => renderTestingCard(tournament, now, setSelectedTournament))}
+                {testingTournaments.map((tournament) => (
+                  <TestingTournamentCard
+                    key={tournament.id}
+                    tournament={tournament}
+                    onSelect={setSelectedTournament}
+                    now={now}
+                  />
+                ))}
               </div>
             </>
           )}
@@ -193,7 +170,85 @@ export default function Tournaments() {
   );
 }
 
-function renderTestingCard(tournament, now, onSelect) {
+const TournamentCard = React.memo(function TournamentCard({ tournament, onSelect, now }) {
+  const finished = isFinishedForDisplay(tournament, now);
+
+  return (
+    <article className="tournament-card" style={styles.card}>
+      <div style={styles.cardTop}>
+        <div>
+          <span style={styles.modeBadge}>{tournament.mode}</span>
+          <h2 style={styles.time}>{formatTime(tournament.scheduled_start_time)}</h2>
+          <span style={styles.date}>{tournament.tournament_date}</span>
+        </div>
+        <div style={styles.headerStatus}>
+          <span style={statusStyle(tournament.status)}>
+            {displayStatus(tournament, now)}
+          </span>
+          <span style={styles.capacityMini}>
+            {tournament.playerCount ?? 0}/{tournament.max_players} Players
+          </span>
+          <span style={styles.neededMini}>
+            {Math.max(0, Number(tournament.max_players) - Number(tournament.playerCount ?? 0))} needed
+          </span>
+          {tournament.mode !== "SOLO" && (
+            <span style={styles.teamMini}>
+              {tournament.teamCount ?? 0}/{tournament.max_teams} Teams
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div style={styles.stats}>
+        <Stat label="ENTRY" value={`৳${Number(tournament.entry_fee).toFixed(0)}`} />
+        <Stat label="1ST PRIZE" value={`৳${Number(tournament.first_prize).toFixed(0)}`} />
+        <Stat label="KILL" value={`৳${Number(tournament.kill_reward).toFixed(0)}`} />
+      </div>
+
+      <TournamentCountdown tournament={tournament} />
+
+      <button
+        type="button"
+        onClick={() => onSelect(tournament)}
+        style={styles.joinButton}
+      >
+        {tournament.status === "REGISTRATION" && !finished
+          ? "View & Join"
+          : "View Tournament"}
+      </button>
+    </article>
+  );
+});
+
+const TournamentCountdown = React.memo(function TournamentCountdown({ tournament }) {
+  const now = useClock();
+  const nextOpen = nextRegistrationOpenTimestamp(tournament);
+  const finished = isFinishedForDisplay(tournament, now);
+  const showNextRegistration =
+    finished &&
+    Number.isFinite(nextOpen) &&
+    now < nextOpen &&
+    tournament.nextRegistrationTournament?.tournament_date;
+
+  return (
+    <div style={styles.countdownRow}>
+      {showNextRegistration ? (
+        <div style={styles.reRegistrationInfo}>
+          <span style={styles.nextRegistrationDate}>
+            Next Registration : {formatDateDDMMYYYY(tournament.nextRegistrationTournament.tournament_date)}
+          </span>
+          <span style={styles.openAgain}>
+            Open Again in {formatCountdown(nextOpen - now)}
+          </span>
+        </div>
+      ) : (
+        <span style={styles.countdown}>{registrationLabel(tournament, now)}</span>
+      )}
+    </div>
+  );
+});
+
+const TestingTournamentCard = React.memo(function TestingTournamentCard({ tournament, onSelect, now }) {
   const finished = isFinishedForDisplay(tournament, now);
   const playerCount = Number(tournament.playerCount ?? 0);
   const teamCount = Number(tournament.teamCount ?? 0);
@@ -205,7 +260,7 @@ function renderTestingCard(tournament, now, onSelect) {
   const isFull = maxCount > 0 && currentCount >= maxCount;
 
   return (
-    <article key={tournament.id} style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
+    <article style={{ ...styles.testingCard, ...(finished ? styles.testingFinishedCard : {}) }}>
       <span style={styles.testingBadge}>TEST</span>
       <span style={styles.testingMode}>{tournament.mode}</span>
       <strong style={styles.testingTime}>{formatTime(tournament.scheduled_start_time)}</strong>
@@ -233,6 +288,31 @@ function renderTestingCard(tournament, now, onSelect) {
       </button>
     </article>
   );
+});
+function getNextTournamentBoundary(tournaments, now) {
+  let nextBoundary = Number.POSITIVE_INFINITY;
+
+  for (const tournament of tournaments || []) {
+    const end = tournamentEndTimestamp(tournament);
+    if (Number.isFinite(end) && end > now) {
+      nextBoundary = Math.min(nextBoundary, end);
+    }
+
+    const nextOpen = nextRegistrationOpenTimestamp(tournament);
+    if (Number.isFinite(nextOpen) && nextOpen > now) {
+      nextBoundary = Math.min(nextBoundary, nextOpen);
+    }
+  }
+
+  const dhakaToday = DHAKA_DATE_FORMATTER.format(new Date(now));
+  const nextDhakaMidnight =
+    new Date(`${dhakaToday}T00:00:00+06:00`).getTime() + 24 * 60 * 60 * 1000;
+
+  if (nextDhakaMidnight > now) {
+    nextBoundary = Math.min(nextBoundary, nextDhakaMidnight);
+  }
+
+  return nextBoundary;
 }
 
 function isTestingTournament(tournament) {
@@ -240,9 +320,9 @@ function isTestingTournament(tournament) {
   return slotId >= 31 && slotId <= 33;
 }
 
-function Stat({ label, value }) {
+const Stat = React.memo(function Stat({ label, value }) {
   return <div style={styles.stat}><span>{label}</span><strong>{value}</strong></div>;
-}
+});
 
 function tournamentStartTimestamp(tournament) {
   if (!tournament?.tournament_date || !tournament?.scheduled_start_time) return Number.POSITIVE_INFINITY;
