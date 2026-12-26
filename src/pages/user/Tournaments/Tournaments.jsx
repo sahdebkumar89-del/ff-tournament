@@ -4,6 +4,12 @@ import TournamentDetails from "./TournamentDetails.jsx";
 import { useClock } from "../../../hooks/useClock.js";
 
 const FILTERS = ["ALL", "SOLO", "DUO", "SQUAD"];
+const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 export default function Tournaments({ userId }) {
   const { tournaments, loading, error } = useTournaments(userId);
@@ -50,10 +56,7 @@ export default function Tournaments({ userId }) {
     return active.concat(finished);
   }, [dateSortedTournaments, now]);
 
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date(now));
+  const today = DHAKA_DATE_FORMATTER.format(new Date(now));
 
   const testingTournaments = filtered
     .filter((tournament) => isTestingTournament(tournament))
