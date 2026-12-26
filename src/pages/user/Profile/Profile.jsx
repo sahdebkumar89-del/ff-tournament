@@ -189,7 +189,10 @@ export default function Profile() {
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Personal Information</h2>
             {!editingPersonal && (
-              <button type="button" onClick={startPersonalEdit} style={styles.editButton}>Edit</button>
+              <button type="button" onClick={startPersonalEdit} className="profile-edit-control" aria-label="Edit personal information">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.12 2.12 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>
+                  <span>Edit</span>
+                </button>
             )}
           </div>
 
@@ -216,7 +219,10 @@ export default function Profile() {
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Free Fire Identity</h2>
             {!editingGameIdentity && (
-              <button type="button" onClick={startGameIdentityEdit} style={styles.editButton}>Edit</button>
+              <button type="button" onClick={startGameIdentityEdit} className="profile-edit-control" aria-label="Edit Free Fire identity">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.12 2.12 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>
+                  <span>Edit</span>
+                </button>
             )}
           </div>
 
