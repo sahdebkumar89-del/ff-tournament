@@ -2394,3 +2394,40 @@ button { transition: filter .16s ease, transform .16s ease, border-color .16s ea
 button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
 button:focus-visible { outline: 2px solid var(--ff-gold) !important; outline-offset: 3px; }
 ::placeholder { color: #777985; opacity: 1; }
+
+
+/* Device-local app preferences. */
+.ff-app-preferences {
+  margin: 0 0 14px;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(24,25,34,.96), rgba(16,17,24,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+.ff-preferences-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ff-preferences-heading h2 { margin: 4px 0 0; color: #f7f7fb; font-size: 18px; font-weight: 850; letter-spacing: -.35px; }
+.ff-preferences-heading p { margin: 5px 0 0; color: #9295a4; font-size: 11px; line-height: 1.5; }
+.ff-preferences-kicker { color: #ff9b55; font-size: 9px; font-weight: 900; letter-spacing: 1.6px; }
+.ff-preferences-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border: 1px solid rgba(255,154,85,.2); border-radius: 12px; background: rgba(255,138,36,.09); color: #ffad70; }
+.ff-preferences-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.ff-preference-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; cursor: pointer; }
+.ff-preference-copy { display: grid; gap: 4px; min-width: 0; }
+.ff-preference-copy strong { color: #e9e9ef; font-size: 13px; font-weight: 750; }
+.ff-preference-copy small { color: #9295a4; font-size: 10px; line-height: 1.45; }
+.ff-preference-switch-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ff-preference-switch { position: relative; width: 42px; height: 24px; flex: 0 0 42px; border: 1px solid #46434d; border-radius: 99px; background: #292832; transition: background .18s ease, border-color .18s ease; }
+.ff-preference-switch > span { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #b5b3bd; transition: transform .18s ease, background .18s ease; }
+.ff-preference-switch-input:checked + .ff-preference-switch { border-color: #df783a; background: #9d4b25; }
+.ff-preference-switch-input:checked + .ff-preference-switch > span { transform: translateX(18px); background: #fff; }
+.ff-preference-switch-input:focus-visible + .ff-preference-switch { outline: 2px solid var(--ff-gold); outline-offset: 3px; }
+.ff-preferences-divider { height: 1px; margin: 4px 0; background: rgba(255,255,255,.07); }
+.ff-preferences-footnote { margin: 12px 0 0; color: #747783; font-size: 9px; line-height: 1.5; }
+html.ff-reduced-motion *, html.ff-reduced-motion *::before, html.ff-reduced-motion *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+html.ff-compact-layout .ff-user-main > section { margin-bottom: 14px !important; }
+html.ff-compact-layout .ff-app-preferences,
+html.ff-compact-layout .profile-page > section,
+html.ff-compact-layout .wallet-page > section,
+html.ff-compact-layout .tournaments-page article,
+html.ff-compact-layout .my-tournaments-page article { padding-top: 12px !important; padding-bottom: 12px !important; }
+html.ff-compact-layout .ff-user-main { padding-left: 14px !important; padding-right: 14px !important; }
