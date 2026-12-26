@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase/client.js";
 import CopyButton from "../../../components/common/CopyButton.jsx";
 
@@ -8,9 +8,12 @@ export default function Room() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [now, setNow] = useState(Date.now());
+  const requestInFlight = useRef(false);
 
-  async function loadRoomData() {
-    setLoading(true);
+  async function loadRoomData(showLoading = false) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    if (showLoading) setLoading(true);
     setMessage("");
     try {
     const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -20,7 +23,6 @@ export default function Room() {
     if (!userId) {
       setMatches([]);
       setRooms([]);
-      setLoading(false);
       return;
     }
 
@@ -45,7 +47,6 @@ export default function Room() {
       setMessage(joinedError.message);
       setMatches([]);
       setRooms([]);
-      setLoading(false);
       return;
     }
 
@@ -87,12 +88,13 @@ export default function Room() {
     } catch (err) {
       setMessage(err?.message || "Unable to load room information. Please try again.");
     } finally {
+      requestInFlight.current = false;
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadRoomData();
+    loadRoomData(true);
     const interval = window.setInterval(loadRoomData, 15000);
     const clock = window.setInterval(() => setNow(Date.now()), 1000);
 
@@ -126,7 +128,7 @@ export default function Room() {
       {message && (
         <div style={styles.message} role="alert" aria-live="polite">
           <span>{message}</span>
-          <button type="button" onClick={loadRoomData} style={styles.retryButton}>Retry</button>
+          <button type="button" onClick={() => loadRoomData(true)} style={styles.retryButton}>Retry</button>
         </div>
       )}
 
