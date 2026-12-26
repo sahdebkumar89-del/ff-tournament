@@ -58,7 +58,7 @@ export default function AdminHelpInbox({ onBack }) {
 
   return (
     <main className="ff-admin-help-inbox" style={styles.page}>
-      <header style={styles.header}>
+      <header className="ff-admin-screen-header" style={styles.header}>
         <div><div style={styles.kicker}>ADMIN SUPPORT</div>
           <h1 style={styles.title}>📩 Help Inbox</h1>
           <p style={styles.sub}>User support requests manage করুন এবং reply দিন।</p>
@@ -69,7 +69,7 @@ export default function AdminHelpInbox({ onBack }) {
       {error && <div style={styles.notice}>{error}</div>}
 
       {!selected ? (
-        <section style={styles.list}>
+        <section className="ff-admin-ticket-list" style={styles.list}>
           {!tickets.length && <div style={styles.empty}>No Help Inbox requests yet.</div>}
           {tickets.map((ticket) => (
             <button key={ticket.id} onClick={() => openTicket(ticket)} style={styles.ticket}>
@@ -83,7 +83,7 @@ export default function AdminHelpInbox({ onBack }) {
           ))}
         </section>
       ) : (
-        <section style={styles.chat}>
+        <section className="ff-admin-ticket-chat" style={styles.chat}>
           <div style={styles.chatHead}>
             <div>
               <div style={styles.kicker}>{selected.category}</div>
