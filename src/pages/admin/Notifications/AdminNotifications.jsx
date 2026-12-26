@@ -55,7 +55,7 @@ export default function AdminNotifications({ onBack }) {
   }
 
   return (
-    <main style={styles.page}>
+    <main className="ff-admin-notifications" style={styles.page}>
       <div style={styles.header}>
         <div><div style={styles.kicker}>ADMIN PANEL</div><h1 style={styles.title}>Send Notification</h1></div>
         <button type="button" onClick={onBack} style={styles.back}>Back</button>
