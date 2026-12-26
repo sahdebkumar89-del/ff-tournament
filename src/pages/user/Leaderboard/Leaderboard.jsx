@@ -6,6 +6,7 @@ export default function Leaderboard() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +38,7 @@ export default function Leaderboard() {
     return () => {
       active = false;
     };
-  }, [period]);
+  }, [period, retryCount]);
 
   return (
     <main className="leaderboard-page" style={styles.page}>
@@ -84,7 +85,12 @@ export default function Leaderboard() {
         {loading && <div style={styles.state}>Loading rankings...</div>}
 
         {!loading && error && (
-          <div style={styles.error}>{error}</div>
+          <div style={styles.error} role="alert">
+            <p style={{ margin: "0 0 10px" }}>{error}</p>
+            <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={styles.retryButton}>
+              Try again
+            </button>
+          </div>
         )}
 
         {!loading && !error && rows.length === 0 && (
@@ -153,5 +159,6 @@ const styles = {
   earningsLabel: { color: "#6f6c73", fontSize: "7px", fontWeight: "900", letterSpacing: ".8px" },
   state: { padding: "34px 12px", textAlign: "center", color: "#85828a", fontSize: "11px", lineHeight: 1.5 },
   error: { padding: "16px", borderRadius: "11px", background: "#2a171b", color: "#fca5a5", fontSize: "10px", lineHeight: 1.5 },
+  retryButton: { border: "1px solid #82402f", borderRadius: 9, padding: "9px 13px", background: "#3a201b", color: "#ffb17b", fontSize: 10, fontWeight: 900, cursor: "pointer" },
   note: { marginTop: "11px", padding: "10px 12px", borderRadius: "10px", background: "#171619", color: "#77747d", fontSize: "8px", lineHeight: 1.5 },
 };
