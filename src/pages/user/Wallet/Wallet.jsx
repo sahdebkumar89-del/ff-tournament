@@ -111,7 +111,7 @@ export default function Wallet() {
           border-color: #62c52a !important;
         }
       `}</style>
-      <div style={styles.header}>
+      <div className="ff-wallet-header" style={styles.header}>
         <div><div style={styles.smallText}>MONEY & EARNINGS</div><h1 style={styles.title}>My Wallet</h1></div>
         <span style={styles.badge}>৳</span>
       </div>
@@ -120,13 +120,13 @@ export default function Wallet() {
       {!loading && error && <section style={styles.errorCard}><strong>Unable to load wallet</strong><p>{error}</p></section>}
 
       {!loading && !error && <>
-        <section style={styles.balanceCard}>
+        <section className="ff-wallet-balance-card" style={styles.balanceCard}>
           <div style={styles.balanceLabel}>AVAILABLE BALANCE</div>
           <div style={styles.balance}>৳{balance.toFixed(2)}</div>
           <p style={styles.balanceNote}>Current approved wallet balance.</p>
         </section>
 
-        {action && <section style={styles.requestCard}>
+        {action && <section className="ff-wallet-request-card" style={styles.requestCard}>
           <h2 style={styles.sectionTitle}>{action === "DEPOSIT" ? "Deposit via bKash / Nagad" : "Request Withdrawal"}</h2>
 
           {action === "DEPOSIT" && (
@@ -164,7 +164,7 @@ export default function Wallet() {
           </div>
         </section>}
 
-        <section style={styles.actions}>
+        <section className="ff-wallet-actions" style={styles.actions}>
           <button type="button" onClick={()=>{setAction("DEPOSIT");setForm({...form,method:"bKash"});setActionMessage("")}} className="wallet-deposit-action" style={{...styles.actionButton,...styles.depositButton}}>
             <span style={{...styles.actionIcon,...styles.depositIcon}}>↓</span>
             <strong>Deposit</strong>
@@ -212,7 +212,7 @@ export default function Wallet() {
             </div>)}
         </section>
 
-        <section style={styles.infoCard}>
+        <section className="ff-wallet-security-card" style={styles.infoCard}>
           <strong>Wallet Security</strong>
           <p>Wallet balance changes use secure backend processing. Deposits and withdrawals require Admin review, and money movements keep transaction records.</p>
         </section>
