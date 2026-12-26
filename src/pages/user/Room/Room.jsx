@@ -140,7 +140,7 @@ export default function Room() {
             const releaseRemaining = releaseAt - now;
 
             return (
-              <article key={tournament.id} style={styles.card}>
+              <article key={tournament.id} className="room-match-card" style={styles.card}>
                 <div style={styles.cardTop}>
                   <div>
                     <span style={styles.mode}>{tournament.mode}</span>
@@ -153,13 +153,13 @@ export default function Room() {
                   </span>
                 </div>
 
-                <div style={styles.meta}>
+                <div className="room-match-meta" style={styles.meta}>
                   <span>Match {formatTime(tournament.scheduled_start_time)}</span>
                   <span>Release 10 min before</span>
                 </div>
 
                 {released ? (
-                  <div style={styles.credentials}>
+                  <div className="room-credentials" style={styles.credentials}>
                     <Credential label="ROOM ID" value={room.room_id} />
                     <Credential label="PASSWORD" value={room.room_password} />
                     <div style={styles.releasedNote}>
@@ -167,7 +167,7 @@ export default function Room() {
                     </div>
                   </div>
                 ) : room ? (
-                  <div style={styles.locked}>
+                  <div className="room-locked" style={styles.locked}>
                     <div style={styles.lockedIcon}>🔐</div>
                     <div>
                       <strong style={styles.lockedTitle}>Room locked</strong>
@@ -197,7 +197,7 @@ export default function Room() {
         </div>
       )}
 
-      <section style={styles.securityCard}>
+      <section className="room-security-card" style={styles.securityCard}>
         <div style={styles.securityTitle}>SECURITY</div>
         <p style={styles.securityText}>
           Room ID and password are returned only when the database confirms
