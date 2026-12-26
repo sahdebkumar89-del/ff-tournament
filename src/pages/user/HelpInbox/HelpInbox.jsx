@@ -80,45 +80,75 @@ export default function HelpInbox() {
 
   async function createTicket(event) {
     event.preventDefault();
-    if (!subject.trim() || !text.trim()) return;
-    setBusy(true); setError("");
-    const { data: auth } = await supabase.auth.getUser();
-    const user = auth?.user;
-    if (!user) { setError("Please sign in again."); setBusy(false); return; }
+    if (!subject.trim() || !text.trim() || busy) return;
 
-    const { data: created, error: createError } = await supabase
-      .from("support_tickets")
-      .insert({ user_id: user.id, category: topic, subject: subject.trim() })
-      .select().single();
+    setBusy(true);
+    setError("");
 
-    if (createError) { setError(createError.message); setBusy(false); return; }
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const user = auth?.user;
+      if (!user) throw new Error("Please sign in again.");
 
-    const { error: messageError } = await supabase.from("support_messages").insert({
-      ticket_id: created.id, sender_user_id: user.id, sender_role: "USER", message: text.trim()
-    });
+      const { data: created, error: createError } = await supabase
+        .from("support_tickets")
+        .insert({ user_id: user.id, category: topic, subject: subject.trim() })
+        .select()
+        .single();
 
-    if (messageError) setError(messageError.message);
-    else {
-      setSubject(""); setText(""); setShowNew(false);
-      await loadTickets(); await openTicket(created);
+      if (createError) throw createError;
+
+      const { error: messageError } = await supabase.from("support_messages").insert({
+        ticket_id: created.id,
+        sender_user_id: user.id,
+        sender_role: "USER",
+        message: text.trim(),
+      });
+
+      if (messageError) throw messageError;
+
+      setSubject("");
+      setText("");
+      setShowNew(false);
+      await loadTickets();
+      await openTicket(created);
+    } catch (err) {
+      setError(err?.message || "Unable to send your help request.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function sendReply(event) {
     event.preventDefault();
-    if (!ticket || !reply.trim()) return;
-    setBusy(true); setError("");
-    const { data: auth } = await supabase.auth.getUser();
-    const user = auth?.user;
-    if (!user) { setError("Please sign in again."); setBusy(false); return; }
+    if (!ticket || !reply.trim() || busy) return;
 
-    const { error: sendError } = await supabase.from("support_messages").insert({
-      ticket_id: ticket.id, sender_user_id: user.id, sender_role: "USER", message: reply.trim()
-    });
-    if (sendError) setError(sendError.message);
-    else { setReply(""); await openTicket(ticket); }
-    setBusy(false);
+    setBusy(true);
+    setError("");
+
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const user = auth?.user;
+      if (!user) throw new Error("Please sign in again.");
+
+      const { error: sendError } = await supabase.from("support_messages").insert({
+        ticket_id: ticket.id,
+        sender_user_id: user.id,
+        sender_role: "USER",
+        message: reply.trim(),
+      });
+
+      if (sendError) throw sendError;
+
+      setReply("");
+      await openTicket(ticket);
+    } catch (err) {
+      setError(err?.message || "Unable to send your reply.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
