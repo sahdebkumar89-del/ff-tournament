@@ -67,6 +67,9 @@ export default function AdminTournaments({ onBack }) {
   const todayDate = dhakaDate(0);
   const tomorrowDate = dhakaDate(1);
   const currentMinute = Math.floor(Date.now() / 60000);
+  const roomTournament = roomTournamentId === null
+    ? null
+    : tournaments.find((tournament) => tournament.id === roomTournamentId) || null;
 
   const tournamentCounts = useMemo(() => {
     let today = 0;
@@ -529,7 +532,7 @@ function scheduledStart(tournament) {
         <div>
           <div style={styles.kicker}>ADMIN PANEL</div>
           <h1 style={styles.title}>{showCreate ? "Create Tournament" : roomTournamentId !== null ? "Room Credentials" : "Control Center"}</h1>
-          <div style={styles.subtitle}>{showCreate ? "Create a match using the approved tournament presets." : roomTournamentId !== null ? "Set and release room access for this tournament." : "সবকিছু কয়েক ক্লিকেই manage করুন"}</div>
+          <div style={styles.subtitle}>{showCreate ? "Create a match using the approved tournament presets." : roomTournamentId !== null ? (roomTournament ? `${roomTournament.mode} • ${roomTournament.tournament_date} • ${(roomTournament.scheduled_start_time || "").slice(0, 5)}` : "Set and release room access for this tournament.") : "সবকিছু কয়েক ক্লিকেই manage করুন"}</div>
         </div>
         <button type="button" onClick={() => {
           if (showCreate) {
